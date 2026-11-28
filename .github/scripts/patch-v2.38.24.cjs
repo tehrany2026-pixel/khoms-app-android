@@ -117,7 +117,7 @@ if(fs.existsSync(validator))edit('scripts/validate-source.cjs',s=>{
   const ledgerTestEnd="assert(html.includes('بررسی هزینه‌ها با پرسش‌های ثبت‌شده')";
   const ledgerTestA=s.indexOf(ledgerTestStart), ledgerTestB=s.indexOf(ledgerTestEnd,ledgerTestA);
   if(ledgerTestA>=0&&ledgerTestB>ledgerTestA){
-    const replacement=String.raw\`const ledgerContext = {
+    const replacement=String.raw`const ledgerContext = {
   Number, String, Math, Date, Array, Object, Set,
   khomsParseCalendarDate(value){const m=String(value||'').match(/^(\\d{4})[\\/-](\\d{1,2})[\\/-](\\d{1,2})$/);if(!m)return {ok:false};const t=Date.UTC(+m[1],+m[2]-1,+m[3],12);return {ok:true,iso:m[1]+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[3]).padStart(2,'0'),epochDay:Math.floor(t/86400000)};},
   khomsCalendarAnniversary(iso){const a=String(iso).split('-').map(Number),d=new Date(Date.UTC(a[0]+1,a[1]-1,a[2],12));return {ok:true,iso:d.toISOString().slice(0,10)};},
@@ -145,7 +145,7 @@ vm.runInNewContext(ledgerSource + '\\nthis.out=khomsBuildIncomeLedger({fiscalPro
 assert.equal(ledgerContext.out.complete, false, 'Multiple-business periods must remain blocked until rule 565 is resolved');
 vm.runInNewContext(ledgerSource + '\\nthis.out=khomsBuildIncomeLedger({fiscalProfile:"employed",calendar:"میلادی",startISO:"2024-01-01",workStartTime:"09:00"},[{id:"salary",type:"income",amount:1000,incomeKind:"business",incomeOwnedDateISO:"2024-02-01"},{id:"asset",type:"trade_asset",amount:200}]);', ledgerContext);
 assert.equal(ledgerContext.out.complete, false, 'Asset/income overlap must block settlement to prevent double counting');
-\`;
+`;
     s=s.slice(0,ledgerTestA)+replacement+'\\n'+s.slice(ledgerTestB);
   }
   return s;
