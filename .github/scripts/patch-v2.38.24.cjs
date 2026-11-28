@@ -5,7 +5,7 @@ function edit(file,fn){const p=path.join(root,file);const before=fs.readFileSync
 function replaceOnce(s,from,to,label){const n=s.split(from).length-1;if(n!==1)throw new Error(label+': expected one match, found '+n);return s.replace(from,to);}
 edit('app/src/main/assets/index.html',html=>{
   const ledgerStart=html.indexOf('function khomsBuildIncomeLedger(y, items) {');
-  const ledgerEnd=html.indexOf('\\nfunction khomsAuditPriorYearLinks',ledgerStart);
+  const ledgerEnd=html.indexOf('\nfunction khomsAuditPriorYearLinks',ledgerStart);
   if(ledgerStart<0||ledgerEnd<0)throw new Error('Income ledger boundaries not found');
   const ledger=String.raw`function khomsBuildIncomeLedger(y, items) {
   var profile=(y&&y.fiscalProfile)||'unknown', calendar=(y&&y.calendar)||'شمسی', all=Array.isArray(items)?items:[];
