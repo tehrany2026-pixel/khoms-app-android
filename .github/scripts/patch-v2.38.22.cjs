@@ -53,7 +53,7 @@ edit('scripts/validate-source.cjs', s => {
     .replaceAll("paths:\\n      - 'khoms-v2.38.20-source(1).zip'", "paths:\\n      - 'khoms-v2.38.20-source(1).zip'")
     .replaceAll('Khoms 2.38.20 source validation: PASS', 'Khoms 2.38.22 source validation: PASS');
   const marker = "assert(!html.includes('<input <div'), 'Malformed ownership-time input markup remains');";
-  const marketAssertions = String.raw`assert(!/id=\\\\\"iv\\\\\"/.test(html), 'Generic market-value field must be removed');
+  const marketAssertions = String.raw`assert(!/id=[\"']iv[\"']/.test(html), 'Generic market-value field must be removed');
 assert(!html.includes('marketValue = +document.getElementById'), 'New item entry must not require market value');
 assert(html.includes('Legacy generic marketValue is intentionally ignored'), 'Legacy generic market values must be ignored safely');`;
   s = replaceOnce(s, marker, marker + '\n' + marketAssertions, 'add market-removal regression tests');
