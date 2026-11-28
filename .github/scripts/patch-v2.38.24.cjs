@@ -109,8 +109,8 @@ if(fs.existsSync(validator))edit('scripts/validate-source.cjs',s=>{
     if(line.includes('Calculation audit must block payment when unresolved items remain')) return "assert(html.includes('paymentBlocked: unresolvedReviews.length > 0 || incomeLedger.unresolved.length > 0'), 'Calculation audit must block payment when unresolved items remain');";
     if(line.includes('Linked expenses must be grouped and audited without being deducted')) return "assert(html.includes('period.expenseTotal+=') && html.includes('period.deductionTotal+=Number(audit.deductionAmount)'), 'Linked expenses must be grouped and only fully qualified expenses deducted');";
     if(line.includes('Multiple-business grouping must require independent review')) return "assert.equal(ledgerContext.out.complete, false, 'Multiple-business periods must remain blocked pending rule 565');";
-    if(line.includes('ordinary repair restores existing tool without adding capacity or useful life')) return line.replace(\"expected:'routine_repair_review'\",\"expected:'deductible'\");
-    if(line.includes('No expense case may be auto-deducted')) return \"  assert.equal(auditCtx.out.deductionApplied,c.expected==='deductible','Expense deduction eligibility failed: '+c.name);\";
+    if(line.includes('ordinary repair restores existing tool without adding capacity or useful life')) return line.replace("expected:'routine_repair_review'","expected:'deductible'");
+    if(line.includes('No expense case may be auto-deducted')) return "  assert.equal(auditCtx.out.deductionApplied,c.expected==='deductible','Expense deduction eligibility failed: '+c.name);";
     return line;
   }).join('\n');
 
