@@ -101,5 +101,12 @@ edit('app/src/main/assets/index.html',html=>{
 for(const gradle of ['app/build.gradle','android/app/build.gradle']){const p=path.join(root,gradle);if(fs.existsSync(p))edit(gradle,s=>replaceOnce(s,"versionCode 69; versionName '2.38.23'","versionCode 70; versionName '2.38.24'",'bump Android version'));}
 edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.23')throw new Error('Unexpected package version '+p.version);p.version='2.38.24';return JSON.stringify(p,null,2)+'\n';});
 const validator=path.join(root,'scripts/validate-source.cjs');
-if(fs.existsSync(validator))edit('scripts/validate-source.cjs',s=>s.replaceAll('2.38.23','2.38.24').replaceAll('versionCode 69','versionCode 70'));
+if(fs.existsSync(validator))edit('scripts/validate-source.cjs',s=>{
+  s=s.replaceAll('2.38.23','2.38.24').replaceAll('versionCode 69','versionCode 70');
+  s=s.split(/\\r?\\n/).map(function(line){
+    if(line.includes('Income must remain outside the unallocated annual base')) return "assert(html.includes('incomeLedger.taxableBase'), 'Income must be included only through the calendar-based income ledger');";
+    return line;
+  }).join('\\n');
+  return s;
+});
 console.log('Khoms 2.38.24 income-period calculation patch applied');
