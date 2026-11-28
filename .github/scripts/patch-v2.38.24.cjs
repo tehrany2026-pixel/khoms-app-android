@@ -66,8 +66,8 @@ edit('app/src/main/assets/index.html',html=>{
     if(pr.matured){taxableBase+=pr.remaining;deductionTotal+=pr.deductionTotal;}
     var group={key:pr.key,label:pr.label,incomeCount:pr.incomeItems.length,incomeTotal:pr.incomeTotal,itemIds:pr.incomeItems.map(function(x){return x.id;}),expenseCount:pr.expenseItems.length,expenseTotal:pr.expenseTotal,expenseItemIds:pr.expenseItems.map(function(x){return x.id;}),deductionApplied:pr.deductionTotal,remaining:pr.remaining,matured:pr.matured,reviewRequired:!pr.matured};groups.push(group);
   });
-  if(calendar==='قمری'&&incomes.length)addUnresolved(null,'تاریخ‌های قمری باید با تقویم معتبر مورد قبول مرجع/محل تطبیق داده شوند؛ تبدیل فنی دستگاه به‌تنهایی کافی نیست.');
-  return {profile:profile,groups:groups,periods:periods,expenseAudits:expenseAudits,incomeCount:incomes.length,expenseCount:expenses.length,linkedExpenseCount:Object.keys(linkedIds).length,unresolved:unresolved,taxableBase:taxableBase,deductionTotal:deductionTotal,informationalOnly:false,calculationApplied:true,complete:unresolved.length===0,source:'https://www.sistani.org/persian/book/26576/6001/; https://www.sistani.org/persian/book/26576/6006/; https://www.sistani.org/persian/book/26576/6007/; https://www.sistani.org/persian/book/26576/6008/; https://www.sistani.org/persian/book/26576/6159/; https://www.sistani.org/persian/book/26576/6160/'};
+  var calendarCaveat=calendar==='قمری'&&incomes.length?'تاریخ‌های قمری بر اساس تقویم انتخاب‌شده محاسبه شده‌اند؛ در صورت اختلاف رؤیت هلال با تقویم محلی، تاریخ‌های ثبت‌شده را با تقویم مورد عمل خود تطبیق دهید.':'';
+  return {profile:profile,calendarCaveat:calendarCaveat,groups:groups,periods:periods,expenseAudits:expenseAudits,incomeCount:incomes.length,expenseCount:expenses.length,linkedExpenseCount:Object.keys(linkedIds).length,unresolved:unresolved,taxableBase:taxableBase,deductionTotal:deductionTotal,informationalOnly:false,calculationApplied:true,complete:unresolved.length===0,source:'https://www.sistani.org/persian/book/26576/6001/; https://www.sistani.org/persian/book/26576/6006/; https://www.sistani.org/persian/book/26576/6007/; https://www.sistani.org/persian/book/26576/6008/; https://www.sistani.org/persian/book/26576/6159/; https://www.sistani.org/persian/book/26576/6160/'};
 }`;
   html=html.slice(0,ledgerStart)+ledger+html.slice(ledgerEnd);
   const returnMarker="  return {itemId:item&&item.id||'',status:status,reason:reason,missing:missing,checks:checks,source:'https://www.sistani.org/persian/book/26576/6159/; https://www.sistani.org/persian/book/26576/6160/; https://www.sistani.org/persian/book/26576/6161/; https://www.sistani.org/persian/book/26576/6162/; https://www.sistani.org/persian/book/26576/6164/; https://www.sistani.org/persian/book/26576/6166/',issues:issues,deductionApplied:false};";
@@ -158,5 +158,4 @@ assert.equal(ledgerContext.out.complete, false, 'Asset/income overlap must block
   }
   return s;
 });
-if(fs.existsSync(validator))console.log('VALIDATOR_SOURCE_BEGIN\\n'+fs.readFileSync(validator,'utf8')+'\\nVALIDATOR_SOURCE_END');
 console.log('Khoms 2.38.24 income-period calculation patch applied');
