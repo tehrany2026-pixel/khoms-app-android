@@ -47,6 +47,7 @@ const replacement = String.raw`function validateRequiredItemFields(type){
   bank_investment:[['m_bank_principal','اصل سرمایه',true],['m_bank_profit','مبلغ سود','nonnegative']],
   delayed_payment:[['m_delay_original_khums','مبلغ خمس اولیه',true]]
  };
+ if(!appRoot&&type==='debt'&&typeof console!=='undefined'&&console.log)console.log('QA_DEBT_FIELDS',JSON.stringify({expense:document.getElementById('m_debt_expense'),amount:document.getElementById('ia'),debtAmount:document.getElementById('m_debt_amount')}));
  var fields=byType[type]||[];
  for(var i=0;i<fields.length;i++)if(!need(fields[i][0],fields[i][1],fields[i][2]||false))return false;
  return true;
