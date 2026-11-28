@@ -109,6 +109,43 @@ if(fs.existsSync(validator))edit('scripts/validate-source.cjs',s=>{
     if(line.includes('Calculation audit must block payment when unresolved items remain')) return "assert(html.includes('paymentBlocked: unresolvedReviews.length > 0 || incomeLedger.unresolved.length > 0'), 'Calculation audit must block payment when unresolved items remain');";
     return line;
   }).join('\n');
+
+  s=s.replace("assert(html.includes('function khomsBuildIncomeLedger(y, items)') && html.includes('calculationApplied:false'), 'Income ledger must remain informational and separate from tax calculation');","assert(html.includes('function khomsBuildIncomeLedger(y, items)') && html.includes('incomeLedger.taxableBase') && html.includes('calculationApplied:true'), 'Income ledger must calculate only verified fiscal periods');");
+  const ledgerTestStart="const ledgerContext = { Number, String, Math };";
+  const ledgerTestEnd="assert(html.includes('بررسی هزینه‌ها با پرسش‌های ثبت‌شده')";
+  const ledgerTestA=s.indexOf(ledgerTestStart), ledgerTestB=s.indexOf(ledgerTestEnd,ledgerTestA);
+  if(ledgerTestA>=0&&ledgerTestB>ledgerTestA){
+    const replacement=String.raw\`const ledgerContext = {
+  Number, String, Math, Date, Array, Object, Set,
+  khomsParseCalendarDate(value){const m=String(value||'').match(/^(\\d{4})[\\/-](\\d{1,2})[\\/-](\\d{1,2})$/);if(!m)return {ok:false};const t=Date.UTC(+m[1],+m[2]-1,+m[3],12);return {ok:true,iso:m[1]+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[3]).padStart(2,'0'),epochDay:Math.floor(t/86400000)};},
+  khomsCalendarAnniversary(iso){const a=String(iso).split('-').map(Number),d=new Date(Date.UTC(a[0]+1,a[1]-1,a[2],12));return {ok:true,iso:d.toISOString().slice(0,10)};},
+  decisionFor(type){return type==='trade_asset'?{status:'taxable'}:{status:'excluded'};}
+};
+vm.runInNewContext(ledgerSource + '\\nthis.out=khomsBuildIncomeLedger({fiscalProfile:"non_employed",calendar:"میلادی"},[{id:"a",type:"income",amount:120,incomeOwnedDateISO:"2024-01-01",incomeKind:"occasional"},{id:"b",type:"income",amount:80,incomeOwnedDateISO:"2024-03-01",incomeKind:"occasional"},{id:"e",type:"expense",amount:20}]);', ledgerContext);
+assert.equal(ledgerContext.out.groups.length, 2, 'Non-employed income entries must remain separate periods');
+assert.equal(ledgerContext.out.groups[0].incomeTotal, 120, 'Ledger must preserve income totals');
+assert.equal(ledgerContext.out.unresolved.length, 1, 'Unlinked expense must remain unresolved');
+assert.equal(ledgerContext.out.calculationApplied, true, 'Ledger must calculate known fiscal periods');
+assert.equal(ledgerContext.out.taxableBase, 200, 'Unlinked expense must not reduce the base');
+vm.runInNewContext(ledgerSource + '\\nthis.out=khomsBuildIncomeLedger({fiscalProfile:"employed",calendar:"میلادی",startISO:"2024-01-01",workStartTime:"09:00"},[{id:"salary",type:"income",amount:1000,incomeKind:"business",incomeOwnedDateISO:"2024-02-01",incomeOwnedTime:"09:00"},{id:"rent",type:"expense",amount:120,linkedIncomeId:"salary",meta:{expense_category:"annual_consumable",expense_funding_source:"current_income",expense_use_status:"yes",expense_lawful:"yes",expense_within_shan:"yes",expense_date:"2024/06/01",expense_remaining_value:"no"}}]);', ledgerContext);
+assert.equal(ledgerContext.out.linkedExpenseCount, 1, 'A valid linked expense must be counted in the ledger');
+assert.equal(ledgerContext.out.groups[0].expenseTotal, 120, 'Linked expense total must appear in its fiscal group');
+assert.equal(ledgerContext.out.unresolved.length, 0, 'Fully qualified linked expense must be resolved');
+assert.equal(ledgerContext.out.taxableBase, 880, 'Qualified expense must reduce the same-period income base');
+assert.equal(ledgerContext.out.expenseAudits[0].deductionApplied, true, 'Only a fully qualified expense may be deducted');
+vm.runInNewContext(ledgerSource + '\\nthis.out=khomsBuildIncomeLedger({fiscalProfile:"employed",calendar:"میلادی",startISO:"2024-01-01",workStartTime:"09:00"},[{id:"salary",type:"income",amount:1000,incomeKind:"business",incomeOwnedDateISO:"2024-02-01",incomeOwnedTime:"09:00"},{id:"e",type:"business_expense",amount:100,linkedIncomeId:"salary",meta:{expense_category:"business_cost",expense_funding_source:"current_income",expense_use_status:"yes",expense_lawful:"yes",expense_within_shan:"yes",expense_date:"2024/05/01",expense_residual_asset:"no"}}]);', ledgerContext);
+assert.equal(ledgerContext.out.taxableBase, 900, 'A documented direct business expense must be deducted in its own fiscal year');
+assert.equal(ledgerContext.out.expenseAudits[0].status, 'deductible', 'Direct business cost must pass the narrow qualification rules');
+vm.runInNewContext(ledgerSource + '\\nthis.out=khomsBuildIncomeLedger({fiscalProfile:"non_employed",calendar:"میلادی"},[{id:"future",type:"income",amount:500,incomeOwnedDateISO:"2026-08-01",incomeKind:"occasional"}]);', ledgerContext);
+assert.equal(ledgerContext.out.taxableBase, 0, 'A non-employed income must not be taxed before its one-year period');
+assert.equal(ledgerContext.out.periods[0].matured, false, 'Future income period must be marked not matured');
+vm.runInNewContext(ledgerSource + '\\nthis.out=khomsBuildIncomeLedger({fiscalProfile:"multiple_businesses",calendar:"میلادی"},[{id:"a",type:"income",amount:10,incomeKind:"business",incomeBusinessLine:"الف"}]);', ledgerContext);
+assert.equal(ledgerContext.out.complete, false, 'Multiple-business periods must remain blocked until rule 565 is resolved');
+vm.runInNewContext(ledgerSource + '\\nthis.out=khomsBuildIncomeLedger({fiscalProfile:"employed",calendar:"میلادی",startISO:"2024-01-01",workStartTime:"09:00"},[{id:"salary",type:"income",amount:1000,incomeKind:"business",incomeOwnedDateISO:"2024-02-01"},{id:"asset",type:"trade_asset",amount:200}]);', ledgerContext);
+assert.equal(ledgerContext.out.complete, false, 'Asset/income overlap must block settlement to prevent double counting');
+\`;
+    s=s.slice(0,ledgerTestA)+replacement+'\\n'+s.slice(ledgerTestB);
+  }
   return s;
 });
 if(fs.existsSync(validator))console.log('VALIDATOR_SOURCE_BEGIN\\n'+fs.readFileSync(validator,'utf8')+'\\nVALIDATOR_SOURCE_END');
