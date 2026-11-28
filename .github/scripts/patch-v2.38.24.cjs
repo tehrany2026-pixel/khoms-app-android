@@ -111,4 +111,5 @@ if(fs.existsSync(validator))edit('scripts/validate-source.cjs',s=>{
   }).join('\n');
   return s;
 });
+if(fs.existsSync(validator))console.log('VALIDATOR_SOURCE_BEGIN\\n'+fs.readFileSync(validator,'utf8')+'\\nVALIDATOR_SOURCE_END');
 console.log('Khoms 2.38.24 income-period calculation patch applied');
