@@ -105,6 +105,7 @@ if(fs.existsSync(validator))edit('scripts/validate-source.cjs',s=>{
   s=s.replaceAll('2.38.23','2.38.24').replaceAll('versionCode 69','versionCode 70');
   s=s.split(/\r?\n/).map(function(line){
     if(line.includes('Income must remain outside the unallocated annual base')) return "assert(html.includes('incomeLedger.taxableBase'), 'Income must be included only through the calendar-based income ledger');";
+    if(line.includes('Unallocated expenses must not be deducted')) return "assert(html.includes('if(!target){addUnresolved(ex') && html.includes('!audit.deductionApplied'), 'Unallocated expenses must not be deducted');";
     return line;
   }).join('\n');
   return s;
