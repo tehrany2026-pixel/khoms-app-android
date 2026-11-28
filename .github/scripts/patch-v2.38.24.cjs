@@ -103,10 +103,10 @@ edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.23')throw new
 const validator=path.join(root,'scripts/validate-source.cjs');
 if(fs.existsSync(validator))edit('scripts/validate-source.cjs',s=>{
   s=s.replaceAll('2.38.23','2.38.24').replaceAll('versionCode 69','versionCode 70');
-  s=s.split(/\\r?\\n/).map(function(line){
+  s=s.split(/\r?\n/).map(function(line){
     if(line.includes('Income must remain outside the unallocated annual base')) return "assert(html.includes('incomeLedger.taxableBase'), 'Income must be included only through the calendar-based income ledger');";
     return line;
-  }).join('\\n');
+  }).join('\n');
   return s;
 });
 console.log('Khoms 2.38.24 income-period calculation patch applied');
