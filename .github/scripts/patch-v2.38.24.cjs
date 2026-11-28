@@ -146,7 +146,7 @@ assert.equal(ledgerContext.out.complete, false, 'Multiple-business periods must 
 vm.runInNewContext(ledgerSource + '\\nthis.out=khomsBuildIncomeLedger({fiscalProfile:"employed",calendar:"میلادی",startISO:"2024-01-01",workStartTime:"09:00"},[{id:"salary",type:"income",amount:1000,incomeKind:"business",incomeOwnedDateISO:"2024-02-01"},{id:"asset",type:"trade_asset",amount:200}]);', ledgerContext);
 assert.equal(ledgerContext.out.complete, false, 'Asset/income overlap must block settlement to prevent double counting');
 `;
-    s=s.slice(0,ledgerTestA)+replacement+'\\n'+s.slice(ledgerTestB);
+    s=s.slice(0,ledgerTestA)+replacement+'\n'+s.slice(ledgerTestB);
   }
   return s;
 });
