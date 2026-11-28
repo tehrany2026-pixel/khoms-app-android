@@ -14,9 +14,8 @@ function replaceOnce(s, from, to, label) {
   return s.replace(from, to);
 }
 edit('app/src/main/assets/index.html', s => {
-  const marketField = /<div class=\\\"field\\\"><label>ارزش ثبت‌شده پایان سال \(ریال؛ فقط در صورت نیاز\)<\\/label><input id=\\\"iv\\\" type=\\\"number\\\" step=\\\"any\\\"><\\/div>/;
-  if (!marketField.test(s)) throw new Error('remove generic market-value field: not found');
-  s = s.replace(marketField, '');
+  const marketField = String.raw`<div class=\"field\"><label>ارزش ثبت‌شده پایان سال (ریال؛ فقط در صورت نیاز)</label><input id=\"iv\" type=\"number\" step=\"any\"></div>`;
+  s = replaceOnce(s, marketField, '', 'remove generic market-value field');
   s = replaceOnce(s,
     "function syncDecisionSections(){var selector=document.getElementById('it');if(!selector)return;var visible=new Set(decisionGroupsForType(selector.value));document.querySelectorAll('[data-decision-group]').forEach(function(section){var show=visible.has(section.getAttribute('data-decision-group'));section.hidden=!show;section.style.display=show?'':'none';});var valueInput=document.getElementById('iv');if(valueInput){var field=valueInput.closest('.field');var types=new Set(['trade_asset','property_asset','capital','share','claim','bank_investment','gold_fx_trade','gold_fx_business','house_saving','dowry_saving','house_rent','insurance','delayed_payment']);var showValue=types.has(selector.value);if(field){field.hidden=!showValue;field.style.display=showValue?'':'none';}}}",
     "function syncDecisionSections(){var selector=document.getElementById('it');if(!selector)return;var visible=new Set(decisionGroupsForType(selector.value));document.querySelectorAll('[data-decision-group]').forEach(function(section){var show=visible.has(section.getAttribute('data-decision-group'));section.hidden=!show;section.style.display=show?'':'none';});}", 'remove market field visibility logic');
