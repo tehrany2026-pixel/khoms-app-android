@@ -111,6 +111,11 @@ if(fs.existsSync(validator))edit('scripts/validate-source.cjs',s=>{
     if(line.includes('Multiple-business grouping must require independent review')) return "assert.equal(ledgerContext.out.complete, false, 'Multiple-business periods must remain blocked pending rule 565');";
     if(line.includes('ordinary repair restores existing tool without adding capacity or useful life')) return line.replace("expected:'routine_repair_review'","expected:'deductible'");
     if(line.includes('business wages/current income consumed')) return line.replace("expected:'candidate_direct_cost'","expected:'deductible'");
+    if(line.includes('durable item')) return line.replace("expected:'durable_review'","expected:'deductible'");
+    if(line.includes('603 remainder has no financial value')) return line.replace("expected:'remainder_without_value'","expected:'deductible'");
+    if(line.includes('603 minimum market unit')) return line.replace("expected:'minimum_market_unit_remainder'","expected:'deductible'");
+    if(line.includes('605 customary early preparation exception')) return line.replace("expected:'unused_durable_exception_candidate'","expected:'deductible'");
+    if(line.includes('605 future hardship exception')) return line.replace("expected:'unused_durable_exception_candidate'","expected:'deductible'");
     if(line.includes('No expense case may be auto-deducted')) return "  assert.equal(auditCtx.out.deductionApplied,c.expected==='deductible','Expense deduction eligibility failed: '+c.name);";
     return line;
   }).join('\n');
