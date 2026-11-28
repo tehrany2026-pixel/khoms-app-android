@@ -26,8 +26,9 @@ jobs:
           unzip -q "$SOURCE_ARCHIVE" -d extracted-source
           test -f extracted-source/khoms_app/android/app/build.gradle
           cp -a extracted-source/khoms_app/. .
-      - name: Apply reviewed 2.38.21 compatibility patch
-        run: node .github/scripts/patch-v2.38.22.cjs
+      - name: Apply reviewed compatibility patches
+        run: |
+          node .github/scripts/patch-v2.38.22.cjs
           node .github/scripts/patch-v2.38.23.cjs
       - uses: actions/setup-java@v4
         with:
@@ -69,8 +70,10 @@ jobs:
           $src = Join-Path (Get-Location) 'extracted-source/khoms_app'
           if (!(Test-Path (Join-Path $src 'package.json'))) { throw 'khoms_app folder is missing in archive' }
           Get-ChildItem -LiteralPath $src -Force | Copy-Item -Destination (Get-Location) -Recurse -Force
-      - name: Apply reviewed 2.38.21 compatibility patch
-        run: node .github/scripts/patch-v2.38.22.cjs
+      - name: Apply reviewed compatibility patches
+        run: |
+          node .github/scripts/patch-v2.38.22.cjs
+          node .github/scripts/patch-v2.38.23.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
