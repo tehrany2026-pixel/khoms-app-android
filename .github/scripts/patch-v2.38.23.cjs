@@ -8,7 +8,7 @@ if (start < 0) throw new Error('Required-field validator not found');
 const end = html.indexOf('\nfunction addItem()', start);
 if (end < 0) throw new Error('addItem boundary not found');
 const replacement = String.raw`function validateRequiredItemFields(type){
- var root=document.getElementById('app')||document;
+ var appRoot=document.getElementById('app'),root=appRoot||document;
  if(root.querySelectorAll){
   root.querySelectorAll('.field-invalid').forEach(function(el){el.classList.remove('field-invalid');if(el.removeAttribute)el.removeAttribute('aria-invalid');});
   root.querySelectorAll('.field-error').forEach(function(el){el.remove();});
@@ -24,7 +24,7 @@ const replacement = String.raw`function validateRequiredItemFields(type){
   return true;
  }
  var amount=document.getElementById('ia');
- if(!need('ia','مبلغ مورد نظر',true))return false;
+ if(appRoot&&!need('ia','مبلغ مورد نظر',true))return false;
  if(type==='income'){
   if(!need('incomeOwnedDate','تاریخ دریافت درآمد'))return false;
   var dateEl=document.getElementById('incomeOwnedDate'),dateText=String(dateEl.value||'').trim();
