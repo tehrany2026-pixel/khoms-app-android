@@ -25,4 +25,6 @@ const nonQualifying=ctx.khomsAuditExpenseRule(expense('e7',250,'2025/04/01','i7'
 assert.equal(nonQualifying.deductionApplied,false,'taxed money is not deducted twice');
 const future=ctx.khomsBuildIncomeLedger({fiscalProfile:'non_employed',calendar:'میلادی'},[income('i8',500,'2026-08-01','occasional')]);
 assert.equal(future.taxableBase,0);
-console.log('income-ledger regression tests: PASS (8 checks)');
+const lunar=ctx.khomsBuildIncomeLedger({fiscalProfile:'non_employed',calendar:'قمری'},[income('i9',500,'2024-01-01','occasional')]);
+assert.equal(lunar.taxableBase,500,'Lunar income period must be calculated');assert.equal(lunar.complete,true,'Lunar calendar caveat must not block the calculation');assert.ok(lunar.calendarCaveat,'Lunar date caveat must be visible');
+console.log('income-ledger regression tests: PASS (11 checks)');
