@@ -30,8 +30,8 @@ edit('app/src/main/assets/index.html',html=>{
   if(html.split(startRuleOld).length-1!==2)throw new Error('Expected both year create/edit start rules');
   html=html.replaceAll(startRuleOld,startRuleNew);
   html=html.replaceAll('چند رشته کسب با حساب‌های جدا','چند رشته کسب (حساب‌های جدا یا مشترک)');
-  const profileHintOld='</select></div>\\n    <div class=\\"field\\"><label>ساعت شروع';
-  const profileHintNew='</select></div><small class=\\"muted\\">در حالت چند کسب، تاریخ و ساعت آغاز هر رشته در ثبت درآمد وارد می‌شود؛ تاریخ و ساعت این صفحه فقط برای سال مشترک لازم است.</small>\\n    <div class=\\"field\\"><label>ساعت شروع';
+  const profileHintOld='</select></div>\n    <div class="field"><label>ساعت شروع';
+  const profileHintNew='</select></div><small class="muted">در حالت چند کسب، تاریخ و ساعت آغاز هر رشته در ثبت درآمد وارد می‌شود؛ تاریخ و ساعت این صفحه فقط برای سال مشترک لازم است.</small>\n    <div class="field"><label>ساعت شروع';
   if(!html.includes(profileHintOld))throw new Error('Multi-business profile hint anchor missing');
   html=html.replaceAll(profileHintOld,profileHintNew);
   const branchOld="if(profile==='multiple_businesses'&&incomes.length){\n    addUnresolved(null,'پرونده چند شغل است؛ استقلال یا ادغام سال‌های کسب باید مطابق مسئله ۵۶۵ و اطلاعات حسابداری هر رشته تعیین شود. تا تکمیل آن محاسبه درآمد قطعی نمی‌شود.');\n  } else if(profile==='employed'&&incomes.length){";
