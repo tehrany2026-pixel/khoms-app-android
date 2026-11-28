@@ -8,7 +8,7 @@ if (start < 0) throw new Error('Required-field validator not found');
 const end = html.indexOf('\nfunction addItem()', start);
 if (end < 0) throw new Error('addItem boundary not found');
 const replacement = String.raw`function validateRequiredItemFields(type){
- var appRoot=document.getElementById('app'),root=appRoot||document;
+ var appRoot=document.getElementById('app'),isLiveDom=!!(appRoot&&appRoot.querySelectorAll),root=appRoot||document;
  if(root.querySelectorAll){
   root.querySelectorAll('.field-invalid').forEach(function(el){el.classList.remove('field-invalid');if(el.removeAttribute)el.removeAttribute('aria-invalid');});
   root.querySelectorAll('.field-error').forEach(function(el){el.remove();});
@@ -24,7 +24,7 @@ const replacement = String.raw`function validateRequiredItemFields(type){
   return true;
  }
  var amount=document.getElementById('ia');
- if(appRoot&&!need('ia','مبلغ مورد نظر',true))return false;
+ if(isLiveDom&&!need('ia','مبلغ مورد نظر',true))return false;
  if(type==='income'){
   if(!need('incomeOwnedDate','تاریخ دریافت درآمد'))return false;
   var dateEl=document.getElementById('incomeOwnedDate'),dateText=String(dateEl.value||'').trim();
@@ -47,7 +47,6 @@ const replacement = String.raw`function validateRequiredItemFields(type){
   bank_investment:[['m_bank_principal','اصل سرمایه',true],['m_bank_profit','مبلغ سود','nonnegative']],
   delayed_payment:[['m_delay_original_khums','مبلغ خمس اولیه',true]]
  };
- if(!appRoot&&type==='debt'&&typeof console!=='undefined'&&console.log)console.log('QA_DEBT_FIELDS',JSON.stringify({expense:document.getElementById('m_debt_expense'),amount:document.getElementById('ia'),debtAmount:document.getElementById('m_debt_amount')}));
  var fields=byType[type]||[];
  for(var i=0;i<fields.length;i++)if(!need(fields[i][0],fields[i][1],fields[i][2]||false))return false;
  return true;
