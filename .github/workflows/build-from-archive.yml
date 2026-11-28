@@ -6,6 +6,7 @@ on:
     paths:
       - 'khoms-v2.38.20-source(1).zip'
       - '.github/workflows/build-from-archive.yml'
+      - '.github/scripts/patch-v2.38.21.cjs'
 permissions:
   contents: read
 env:
@@ -24,6 +25,8 @@ jobs:
           unzip -q "$SOURCE_ARCHIVE" -d extracted-source
           test -f extracted-source/khoms_app/android/app/build.gradle
           cp -a extracted-source/khoms_app/. .
+      - name: Apply reviewed 2.38.21 compatibility patch
+        run: node .github/scripts/patch-v2.38.21.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -45,7 +48,7 @@ jobs:
         run: gradle --no-daemon -p android clean assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.20
+          name: khoms-android-debug-v2.38.21
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -64,6 +67,8 @@ jobs:
           $src = Join-Path (Get-Location) 'extracted-source/khoms_app'
           if (!(Test-Path (Join-Path $src 'package.json'))) { throw 'khoms_app folder is missing in archive' }
           Get-ChildItem -LiteralPath $src -Force | Copy-Item -Destination (Get-Location) -Recurse -Force
+      - name: Apply reviewed 2.38.21 compatibility patch
+        run: node .github/scripts/patch-v2.38.21.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -75,7 +80,7 @@ jobs:
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.20
+          name: khoms-windows-v2.38.21
           path: dist/*
           if-no-files-found: error
           retention-days: 30
