@@ -27,10 +27,10 @@ const replacement = String.raw`function validateRequiredItemFields(type){
  if(isLiveDom&&!need('ia','مبلغ مورد نظر',true))return false;
  if(type==='income'){
   if(!need('incomeOwnedDate','تاریخ دریافت درآمد'))return false;
-  var dateEl=document.getElementById('incomeOwnedDate'),dateText=String(dateEl.value||'').trim();
-  if(dateEl.type==='date' && !/^\d{4}-\d{2}-\d{2}$/.test(dateText))return invalid(dateEl,'تاریخ دریافت درآمد','تاریخ دریافت درآمد معتبر نیست.');
+  var dateEl=document.getElementById('incomeOwnedDate'),dateText=String(dateEl&&dateEl.value||'').trim();
   var person=typeof db!=='undefined'&&db.people?db.people.find(function(p){return p.id===state.personId;}):null;
   var yr=person&&person.years?person.years.find(function(y){return y.id===state.yearId;}):null;
+  if(yr&&typeof khomsParseCalendarDate==='function'){var parsedDate=khomsParseCalendarDate(dateText,yr.calendar||'شمسی');if(!parsedDate||!parsedDate.ok)return invalid(dateEl,'تاریخ دریافت درآمد','تاریخ دریافت درآمد با تقویم انتخاب‌شده معتبر نیست.');}
   var kind=document.getElementById('incomeKind'),line=document.getElementById('incomeBusinessLine');
   if(yr&&yr.fiscalProfile==='multiple_businesses'&&kind&&kind.value==='business'&&line&&!String(line.value||'').trim())return invalid(line,'نام شغل یا رشته فعالیت','برای سال دارای چند شغل، نام این درآمد را مشخص کنید.');
  }
