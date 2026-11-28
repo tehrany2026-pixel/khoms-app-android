@@ -9,8 +9,10 @@ const end = html.indexOf('\nfunction addItem()', start);
 if (end < 0) throw new Error('addItem boundary not found');
 const replacement = String.raw`function validateRequiredItemFields(type){
  var root=document.getElementById('app')||document;
- root.querySelectorAll('.field-invalid').forEach(function(el){el.classList.remove('field-invalid');el.removeAttribute('aria-invalid');});
- root.querySelectorAll('.field-error').forEach(function(el){el.remove();});
+ if(root.querySelectorAll){
+  root.querySelectorAll('.field-invalid').forEach(function(el){el.classList.remove('field-invalid');el.removeAttribute('aria-invalid');});
+  root.querySelectorAll('.field-error').forEach(function(el){el.remove();});
+ }
  function invalid(el,label,reason){
   if(el){el.classList.add('field-invalid');el.setAttribute('aria-invalid','true');var wrap=el.closest('.field');if(wrap){var msg=document.createElement('small');msg.className='field-error';msg.style.cssText='display:block;color:#b42318;font-weight:700;margin-top:5px';msg.textContent=reason||('لطفاً «'+label+'» را کامل وارد کنید.');wrap.appendChild(msg);}el.focus();if(el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});}
   alert(reason||('برای ثبت این مورد، «'+label+'» الزامی است.'));return false;
