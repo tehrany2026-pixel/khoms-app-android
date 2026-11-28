@@ -11,9 +11,9 @@ edit('app/src/main/assets/index.html',html=>{
   var profile=(y&&y.fiscalProfile)||'unknown', calendar=(y&&y.calendar)||'شمسی', all=Array.isArray(items)?items:[];
   var incomes=all.filter(function(x){return x&&x.type==='income';}), allExpenses=all.filter(function(x){return x&&(x.type==='expense'||x.type==='business_expense');}), expenses=allExpenses.filter(function(x){var m=x.meta||{};return !(m.expense_funding_source==='taxed_money'&&m.expense_category!=='business_depreciation');});
   var groups=[], periods=[], unresolved=[], expenseAudits=[], taxableBase=0, deductionTotal=0, linkedIds={};
-  function day(iso){var m=String(iso||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);if(!m)return null;var t=Date.UTC(+m[1],+m[2]-1,+m[3],12);return Number.isFinite(t)?Math.floor(t/86400000):null;}
+  function day(iso){var m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return null;var t=Date.UTC(+m[1],+m[2]-1,+m[3],12);return Number.isFinite(t)?Math.floor(t/86400000):null;}
   function current(){var d=new Date();return {day:Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/86400000),minutes:d.getHours()*60+d.getMinutes()};}
-  function isMatured(dueISO,time,exactTimeRequired){var now=current(),dd=day(dueISO);if(dd===null)return false;if(now.day>dd)return true;if(now.day<dd)return false;var tm=String(time||'').match(/^(\\d{2}):(\\d{2})$/);if(tm)return now.minutes>=Number(tm[1])*60+Number(tm[2]);return !exactTimeRequired;}
+  function isMatured(dueISO,time,exactTimeRequired){var now=current(),dd=day(dueISO);if(dd===null)return false;if(now.day>dd)return true;if(now.day<dd)return false;var tm=String(time||'').match(/^(\d{2}):(\d{2})$/);if(tm)return now.minutes>=Number(tm[1])*60+Number(tm[2]);return !exactTimeRequired;}
   function addUnresolved(item,reason){unresolved.push({itemId:item&&item.id||'',reason:reason});}
   function periodForIncome(it,startISO,dueISO,key,label,exactTimeRequired){
     var start=day(startISO),due=day(dueISO),owned=day(it.incomeOwnedDateISO);
