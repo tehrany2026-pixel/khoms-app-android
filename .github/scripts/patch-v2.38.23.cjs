@@ -49,8 +49,10 @@ const replacement = String.raw`function validateRequiredItemFields(type){
  for(var i=0;i<fields.length;i++)if(!need(fields[i][0],fields[i][1],fields[i][2]||false))return false;
  return true;
 }
-document.addEventListener('input',function(e){var el=e.target;if(el&&el.classList&&el.classList.contains('field-invalid')){el.classList.remove('field-invalid');el.removeAttribute('aria-invalid');var w=el.closest('.field'),m=w&&w.querySelector('.field-error');if(m)m.remove();}});
-document.addEventListener('change',function(e){var el=e.target;if(el&&el.classList&&el.classList.contains('field-invalid')){el.classList.remove('field-invalid');el.removeAttribute('aria-invalid');var w=el.closest('.field'),m=w&&w.querySelector('.field-error');if(m)m.remove();}});
+if(document.addEventListener){
+ document.addEventListener('input',function(e){var el=e.target;if(el&&el.classList&&el.classList.contains('field-invalid')){el.classList.remove('field-invalid');el.removeAttribute('aria-invalid');var w=el.closest('.field'),m=w&&w.querySelector('.field-error');if(m)m.remove();}});
+ document.addEventListener('change',function(e){var el=e.target;if(el&&el.classList&&el.classList.contains('field-invalid')){el.classList.remove('field-invalid');el.removeAttribute('aria-invalid');var w=el.closest('.field'),m=w&&w.querySelector('.field-error');if(m)m.remove();}});
+}
 `;
 html = html.slice(0,start) + replacement + html.slice(end);
 if (!html.includes('.field-invalid')) throw new Error('Validation styling hooks missing');
