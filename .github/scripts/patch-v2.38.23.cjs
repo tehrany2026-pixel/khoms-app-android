@@ -35,7 +35,7 @@ const replacement = String.raw`function validateRequiredItemFields(type){
   if(yr&&yr.fiscalProfile==='multiple_businesses'&&kind&&kind.value==='business'&&line&&!String(line.value||'').trim())return invalid(line,'نام شغل یا رشته فعالیت','برای سال دارای چند شغل، نام این درآمد را مشخص کنید.');
  }
  var byType={
-  debt:[['m_debt_amount','مبلغ بدهی',true],['m_debt_expense','نوع مصرف بدهی',false]],
+  debt:[['m_debt_expense','نوع مصرف بدهی',false]],
   property_asset:[['m_property_mode','وضعیت ملک']],capital:[['m_capital_type','نوع سرمایه']],
   share:[['m_share_method','وضعیت سهام']],claim:[['m_claim_method','وضعیت طلب']],
   house_pledge:[['m_pledge_side','سمت شما در پول پیش خانه']],
