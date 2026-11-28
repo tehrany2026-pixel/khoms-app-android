@@ -25,6 +25,15 @@ edit('app/src/main/assets/index.html',html=>{
   const sourceOld="source:'https://www.sistani.org/persian/book/26576/6001/; https://www.sistani.org/persian/book/26576/6006/;";
   const sourceNew="source:'https://www.sistani.org/persian/book/26576/6001/; https://www.sistani.org/persian/book/26576/6002/; https://www.sistani.org/persian/book/26576/6003/; https://www.sistani.org/persian/book/26576/6006/;";
   html=replaceOnce(html,sourceOld,sourceNew,'cite multi-business and employed-status rules');
+  const startRuleOld="if((profile==='employed'||profile==='multiple_businesses')&&!startText)return alert('برای بررسی سال شغلی، تاریخ شروع کسب‌وکار را وارد کنید.');";
+  const startRuleNew="if(profile==='employed'&&!startText)return alert('برای فرد شاغل، تاریخ شروع کسب‌وکار را وارد کنید.');";
+  if(html.split(startRuleOld).length-1!==2)throw new Error('Expected both year create/edit start rules');
+  html=html.replaceAll(startRuleOld,startRuleNew);
+  html=html.replaceAll('چند رشته کسب با حساب‌های جدا','چند رشته کسب (حساب‌های جدا یا مشترک)');
+  const profileHintOld='</select></div>\\n    <div class=\\"field\\"><label>ساعت شروع';
+  const profileHintNew='</select></div><small class=\\"muted\\">در حالت چند کسب، تاریخ و ساعت آغاز هر رشته در ثبت درآمد وارد می‌شود؛ تاریخ و ساعت این صفحه فقط برای سال مشترک لازم است.</small>\\n    <div class=\\"field\\"><label>ساعت شروع';
+  if(!html.includes(profileHintOld))throw new Error('Multi-business profile hint anchor missing');
+  html=html.replaceAll(profileHintOld,profileHintNew);
   const branchOld="if(profile==='multiple_businesses'&&incomes.length){\n    addUnresolved(null,'پرونده چند شغل است؛ استقلال یا ادغام سال‌های کسب باید مطابق مسئله ۵۶۵ و اطلاعات حسابداری هر رشته تعیین شود. تا تکمیل آن محاسبه درآمد قطعی نمی‌شود.');\n  } else if(profile==='employed'&&incomes.length){";
   const branchNew=String.raw`if(profile==='multiple_businesses'&&incomes.length){
     var businessGroups={};
