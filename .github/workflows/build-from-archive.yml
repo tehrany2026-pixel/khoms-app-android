@@ -32,6 +32,8 @@ on:
       - '.github/scripts/patch-v2.38.42.cjs'
       - '.github/scripts/patch-v2.38.43.cjs'
       - '.github/scripts/patch-v2.38.44.cjs'
+      - '.github/scripts/patch-v2.38.45.cjs'
+      - '.github/scripts/test-inheritance-registry-v2.38.45.cjs'
       - '.github/scripts/test-gift-migration-v2.38.44.cjs'
       - '.github/scripts/test-gift-584-585-v2.38.43.cjs'
       - '.github/scripts/test-insurance-624-625-v2.38.42.cjs'
@@ -93,6 +95,7 @@ jobs:
           node .github/scripts/patch-v2.38.42.cjs
           node .github/scripts/patch-v2.38.43.cjs
           node .github/scripts/patch-v2.38.44.cjs
+          node .github/scripts/patch-v2.38.45.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -144,6 +147,8 @@ jobs:
         run: node .github/scripts/test-gift-584-585-v2.38.43.cjs
       - name: Test legacy gift migration
         run: node .github/scripts/test-gift-migration-v2.38.44.cjs
+      - name: Test inheritance rule registry activation
+        run: node .github/scripts/test-inheritance-registry-v2.38.45.cjs
       - uses: android-actions/setup-android@v4
       - name: Install Android SDK packages
         run: |
@@ -156,7 +161,7 @@ jobs:
         run: gradle --no-daemon -p android clean assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.44
+          name: khoms-android-debug-v2.38.45
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -200,6 +205,7 @@ jobs:
           node .github/scripts/patch-v2.38.42.cjs
           node .github/scripts/patch-v2.38.43.cjs
           node .github/scripts/patch-v2.38.44.cjs
+          node .github/scripts/patch-v2.38.45.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -247,13 +253,15 @@ jobs:
         run: node .github/scripts/test-gift-584-585-v2.38.43.cjs
       - name: Test legacy gift migration
         run: node .github/scripts/test-gift-migration-v2.38.44.cjs
+      - name: Test inheritance rule registry activation
+        run: node .github/scripts/test-inheritance-registry-v2.38.45.cjs
       - name: Install Electron dependencies
         run: npm install --no-audit --no-fund
       - name: Build Windows packages
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.44
+          name: khoms-windows-v2.38.45
           path: dist/*
           if-no-files-found: error
           retention-days: 30
