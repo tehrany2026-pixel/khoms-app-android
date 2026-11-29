@@ -6,10 +6,10 @@ const bridge=java.find(p=>path.basename(p)==='ReminderBridge.java');assert.ok(br
 const receiver=java.find(p=>path.basename(p)==='ReminderReceiver.java');assert.ok(receiver);
 const mainText=fs.readFileSync(main,'utf8'),bridgeText=fs.readFileSync(bridge,'utf8'),receiverText=fs.readFileSync(receiver,'utf8');
 assert.ok(mainText.includes('new ReminderBridge(this), "AndroidReminder"'));
-assert.ok(bridgeText.includes('@JavascriptInterface')&&bridgeText.includes('scheduleReminder')&&bridgeText.includes('requestPermissions'));
+assert.ok(bridgeText.includes('@JavascriptInterface')&&bridgeText.includes('scheduleReminder')&&bridgeText.includes('requestNotificationPermission')&&bridgeText.includes('requestPermissions'));
 assert.ok(receiverText.includes('setAndAllowWhileIdle')&&receiverText.includes('NotificationChannel')&&receiverText.includes('manager.notify'));
 const manifests=walk('app/src/main').concat(walk('android/app/src/main')).filter(p=>path.basename(p)==='AndroidManifest.xml');
 assert.ok(manifests.length>0);
 const manifest=fs.readFileSync(manifests[0],'utf8');assert.ok(manifest.includes('android.permission.POST_NOTIFICATIONS')&&manifest.includes('ReminderReceiver'));
-const html=fs.readFileSync('app/src/main/assets/index.html','utf8');assert.ok(html.includes('syncInstallmentReminders')&&html.includes('AndroidReminder')&&html.includes('syncAllInstallmentReminders'));
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');assert.ok(html.includes('syncInstallmentReminders')&&html.includes('AndroidReminder')&&html.includes('syncAllInstallmentReminders')&&html.includes('requestInstallmentNotifications')&&html.includes('فعال‌سازی اعلان‌های گوشی'));
 console.log('native installment notification tests: PASS (10 checks)');
