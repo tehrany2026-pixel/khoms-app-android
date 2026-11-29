@@ -11,5 +11,5 @@ assert.ok(receiverText.includes('setAndAllowWhileIdle')&&receiverText.includes('
 const manifests=walk('app/src/main').concat(walk('android/app/src/main')).filter(p=>path.basename(p)==='AndroidManifest.xml');
 assert.ok(manifests.length>0);
 const manifest=fs.readFileSync(manifests[0],'utf8');assert.ok(manifest.includes('android.permission.POST_NOTIFICATIONS')&&manifest.includes('ReminderReceiver'));
-const html=fs.readFileSync('app/src/main/assets/index.html','utf8');assert.ok(html.includes('syncInstallmentReminders')&&html.includes('AndroidReminder')&&html.includes('syncAllInstallmentReminders')&&html.includes('requestInstallmentNotifications')&&html.includes('فعال‌سازی اعلان‌های گوشی'));
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');assert.ok(html.includes('syncInstallmentReminders')&&html.includes('AndroidReminder')&&html.includes('syncAllInstallmentReminders')&&html.includes('requestInstallmentNotifications')&&html.includes('فعال‌سازی اعلان‌های گوشی')&&html.includes('حتی هنگام بسته بودن برنامه نیز ارسال می‌شود'));
 console.log('native installment notification tests: PASS (10 checks)');
