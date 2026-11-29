@@ -41,6 +41,7 @@ on:
       - '.github/scripts/patch-v2.38.51.cjs'
       - '.github/scripts/patch-v2.38.52.cjs'
       - '.github/scripts/patch-v2.38.53.cjs'
+      - '.github/scripts/patch-v2.38.54.cjs'
       - '.github/scripts/test-retirement-benefit-626-v2.38.52.cjs'
       - '.github/scripts/test-property-special-616-619-v2.38.51.cjs'
       - '.github/scripts/test-gift-transfer-622-623-v2.38.50.cjs'
@@ -49,6 +50,7 @@ on:
       - '.github/scripts/test-house-dowry-saving-612-615-v2.38.47.cjs'
       - '.github/scripts/test-sistani-registry-coverage-v2.38.46.cjs'
       - '.github/scripts/test-sistani-rule-coverage-v2.38.39.cjs'
+      - '.github/scripts/test-share-679-683-v2.38.54.cjs'
       - '.github/scripts/test-inheritance-registry-v2.38.45.cjs'
       - '.github/scripts/test-gift-migration-v2.38.44.cjs'
       - '.github/scripts/test-gift-584-585-v2.38.43.cjs'
@@ -123,6 +125,7 @@ jobs:
           node .github/scripts/patch-v2.38.51.cjs
           node .github/scripts/patch-v2.38.52.cjs
           node .github/scripts/patch-v2.38.53.cjs
+          node .github/scripts/patch-v2.38.54.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -194,6 +197,12 @@ jobs:
         run: node .github/scripts/test-sistani-registry-coverage-v2.38.46.cjs
       - name: Test Sistani decision rule and marja isolation coverage
         run: node .github/scripts/test-sistani-rule-coverage-v2.38.39.cjs
+      - name: Test Sistani shares issues 679 to 683
+        run: node .github/scripts/test-share-679-683-v2.38.54.cjs
+      - name: Test Sistani decision rule and marja isolation coverage
+        run: node .github/scripts/test-sistani-rule-coverage-v2.38.39.cjs
+      - name: Test Sistani shares issues 679 to 683
+        run: node .github/scripts/test-share-679-683-v2.38.54.cjs
       - name: Test Sistani house and dowry savings issues 612 to 615
         run: node .github/scripts/test-house-dowry-saving-612-615-v2.38.47.cjs
       - name: Test Sistani issue 586 dowry, khul and diyah
@@ -322,6 +331,10 @@ jobs:
         run: node .github/scripts/test-inheritance-registry-v2.38.45.cjs
       - name: Test Sistani guarded rule registry coverage
         run: node .github/scripts/test-sistani-registry-coverage-v2.38.46.cjs
+      - name: Test Sistani decision rule and marja isolation coverage
+        run: node .github/scripts/test-sistani-rule-coverage-v2.38.39.cjs
+      - name: Test Sistani shares issues 679 to 683
+        run: node .github/scripts/test-share-679-683-v2.38.54.cjs
       - name: Test Sistani house and dowry savings issues 612 to 615
         run: node .github/scripts/test-house-dowry-saving-612-615-v2.38.47.cjs
       - name: Test Sistani issue 586 dowry, khul and diyah
