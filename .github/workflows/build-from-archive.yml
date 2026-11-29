@@ -138,13 +138,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p audit-source
-          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.53.tar.gz .
+          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.54.tar.gz .
       - name: Upload patched source for final audit
         if: matrix.audit_source == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-patched-source-v2.38.53
-          path: audit-source/khoms-patched-source-v2.38.53.tar.gz
+          name: khoms-patched-source-v2.38.54
+          path: audit-source/khoms-patched-source-v2.38.54.tar.gz
           if-no-files-found: error
           retention-days: 14
       - name: Validate source
@@ -223,7 +223,7 @@ jobs:
         run: gradle --no-daemon -p android clean assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.53
+          name: khoms-android-debug-v2.38.54
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -350,7 +350,7 @@ jobs:
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.53
+          name: khoms-windows-v2.38.54
           path: dist/*
           if-no-files-found: error
           retention-days: 30
