@@ -4,5 +4,5 @@ function rule(k,next){const a=html.indexOf('    '+k+': { title:'),b=html.indexOf
 for(const [key,next] of [['dowry','khul_compensation'],['khul_compensation','diyah'],['diyah','expense_asset']])assert.equal(rule(key,next).decide({}).status,'excluded');
 for(const type of ['dowry','khul_compensation','diyah'])assert.ok(html.includes("when: '"+type+"', active: true"));
 assert.ok(html.includes('value=\\\"khul_compensation\\\"')&&html.includes("khul_compensation: 'عوض خلع'"));
-assert.ok(html.includes('مهریه/عوض خلع/'));
+assert.ok(html.includes('\\u0639\\u0648\\u0636 \\u062E\\u0644\\u0639'));
 console.log('Sistani issue 586 dowry, khul and diyah tests: PASS (12 checks)');
