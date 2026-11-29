@@ -1,0 +1,24 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const start=html.indexOf('    insurance: { title:'),end=html.indexOf('    claim: {',start);assert.ok(start>=0&&end>start,'insurance rule present');
+const ctx={decisionFor:(type,m)=>({status:'investment-path',type,meta:m})};
+const rule=vm.runInNewContext('({'+html.slice(start,end).trim().replace(/,$/,'')+'}).insurance',ctx);
+function d(m){return rule.decide(m);}
+let r=d({insurance_contract_kind:'ordinary',insurance_flow:'premium',insurance_premium_source:'current_income',insurance_premium_shan:'yes'});assert.equal(r.status,'excluded');
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'premium',insurance_premium_source:'taxed_money'});assert.equal(r.status,'excluded');
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'premium',insurance_premium_source:'current_income',insurance_premium_shan:'no'});assert.equal(r.status,'review');
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'yes',insurance_withdrawn:'no',insurance_remaining:'yes'});assert.equal(r.status,'excluded');
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'yes',insurance_withdrawn:'yes',insurance_credit_used_for_purchase:'yes',insurance_purchase_remaining:'yes',amount:7000});assert.equal(r.status,'taxable');assert.equal(r.base,7000);
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'yes',insurance_withdrawn:'yes',insurance_credit_used_for_purchase:'yes',insurance_purchase_remaining:'no',amount:7000});assert.equal(r.status,'excluded');
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'yes',insurance_withdrawn:'yes',insurance_credit_used_for_purchase:'no',insurance_remaining:'yes',amount:7000});assert.equal(r.status,'taxable');assert.equal(r.base,7000);
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'yes',insurance_withdrawn:'yes',insurance_credit_used_for_purchase:'no',insurance_remaining:'no',amount:7000});assert.equal(r.status,'excluded');
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'no',insurance_remaining:'yes',amount:7000});assert.equal(r.status,'taxable');
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'death_beneficiary',insurance_credit_transfer:'yes',insurance_withdrawn:'yes',insurance_remaining:'yes',amount:7000});assert.equal(r.status,'taxable');assert.ok(r.reason.includes('ارث نیست'));
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'no',insurance_remaining:'no',amount:7000});assert.equal(r.status,'excluded');
+r=d({insurance_contract_kind:'investment',bank_principal:5000,bank_profit:300,bank_sharia_agency:true});assert.equal(r.status,'investment-path');assert.equal(r.type,'bank_investment');
+r=d({insurance_contract_kind:'',insurance_flow:'premium'});assert.equal(r.status,'review');
+assert.ok(html.includes("when: 'insurance', active: true"));
+assert.ok(html.includes('insuranceReviewFieldsHtml()')&&html.includes('data-decision-group="insurance"'));
+for(const id of ['m_insurance_contract_kind','m_insurance_flow','m_insurance_premium_shan','m_insurance_premium_source','m_insurance_credit_transfer','m_insurance_withdrawn','m_insurance_credit_used_for_purchase','m_insurance_purchase_remaining','m_insurance_remaining'])assert.ok(html.includes(id),'missing '+id);
+assert.ok(html.includes("if(contract==='investment'){if(!need('m_bank_principal'"));
+console.log('Sistani insurance issues 624–625 tests: PASS (28 checks)');
