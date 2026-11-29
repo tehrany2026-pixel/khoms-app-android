@@ -1,11 +1,14 @@
 # Khoms App
 
-Current source version: **2.38.62** (2026-11-29).
+Latest successful CI build: **2.38.62** (2026-11-29).
 
-Latest CI run: https://github.com/tehrany2026-pixel/khoms-app-android/actions
+GitHub Actions run 155: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/46300423335
 
-Android and Windows packages were successfully built in earlier CI runs (v2.38.60). The v2.38.62 run and the newly added regression guard for Sistani issues 717–718 must complete before treating these latest changes as build-verified.
+Successful artifacts:
+- `khoms-android-debug-v2.38.62`: Android debug/test APK (not production-signed).
+- `khoms-windows-v2.38.62`: Windows NSIS installer and portable EXE.
+- Source validation and all regression tests passed, including the new conservative safeguards for Sistani issues 717 and 718. The exact patched v2.38.62 source artifact was independently extracted and re-tested.
 
-The Android APK is a debug/test build, not a production-signed release. The Sistani rule engine is partial and conservative; cases lacking enough facts are routed to review. Other marja profiles are for record keeping only and do not have independently verified automatic calculation engines.
+This is **not yet an approved production release**. The Sistani rule engine is partial and conservative; cases lacking enough facts are routed to review. Other marja profiles are for record keeping only and do not have independently verified automatic calculation engines. Real-device end-to-end testing and production release signing remain outstanding.
 
-This project is **not yet approved for definitive religious calculations or public production release**. Remaining gates include complete jurisprudential review, independent marja rule packs, real-device end-to-end testing, data backup/restore validation, and release signing with the owner's private key. See `BUILD_STATUS.md`.
+Do not present any result as a definitive religious ruling when the selected rule returns `review`, when the data is incomplete, or when the selected marja has no independently verified rule pack. See `BUILD_STATUS.md`.
