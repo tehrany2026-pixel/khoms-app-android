@@ -35,14 +35,14 @@ edit('app/src/main/assets/index.html',html=>{
   jabr:[['m_jabr_mode','نوع جبران خسارت'],['m_jabr_loss','مبلغ خسارت',true]],
   bank_investment:[['m_bank_principal','اصل سرمایه',true],['m_bank_profit','مبلغ سود','nonnegative']],
   delayed_payment:[['m_delay_original_khums','مبلغ خمس اولیه',true]],
-  expense_asset:[['m_expense_asset_year_end_value','قیمت پایان سال مال استفاده‌نشده',true]],
+  expense_asset:[],
   annual_saving:[],
   'کفن':[['m_kafan_social_status','وضعیت شأن عرفی']]
  };
  var fields=byType[type]||[];
  for(var i=0;i<fields.length;i++)if(!need(fields[i][0],fields[i][1],fields[i][2]||false))return false;
  if(type==='capital'&&document.getElementById('m_capital_payability').value==='partial'&&!need('m_capital_partial_payable_base','مقدار سرمایه‌ای که خمس آن قابل پرداخت است',true))return false;
- if(type==='expense_asset'&&!document.getElementById('m_used').checked){if(!needChecked('m_current','خرید با درآمد همین سال')||!needChecked('m_remaining','باقی‌ماندن در پایان سال'))return false;}
+ if(type==='expense_asset'&&!document.getElementById('m_used').checked){if(!needChecked('m_current','خرید با درآمد همین سال')||!needChecked('m_remaining','باقی‌ماندن در پایان سال')||!need('m_expense_asset_year_end_value','قیمت پایان سال مال استفاده‌نشده',true))return false;}
  if(type==='annual_saving'){if(!needChecked('m_frugal','باقی‌ماندن به علت قناعت')||!needChecked('m_remaining','باقی‌ماندن در پایان سال'))return false;}
  if(type==='کفن'&&document.getElementById('m_kafan_social_status').value==='no'){if(!needChecked('m_remaining','باقی‌ماندن کفن در پایان سال')||!need('m_kafan_year_end_value','ارزش کفن در پایان سال',true))return false;}
  if(type==='debt'){var nc=document.getElementById('m_noncontinuous'),co=document.getElementById('m_continuous_expense');if(!nc||!co||nc.checked===co.checked)return invalid(nc,'نوع مؤونه','دقیقاً یکی از دو حالت مستمر یا غیرمستمر را انتخاب کنید.');}
