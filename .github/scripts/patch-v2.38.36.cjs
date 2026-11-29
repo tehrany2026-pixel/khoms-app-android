@@ -22,10 +22,8 @@ edit('app/src/main/assets/index.html',html=>{
  for(var i=0;i<fields.length;i++)if(!need(fields[i][0],fields[i][1],fields[i][2]||false))return false;
  return true;`;
  const blockNew=String.raw` var byType={
-  expense:[['m_expense_category','نوع هزینه'],['m_expense_funding','منبع پرداخت'],['m_expense_used','وضعیت مصرف'],['m_expense_lawful','حلال بودن مصرف'],['m_expense_shan','تناسب با شأن'],['m_expense_date','تاریخ تحقق هزینه']],
-  business_expense:[['m_expense_category','نوع هزینه کسب'],['m_expense_funding','منبع پرداخت'],['m_expense_used','وضعیت مصرف'],['m_expense_lawful','حلال بودن مصرف'],['m_expense_shan','تناسب با شأن'],['m_expense_date','تاریخ تحقق هزینه']],
-  debt:[['m_debt_expense','نوع مصرف بدهی'],['m_debt_worker_status','وضعیت اشتغال']],
-  property_asset:[['m_property_mode','وضعیت ملک']],capital:[['m_capital_type','نوع سرمایه'],['m_capital_payability','توان پرداخت خمس سرمایه اساسی']],
+    debt:[['m_debt_expense','نوع مصرف بدهی']],
+  property_asset:[['m_property_mode','وضعیت ملک']],capital:[['m_capital_type','نوع سرمایه']],
   share:[['m_share_method','وضعیت سهام']],claim:[['m_claim_method','وضعیت طلب']],
   house_pledge:[['m_pledge_side','سمت شما در پول پیش خانه']],
   family_loan:[['m_family_loan_direction','جهت وام صندوق']],
@@ -41,20 +39,10 @@ edit('app/src/main/assets/index.html',html=>{
  };
  var fields=byType[type]||[];
  for(var i=0;i<fields.length;i++)if(!need(fields[i][0],fields[i][1],fields[i][2]||false))return false;
- if(type==='capital'&&document.getElementById('m_capital_payability').value==='partial'&&!need('m_capital_partial_payable_base','مقدار سرمایه‌ای که خمس آن قابل پرداخت است',true))return false;
  if(type==='expense_asset'&&!document.getElementById('m_used').checked){if(!needChecked('m_current','خرید با درآمد همین سال')||!needChecked('m_remaining','باقی‌ماندن در پایان سال')||!need('m_expense_asset_year_end_value','قیمت پایان سال مال استفاده‌نشده',true))return false;}
  if(type==='annual_saving'){if(!needChecked('m_frugal','باقی‌ماندن به علت قناعت')||!needChecked('m_remaining','باقی‌ماندن در پایان سال'))return false;}
  if(type==='کفن'&&document.getElementById('m_kafan_social_status').value==='no'){if(!needChecked('m_remaining','باقی‌ماندن کفن در پایان سال')||!need('m_kafan_year_end_value','ارزش کفن در پایان سال',true))return false;}
- if(type==='debt'){var nc=document.getElementById('m_noncontinuous'),co=document.getElementById('m_continuous_expense');if(!nc||!co||nc.checked===co.checked)return invalid(nc,'نوع مؤونه','دقیقاً یکی از دو حالت مستمر یا غیرمستمر را انتخاب کنید.');}
- if(type==='expense'||type==='business_expense'){
-  var category=document.getElementById('m_expense_category').value;
-  if(category==='business_depreciation'){
-   var depFields=[['m_expense_asset_source','منشأ ابزار'],['m_expense_asset_income_use','استفاده برای کسب'],['m_expense_depreciation_cause','علت استهلاک'],['m_expense_depreciation_amount','مبلغ استهلاک',true],['m_expense_depreciation_evidence','مدرک استهلاک'],['m_expense_asset_use_scope','نوع استفاده ابزار'],['m_expense_business_share_percent','درصد استفاده کسب',true],['m_expense_shared_activity_count','تعداد فعالیت‌ها',true],['m_expense_asset_activity','نام فعالیت'],['m_expense_allocation_basis','مبنای تخصیص']];
-   for(var j=0;j<depFields.length;j++)if(!need(depFields[j][0],depFields[j][1],depFields[j][2]||false))return false;
-  }
-  if(category==='annual_consumable'&&document.getElementById('m_expense_used').value==='no'){if(!need('m_expense_remaining_value','ارزش مالی باقیمانده',false)||!need('m_expense_minimum_pack','کوچک‌ترین مقدار قابل تهیه',false))return false;}
-  if(category==='annual_durable'&&document.getElementById('m_expense_used').value==='no'){if(!need('m_expense_pre_need_customary','متعارف بودن تهیه زودهنگام',false)||!need('m_expense_future_haraj','سختی فوق‌العاده در تهیه هنگام نیاز',false))return false;}
- }
+
  return true;`;
  html=replaceOnce(html,blockOld,blockNew,'require all critical inputs before saving items');
  return html;
