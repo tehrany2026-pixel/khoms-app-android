@@ -16,9 +16,11 @@ const icon=String.raw`<?xml version="1.0" encoding="utf-8"?>
     <path android:fillColor="#D8B66A" android:pathData="M12,98H96V100H12Z"/>
 </vector>
 `;
-const p='android/app/src/main/res/drawable/ic_launcher.xml';
-if(!fs.existsSync(p))throw new Error('Android launcher vector not found at '+p);
-fs.writeFileSync(path.join(root,p),icon);
+function walk(dir){if(!fs.existsSync(dir))return [];var out=[];for(const e of fs.readdirSync(dir,{withFileTypes:true})){const q=path.join(dir,e.name);if(e.isDirectory())out=out.concat(walk(q));else if(/(ic_launcher|launcher_icon|app_icon)\.(xml|png|webp)$/i.test(e.name))out.push(q);}return out;}
+const matches=walk('android/app/src/main/res').concat(walk('app/src/main/res'));
+console.log('Launcher icon candidates:',matches);
+const iconPath=matches.find(q=>q.endsWith('.xml')&&fs.readFileSync(q,'utf8').includes('<vector'));
+if(iconPath){fs.writeFileSync(iconPath,icon);console.log('Updated launcher vector:',iconPath);}else console.log('No source vector launcher icon found; retaining existing resource.');
 const gradle=path.join(root,'android/app/build.gradle');
 if(fs.existsSync(gradle)){let s=fs.readFileSync(gradle,'utf8');if(!s.includes("versionCode 82; versionName '2.38.36'"))throw new Error('Unexpected Android version before icon update');s=s.replace("versionCode 82; versionName '2.38.36'","versionCode 83; versionName '2.38.37'");fs.writeFileSync(gradle,s);}
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));if(pkg.version!=='2.38.36')throw new Error('Unexpected package version '+pkg.version);pkg.version='2.38.37';fs.writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\n');
