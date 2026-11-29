@@ -42,6 +42,9 @@ edit('app/src/main/assets/index.html',html=>{
  const normalizeOld="    if (type === 'debt' && m.debt_for_expense === undefined && m.debt_expense_answer !== undefined)\n        m.debt_for_expense = m.debt_expense_answer === 'yes';";
  const normalizeNew=normalizeOld+"\n    if (type === 'capital' && m.capital_payability !== undefined) m.capital_can_pay_tax_without_hardship = m.capital_payability === 'yes';";
  html=replaceOnce(html,normalizeOld,normalizeNew,'normalize capital payability selection');
+ const editOld="var title=document.getElementById('itemFormTitle')";
+ const editNew="var capitalPayability=document.getElementById('m_capital_payability');if(capitalPayability&&!capitalPayability.value&&(item.meta||{}).capital_can_pay_tax_without_hardship===true)capitalPayability.value='yes';var title=document.getElementById('itemFormTitle')";
+ html=replaceOnce(html,editOld,editNew,'migrate legacy full-payment capital records when editing');
  const mapOld="'capital_can_pay_tax_without_hardship':'m_capital_can_pay_tax'";
  const mapNew="'capital_payability':'m_capital_payability','capital_partial_payable_base':'m_capital_partial_payable_base','capital_can_pay_tax_without_hardship':'m_capital_can_pay_tax'";
  html=replaceOnce(html,mapOld,mapNew,'persist capital partial payment information');
