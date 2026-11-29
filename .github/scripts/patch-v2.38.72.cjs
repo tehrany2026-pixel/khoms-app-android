@@ -20,5 +20,5 @@ for(const file of ['app/build.gradle','android/app/build.gradle'])edit(file,s=>o
 for(const file of ['README_FA.md','desktop/README_FA.md']){const p=path.join(root,file);if(fs.existsSync(p)){const before=fs.readFileSync(p,'utf8'),after=before.replaceAll('2.38.71','2.38.72').replaceAll('۲٫۳۸٫۷۱','۲٫۳۸٫۷۲');if(after!==before)fs.writeFileSync(p,after);}}
 edit('BUILD_STATUS.md',s=>{let out=s.replaceAll('2.38.71','2.38.72').replace('شماره ساخت اندروید: 117','شماره ساخت اندروید: 118');if(!out.includes('واحد سنجش فقط در روش دوم'))out+='\n- نسخه 2.38.72: شرط واحد سنجش وزن/تعداد فقط در روش دوم اعمال می‌شود؛ روش پول رایج بدون ورود واحد سنجش قابل استفاده است.\n';return out;});
 edit('scripts/validate-source.cjs',s=>s.replaceAll("versionCode 117; versionName '2.38.71'","versionCode 118; versionName '2.38.72'").replaceAll('2.38.71','2.38.72'));
-edit('.github/scripts/test-gold-fx-668-669-v2.38.68.cjs',s=>once(s,"m={...m,gold_fx_cash_converted:'no'};assert.equal(d('gold_fx_trade',m).status,'review');","m={...m,gold_fx_capital_source:'cash',gold_fx_cash_converted:'no'};assert.equal(d('gold_fx_trade',m).status,'review');",'test cash conversion condition only for cash capital'));
+
 console.log('Khoms 2.38.72 applies measurement-unit and coin fungibility checks only to the quantity method.');
