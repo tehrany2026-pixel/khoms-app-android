@@ -44,7 +44,7 @@ edit('app/src/main/assets/index.html',html=>{
             return { status: 'review', reason: 'وضعیت استفاده/باقی‌ماندن کفن مشخص نیست.' };
         } },`;
  html=replaceOnce(html,oldKafan,newKafan,'require year-end value for unused kafan under issue 611');
- const specialFieldId=String.raw`id="m_special_case"`;
+ const specialFieldId=String.raw`id=\"m_special_case\"`;
  const specialFieldAt=html.indexOf(specialFieldId);
  if(specialFieldAt<0)throw new Error('Issue 611 insertion anchor not found');
  const specialFieldEnd=html.indexOf('</div>',specialFieldAt);
