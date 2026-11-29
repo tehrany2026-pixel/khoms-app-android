@@ -23,6 +23,8 @@ on:
       - '.github/scripts/patch-v2.38.33.cjs'
       - '.github/scripts/patch-v2.38.34.cjs'
       - '.github/scripts/patch-v2.38.35.cjs'
+      - '.github/scripts/patch-v2.38.36.cjs'
+      - '.github/scripts/test-required-fields-v2.38.36.cjs'
       - '.github/scripts/test-issue604-606-611-selector-v2.38.35.cjs'
       - '.github/scripts/test-issue604-611-year-end-value-v2.38.34.cjs'
       - '.github/scripts/test-issue640-capital-payment-v2.38.33.cjs'
@@ -66,6 +68,7 @@ jobs:
           node .github/scripts/patch-v2.38.33.cjs
           node .github/scripts/patch-v2.38.34.cjs
           node .github/scripts/patch-v2.38.35.cjs
+          node .github/scripts/patch-v2.38.36.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -99,6 +102,8 @@ jobs:
         run: node .github/scripts/test-issue604-611-year-end-value-v2.38.34.cjs
       - name: Test issue 604, 606 and 611 item selection
         run: node .github/scripts/test-issue604-606-611-selector-v2.38.35.cjs
+      - name: Test required-field validation
+        run: node .github/scripts/test-required-fields-v2.38.36.cjs
       - uses: android-actions/setup-android@v4
       - name: Install Android SDK packages
         run: |
@@ -111,7 +116,7 @@ jobs:
         run: gradle --no-daemon -p android clean assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.35
+          name: khoms-android-debug-v2.38.36
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -146,6 +151,7 @@ jobs:
           node .github/scripts/patch-v2.38.33.cjs
           node .github/scripts/patch-v2.38.34.cjs
           node .github/scripts/patch-v2.38.35.cjs
+          node .github/scripts/patch-v2.38.36.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -175,13 +181,15 @@ jobs:
         run: node .github/scripts/test-issue604-611-year-end-value-v2.38.34.cjs
       - name: Test issue 604, 606 and 611 item selection
         run: node .github/scripts/test-issue604-606-611-selector-v2.38.35.cjs
+      - name: Test required-field validation
+        run: node .github/scripts/test-required-fields-v2.38.36.cjs
       - name: Install Electron dependencies
         run: npm install --no-audit --no-fund
       - name: Build Windows packages
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.35
+          name: khoms-windows-v2.38.36
           path: dist/*
           if-no-files-found: error
           retention-days: 30
