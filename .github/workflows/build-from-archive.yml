@@ -126,6 +126,7 @@ jobs:
           node .github/scripts/patch-v2.38.52.cjs
           node .github/scripts/patch-v2.38.53.cjs
           node .github/scripts/patch-v2.38.54.cjs
+          node .github/scripts/patch-v2.38.54.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -276,6 +277,7 @@ jobs:
           node .github/scripts/patch-v2.38.51.cjs
           node .github/scripts/patch-v2.38.52.cjs
           node .github/scripts/patch-v2.38.53.cjs
+          node .github/scripts/patch-v2.38.54.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
