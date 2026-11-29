@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 function get(k,next,ctx={}){const a=html.indexOf('    '+k+': { title:'),b=html.indexOf('    '+next+': {',a);assert.ok(a>=0&&b>a,'missing '+k);return vm.runInNewContext('({'+html.slice(a,b).trim().replace(/,$/,'')+'}).'+k,ctx);}
-const insurance=get('insurance','retirement_benefit'),ctx={decisionFor:(type,m)=>insurance.decide(m)},rule=get('retirement_benefit','second_home',ctx);
+const insurance=get('insurance','claim'),ctx={decisionFor:(type,m)=>insurance.decide(m)},rule=get('retirement_benefit','second_home',ctx);
 function d(m){return rule.decide(m);}
 let r=d({retirement_contract_type:'insurance',retirement_beneficiary_after_death:'no',retirement_credit_transfer:'yes',retirement_withdrawn:'no',retirement_credit_used_for_purchase:'no',amount:6000});assert.equal(r.status,'excluded');
 r=d({retirement_contract_type:'insurance',retirement_beneficiary_after_death:'no',retirement_credit_transfer:'no',retirement_remaining:'yes',amount:6000});assert.equal(r.status,'taxable');assert.equal(r.base,6000);
