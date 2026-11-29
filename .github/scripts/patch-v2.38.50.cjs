@@ -1,0 +1,98 @@
+const fs=require('node:fs'),path=require('node:path'),root=process.cwd();
+function edit(file,fn){const p=path.join(root,file),before=fs.readFileSync(p,'utf8'),after=fn(before);if(after===before)throw new Error('Patch made no change: '+file);fs.writeFileSync(p,after);}
+function replaceOnce(s,from,to,label){const n=s.split(from).length-1;if(n!==1)throw new Error(label+': expected one match, found '+n);return s.replace(from,to);}
+edit('app/src/main/assets/index.html',html=>{
+ html=replaceOnce(html,"version: '2026-11-29-sistani-fiscal-ledger-2.38.49'","version: '2026-11-29-sistani-fiscal-ledger-2.38.50'",'update the Sistani rule-pack version');
+ const oldRule=String.raw`    gift: { title: 'هدیه/بخشش', issue: '584-585', source: 'https://www.sistani.org/persian/book/26576/6151/', decide: function (m) {
+            if(m.is_dowry_or_diyah)return {status:'excluded',reason:'مهریه و دیه شرعی مسیر مستقل دارند و در این قاعده هدیه محاسبه نمی‌شوند.'};
+            if(m.gift_receipt_status==='no')return {status:'excluded',reason:'هدیه هنوز دریافت و تملک نشده است.'};
+            if(m.gift_receipt_status!=='yes')return {status:'review',reason:'دریافت و قبض هدیه باید مشخص شود.'};
+            if(m.gift_remaining_status==='yes'){
+                var value=Number(m.amount);
+                if(!Number.isFinite(value)||value<=0)return {status:'review',reason:'ارزش هدیه در زمان دریافت باید به‌عنوان مبلغ پایه ثبت شود.'};
+                return {status:'taxable',base:value,reason:'هدیه یا مالی که به انسان بخشیده شده، درآمد غیرکسبی است؛ اگر تا پایان سال در مؤونه مصرف نشود، خمس دارد (مسأله 584). مال مخمّس یا در حکم مخمّسِ هدیه‌شده نیز پس از قبض برای گیرنده درآمد بین سال محسوب می‌شود (مسأله 585).'};
+            }
+            if(m.gift_remaining_status==='no'&&m.gift_spent_as_mouna==='yes')return {status:'excluded',reason:'هدیه در مؤونه متعارف زندگی یا کار همین سال مصرف شده است.'};
+            if(m.gift_remaining_status==='no'&&m.gift_spent_as_mouna==='no'){
+                var spentValue=Number(m.amount);
+                if(!Number.isFinite(spentValue)||spentValue<=0)return {status:'review',reason:'ارزش هدیه در زمان دریافت باید ثبت شود.'};
+                return {status:'taxable',base:spentValue,reason:'هدیه خارج از مؤونه متعارف مصرف شده است؛ صرف مصرف شدن، آن را از درآمد مشمول خمس خارج نمی‌کند (مسأله 584).'};
+            }
+            return {status:'review',reason:'باید مشخص شود هدیه تا پایان سال باقی مانده یا در مؤونه متعارف مصرف شده است؛ مصرف غیرمؤونه نیز معاف محسوب نمی‌شود.'};
+        } },`;
+ const newRule=String.raw`    gift: { title: 'هدیه/بخشش و انتقال اعتباری', issue: '584-585, 622-623', source: 'https://www.sistani.org/persian/book/26576/6151/', decide: function (m) {
+            if(m.is_dowry_or_diyah)return {status:'excluded',reason:'مهریه، عوض خلع و دیه شرعی مسیر مستقل دارند و در این قاعده هدیه محاسبه نمی‌شوند.'};
+            var role=m.gift_role||'recipient',mode=m.gift_transfer_mode||'cash_goods';
+            if(role==='donor'){
+                if(mode!=='credit_transfer'&&mode!=='gift_card')return {status:'review',reason:'حکم ویژه هدیه‌دهنده در مسائل 622 و 623 مربوط به انتقال اعتباری یا کارت هدیه است.'};
+                if(m.gift_donor_source==='taxed_money')return {status:'excluded',reason:'وجه اعتباری از مال مخمّس یا در حکم آن هدیه شده است.'};
+                if(m.gift_donor_source!=='current_income')return {status:'review',reason:'منشأ وجه اعتباری هدیه‌دهنده باید مشخص شود.'};
+                if(m.gift_donor_within_shan==='no')return {status:'taxable',base:Number(m.amount)||0,reason:'هدیه از درآمد بین سال و خارج از شأن بوده است؛ هزینه غیرمتعارف از مؤونه معاف نیست.'};
+                if(m.gift_donor_within_shan!=='yes')return {status:'review',reason:'در حد شأن بودن هدیه‌دهنده باید مشخص شود.'};
+                if(m.gift_recipient_spent_before_year_end==='yes'){
+                    if(m.gift_donor_permission==='yes')return {status:'excluded',reason:'هدیه در حد شأن بوده و گیرنده با اجازه هدیه‌دهنده پیش از پایان سال خمسی او اعتبار را مصرف کرده است؛ خمس بر هدیه‌دهنده لازم نیست (مسأله 622).'};
+                    if(m.gift_donor_permission==='no')return {status:'review',reason:'مصرف اعتبار توسط گیرنده بدون اجازه هدیه‌دهنده احراز شده؛ مالکیت و امکان رجوع باید بررسی شود.'};
+                    return {status:'review',reason:'اجازه هدیه‌دهنده برای مصرف اعتبار پیش از پایان سال مشخص نیست.'};
+                }
+                if(m.gift_donor_retrievable==='no')return {status:'excluded',reason:'هدیه اعتباری در پایان سال برای هدیه‌دهنده قابل استرداد نیست؛ در فرض هدیه متعارف، خمس آن لازم نیست (مسأله 622).'};
+                if(m.gift_donor_retrievable==='yes'&&m.gift_donor_retrieval_kasr_shan==='yes')return {status:'excluded',reason:'هرچند رجوع به اعتبار ممکن است، استرداد آن عرفاً موجب کسر شأن هدیه‌دهنده است؛ در فرض هدیه متعارف، خمس ندارد (مسأله 622).'};
+                if(m.gift_donor_retrievable==='yes'&&m.gift_donor_retrieval_kasr_shan==='no')return {status:'taxable',base:Number(m.amount)||0,reason:'اعتبار هنوز برای هدیه‌دهنده قابل استرداد است و رجوع نیز کسر شأن محسوب نمی‌شود؛ تا زمان تحقق انتقال مالکیت، مال باقی‌مانده هدیه‌دهنده است.'};
+                return {status:'review',reason:'قابلیت استرداد اعتبار و اثر عرفی رجوع بر شأن هدیه‌دهنده باید مشخص شود.'};
+            }
+            if(role!=='recipient')return {status:'review',reason:'نقش ثبت‌کننده در هدیه (گیرنده یا هدیه‌دهنده) مشخص نیست.'};
+            if(mode==='credit_transfer'||mode==='gift_card'){
+                if(m.gift_credit_used_for_purchase==='yes'){
+                    if(m.gift_credit_purchase_remaining==='yes')return {status:'taxable',base:Number(m.amount)||0,reason:'هدیه اعتباری یا کارت هدیه بدون برداشت نقدی برای خرید مال مصرف شده است؛ مال خریداری‌شده درآمد همان سال محسوب می‌شود و اگر تا پایان سال در مؤونه مصرف نشود، خمس دارد (مسائل 622 و 623 با ارجاع به 620).'};
+                    if(m.gift_credit_purchase_remaining==='no'&&m.gift_credit_purchase_mouna==='yes')return {status:'excluded',reason:'مال خریداری‌شده با اعتبار هدیه در مؤونه متعارف همان سال مصرف شده است.'};
+                    if(m.gift_credit_purchase_remaining==='no'&&m.gift_credit_purchase_mouna==='no')return {status:'taxable',base:Number(m.amount)||0,reason:'مال خریداری‌شده با اعتبار هدیه در غیرمؤونه مصرف شده است؛ مصرف غیرمؤونه آن را از درآمد مشمول خمس خارج نمی‌کند.'};
+                    return {status:'review',reason:'باقی‌ماندن مال خریداری‌شده با اعتبار هدیه یا مصرف آن در مؤونه باید مشخص شود.'};
+                }
+                if(m.gift_credit_withdrawn==='no')return {status:'excluded',reason:'اعتبار هدیه یا موجودی کارت هدیه هنوز به‌صورت وجه نقد برداشت و تملک نشده است؛ حکم آن مانند یارانه است و تا برداشت خمس ندارد (مسائل 622 و 623).'};
+                if(m.gift_credit_withdrawn!=='yes')return {status:'review',reason:'برداشت و تملک نقدی اعتبار هدیه یا کارت هدیه باید مشخص شود.'};
+            }
+            if(m.gift_receipt_status==='no')return {status:'excluded',reason:'هدیه هنوز دریافت و تملک نشده است.'};
+            if(m.gift_receipt_status!=='yes')return {status:'review',reason:'دریافت و قبض هدیه باید مشخص شود.'};
+            if(m.gift_remaining_status==='yes'){
+                var value=Number(m.amount);
+                if(!Number.isFinite(value)||value<=0)return {status:'review',reason:'ارزش بخش باقی‌مانده یا مصرف‌شده در غیرمؤونه، به ارزش زمان دریافت، باید به‌عنوان مبلغ پایه ثبت شود.'};
+                return {status:'taxable',base:value,reason:'هدیه یا مالی که به انسان بخشیده شده، درآمد غیرکسبی است؛ اگر تا پایان سال در مؤونه مصرف نشود، خمس دارد (مسأله 584). مال مخمّس یا در حکم مخمّسِ هدیه‌شده نیز پس از قبض برای گیرنده درآمد بین سال محسوب می‌شود (مسأله 585).'};
+            }
+            if(m.gift_remaining_status==='no'&&m.gift_spent_as_mouna==='yes')return {status:'excluded',reason:'هدیه در مؤونه متعارف زندگی یا کار همین سال مصرف شده است.'};
+            if(m.gift_remaining_status==='no'&&m.gift_spent_as_mouna==='no'){
+                var spentValue=Number(m.amount);
+                if(!Number.isFinite(spentValue)||spentValue<=0)return {status:'review',reason:'ارزش بخش مصرف‌شده در غیرمؤونه، به ارزش زمان دریافت، باید ثبت شود.'};
+                return {status:'taxable',base:spentValue,reason:'هدیه خارج از مؤونه متعارف مصرف شده است؛ صرف مصرف شدن، آن را از درآمد مشمول خمس خارج نمی‌کند (مسأله 584).'};
+            }
+            return {status:'review',reason:'باید مشخص شود هدیه تا پایان سال باقی مانده یا در مؤونه متعارف مصرف شده است؛ مصرف غیرمؤونه نیز معاف محسوب نمی‌شود.'};
+        } },`;
+ html=replaceOnce(html,oldRule,newRule,'implement gift recipient and donor rules for credit transfers and gift cards under issues 622-623');
+ html=replaceOnce(html,"issue: '584-585', when: 'gift', active: true","issue: '584-585, 622-623', when: 'gift', active: true",'extend the gift registry to credit transfers and gift cards');
+ const groupOld="gift: ['gift'], government_subsidy:";
+ const groupNew="gift: ['gift','gift-transfer'], government_subsidy:";
+ html=replaceOnce(html,groupOld,groupNew,'show credit transfer and donor facts with gift questions');
+ const helperAnchor="function decisionGroupsForType(type) {";
+ const helper=String.raw`function giftTransferReviewFieldsHtml(){return '<div class="item decision-extra" data-decision-group="gift-transfer"><b>انتقال اعتباری هدیه و کارت هدیه ـ مسائل ۶۲۲ و ۶۲۳</b><div class="field"><label>نقش شما در این هدیه</label><select id="m_gift_role"><option value="">انتخاب کنید</option><option value="recipient">گیرنده هدیه</option><option value="donor">هدیه‌دهنده</option></select></div><div class="field"><label>روش هدیه دادن</label><select id="m_gift_transfer_mode"><option value="">انتخاب کنید</option><option value="cash_goods">وجه نقد یا مال فیزیکی</option><option value="credit_transfer">انتقال اعتباری بانکی</option><option value="gift_card">کارت هدیه</option></select></div><div class="field"><label>گیرنده: آیا اعتبار یا کارت هدیه به وجه نقد برداشت و تملک شده است؟</label><select id="m_gift_credit_withdrawn"><option value="">مشخص نیست</option><option value="yes">بله</option><option value="no">خیر</option></select></div><div class="field"><label>گیرنده: آیا اعتبار بدون برداشت نقدی برای خرید کالا یا خدمت استفاده شده است؟</label><select id="m_gift_credit_used_for_purchase"><option value="">خیر / مشخص نیست</option><option value="yes">بله</option><option value="no">خیر</option></select></div><div class="field"><label>اگر با اعتبار خرید شده: آیا مال خریداری‌شده تا پایان سال باقی مانده است؟</label><select id="m_gift_credit_purchase_remaining"><option value="">مشخص نیست</option><option value="yes">بله</option><option value="no">خیر</option></select></div><div class="field"><label>اگر مال خریداری‌شده باقی نمانده: آیا در مؤونه متعارف مصرف شده است؟</label><select id="m_gift_credit_purchase_mouna"><option value="">مشخص نیست</option><option value="yes">بله</option><option value="no">خیر، در غیرمؤونه مصرف شده</option></select></div><div class="field"><label>هدیه‌دهنده: منبع وجه اعتباری</label><select id="m_gift_donor_source"><option value="">مشخص نیست</option><option value="current_income">درآمد بین سال</option><option value="taxed_money">مال مخمّس یا در حکم مخمّس</option><option value="old_untaxed">درآمد سال‌های قبل که خمس آن تعیین تکلیف نشده</option></select></div><div class="field"><label>هدیه‌دهنده: آیا هدیه در حد شأن بوده است؟</label><select id="m_gift_donor_within_shan"><option value="">مشخص نیست</option><option value="yes">بله</option><option value="no">خیر</option></select></div><div class="field"><label>هدیه‌دهنده: آیا در پایان سال امکان استرداد اعتبار وجود داشته است؟</label><select id="m_gift_donor_retrievable"><option value="">مشخص نیست</option><option value="yes">بله</option><option value="no">خیر</option></select></div><div class="field"><label>اگر استرداد ممکن بود: آیا رجوع موجب کسر شأن هدیه‌دهنده می‌شد؟</label><select id="m_gift_donor_retrieval_kasr_shan"><option value="">مشخص نیست</option><option value="yes">بله</option><option value="no">خیر</option></select></div><div class="field"><label>آیا گیرنده پیش از پایان سال خمسی هدیه‌دهنده، اعتبار را مصرف کرده است؟</label><select id="m_gift_recipient_spent_before_year_end"><option value="">مشخص نیست</option><option value="yes">بله</option><option value="no">خیر</option></select></div><div class="field"><label>اگر گیرنده مصرف کرده: آیا با اجازه هدیه‌دهنده بوده است؟</label><select id="m_gift_donor_permission"><option value="">مشخص نیست</option><option value="yes">بله</option><option value="no">خیر</option></select></div><small class="muted">برای گیرنده، اعتبار بانکی و موجودی کارت هدیه تا برداشت یا خرید با آن، حکم یارانه دارد. برای هدیه‌دهنده نیز مالکیت تا زمان برداشت و امکان استرداد/کسر شأن باید بررسی شود.</small></div>'; }
+`;
+ html=replaceOnce(html,helperAnchor,helper+helperAnchor,'add transfer and donor details to the gift form');
+ const formOld=" + expenseReviewFieldsHtml() + giftReviewFieldsHtml() + inheritanceReviewFieldsHtml()";
+ const formNew=" + expenseReviewFieldsHtml() + giftReviewFieldsHtml() + giftTransferReviewFieldsHtml() + inheritanceReviewFieldsHtml()";
+ html=replaceOnce(html,formOld,formNew,'include gift transfer facts in the item editor');
+ const metaOld="gift_spent_as_mouna: (document.getElementById('m_gift_spent_as_mouna')&&document.getElementById('m_gift_spent_as_mouna').value)||'', subsidy_account_kind:";
+ const metaNew="gift_spent_as_mouna: (document.getElementById('m_gift_spent_as_mouna')&&document.getElementById('m_gift_spent_as_mouna').value)||'', gift_role: (document.getElementById('m_gift_role')&&document.getElementById('m_gift_role').value)||'', gift_transfer_mode: (document.getElementById('m_gift_transfer_mode')&&document.getElementById('m_gift_transfer_mode').value)||'', gift_credit_withdrawn: (document.getElementById('m_gift_credit_withdrawn')&&document.getElementById('m_gift_credit_withdrawn').value)||'', gift_credit_used_for_purchase: (document.getElementById('m_gift_credit_used_for_purchase')&&document.getElementById('m_gift_credit_used_for_purchase').value)||'', gift_credit_purchase_remaining: (document.getElementById('m_gift_credit_purchase_remaining')&&document.getElementById('m_gift_credit_purchase_remaining').value)||'', gift_credit_purchase_mouna: (document.getElementById('m_gift_credit_purchase_mouna')&&document.getElementById('m_gift_credit_purchase_mouna').value)||'', gift_donor_source: (document.getElementById('m_gift_donor_source')&&document.getElementById('m_gift_donor_source').value)||'', gift_donor_within_shan: (document.getElementById('m_gift_donor_within_shan')&&document.getElementById('m_gift_donor_within_shan').value)||'', gift_donor_retrievable: (document.getElementById('m_gift_donor_retrievable')&&document.getElementById('m_gift_donor_retrievable').value)||'', gift_donor_retrieval_kasr_shan: (document.getElementById('m_gift_donor_retrieval_kasr_shan')&&document.getElementById('m_gift_donor_retrieval_kasr_shan').value)||'', gift_recipient_spent_before_year_end: (document.getElementById('m_gift_recipient_spent_before_year_end')&&document.getElementById('m_gift_recipient_spent_before_year_end').value)||'', gift_donor_permission: (document.getElementById('m_gift_donor_permission')&&document.getElementById('m_gift_donor_permission').value)||'', subsidy_account_kind:";
+ html=replaceOnce(html,metaOld,metaNew,'persist gift card and credit transfer facts');
+ const normalizeAnchor="    if (type === 'gift') { if (m.gift_receipt_status === undefined && m.received_and_owned === true) m.gift_receipt_status = 'yes';";
+ const normalizeAdd="    if (type === 'gift') { if (m.gift_role === undefined) m.gift_role='recipient'; if (m.gift_transfer_mode === undefined) m.gift_transfer_mode='cash_goods'; if (m.gift_receipt_status === undefined && m.received_and_owned === true) m.gift_receipt_status = 'yes';";
+ html=replaceOnce(html,normalizeAnchor,normalizeAdd,'keep legacy gift records as recipient cash/goods entries');
+ const validatorOld=" byType.gift=[['m_gift_receipt_status','دریافت و قبض هدیه'],['m_gift_remaining_status','وضعیت هدیه تا پایان سال']];";
+ const validatorNew=" byType.gift=[['m_gift_role','نقش شما در هدیه'],['m_gift_transfer_mode','روش هدیه دادن']];";
+ html=replaceOnce(html,validatorOld,validatorNew,'require gift role and transfer method');
+ const validationOld=" if(type==='gift'&&document.getElementById('m_gift_remaining_status').value==='no'&&!need('m_gift_spent_as_mouna','تشخیص مصرف هدیه در مؤونه یا غیرمؤونه'))return false;";
+ const validationNew=" if(type==='gift'){var role=document.getElementById('m_gift_role').value,mode=document.getElementById('m_gift_transfer_mode').value;if(role==='donor'){if(mode!=='credit_transfer'&&mode!=='gift_card')return invalid(document.getElementById('m_gift_transfer_mode'),'روش هدیه','برای ثبت هدیه‌دهنده، انتقال اعتباری یا کارت هدیه را انتخاب کنید.');for(var ids of [['m_gift_donor_source','منبع وجه هدیه'],['m_gift_donor_within_shan','در حد شأن بودن هدیه']])if(!need(ids[0],ids[1]))return false;if(document.getElementById('m_gift_donor_source').value==='current_income'&&document.getElementById('m_gift_donor_within_shan').value==='yes'){if(!need('m_gift_recipient_spent_before_year_end','مصرف اعتبار توسط گیرنده پیش از سال هدیه‌دهنده'))return false;if(document.getElementById('m_gift_recipient_spent_before_year_end').value==='yes'){if(!need('m_gift_donor_permission','اجازه هدیه‌دهنده'))return false;}else{if(!need('m_gift_donor_retrievable','امکان استرداد اعتبار'))return false;if(document.getElementById('m_gift_donor_retrievable').value==='yes'&&!need('m_gift_donor_retrieval_kasr_shan','کسر شأن در صورت استرداد'))return false;}}}else{if(mode==='credit_transfer'||mode==='gift_card'){if(!need('m_gift_credit_used_for_purchase','استفاده از اعتبار برای خرید'))return false;if(document.getElementById('m_gift_credit_used_for_purchase').value==='yes'){if(!need('m_gift_credit_purchase_remaining','باقی‌ماندن مال خریداری‌شده'))return false;if(document.getElementById('m_gift_credit_purchase_remaining').value==='no'&&!need('m_gift_credit_purchase_mouna','مصرف مال خریداری‌شده در مؤونه'))return false;}else if(!need('m_gift_credit_withdrawn','برداشت و تملک نقدی اعتبار'))return false;if(document.getElementById('m_gift_credit_used_for_purchase').value==='yes')return true;if(document.getElementById('m_gift_credit_withdrawn').value==='no')return true;}if(!need('m_gift_receipt_status','دریافت و قبض هدیه')||!need('m_gift_remaining_status','وضعیت هدیه تا پایان سال'))return false;if(document.getElementById('m_gift_remaining_status').value==='no'&&!need('m_gift_spent_as_mouna','تشخیص مصرف هدیه در مؤونه یا غیرمؤونه'))return false;}}";
+ html=replaceOnce(html,validationOld,validationNew,'validate gift donor and credit transfer conditions');
+ return html;
+});
+for(const gradle of ['app/build.gradle','android/app/build.gradle']){const p=path.join(root,gradle);if(fs.existsSync(p))edit(gradle,s=>replaceOnce(s,"versionCode 95; versionName '2.38.49'","versionCode 96; versionName '2.38.50'",'bump Android version'));}
+edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.49')throw new Error('Unexpected package version '+p.version);p.version='2.38.50';return JSON.stringify(p,null,2)+'\n';});
+const validator='scripts/validate-source.cjs';
+if(fs.existsSync(path.join(root,validator)))edit(validator,s=>{s=s.replaceAll('2.38.49','2.38.50').replaceAll('versionCode 95','versionCode 96');s += String.fromCharCode(10)+"assert(html.includes(\"issue: '584-585, 622-623'\") && html.includes('giftTransferReviewFieldsHtml()') && html.includes('gift_donor_retrievable'), 'Gift transfer and gift card issues 622–623 must capture donor and recipient ownership');"+String.fromCharCode(10);return s;});
+console.log('Khoms 2.38.50 implements gift credit transfer and gift card rules 622-623');
