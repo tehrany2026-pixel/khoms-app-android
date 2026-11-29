@@ -1,0 +1,27 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const a=h.indexOf('var DECISION_RULES ='),b=h.indexOf('\nfunction decisionFor',a);assert(a>=0&&b>a,'decision rules must exist');
+const c={};vm.runInNewContext(h.slice(a,b)+'\nthis.rules=DECISION_RULES;',c);const d=c.rules.personal_use_asset.decide;
+function check(m,status,base){const r=d(m);assert.equal(r.status,status,JSON.stringify(m));if(base!==undefined)assert.equal(r.base,base,JSON.stringify(m));return r;}
+check({personal_asset_case:'plant_base',personal_asset_funding:'current_income',personal_asset_customary_muana:'yes',amount:500},'excluded');
+check({personal_asset_case:'plant_base',personal_asset_funding:'current_income',personal_asset_customary_muana:'no',amount:500},'taxable',500);
+check({personal_asset_case:'plant_base',personal_asset_funding:'taxed',amount:500},'excluded');
+check({personal_asset_case:'plant_yield_detached',personal_asset_yield_remaining:'yes',amount:70},'taxable',70);
+check({personal_asset_case:'plant_yield_detached',personal_asset_yield_remaining:'no',personal_asset_yield_used_muana:'yes',amount:70},'excluded');
+check({personal_asset_case:'plant_yield_detached',personal_asset_yield_remaining:'no',personal_asset_yield_used_muana:'no',amount:70},'taxable',70);
+check({personal_asset_case:'plant_attached_growth',personal_asset_customary_muana:'yes',amount:90},'excluded');
+check({personal_asset_case:'plant_attached_growth',personal_asset_funding:'taxed',personal_asset_customary_muana:'no',personal_asset_growth_gain:'yes',amount:90},'taxable',90);
+check({personal_asset_case:'muana_sale_after_year',personal_asset_funding:'current_income',personal_asset_acquisition_mode:'exchange',personal_asset_sale_gain:120,personal_asset_sale_gain_remaining:'yes'},'taxable',120);
+check({personal_asset_case:'muana_sale_after_year',personal_asset_funding:'gift',personal_asset_acquisition_mode:'nonexchange',personal_asset_sale_gain:120},'excluded');
+check({personal_asset_case:'muana_sale_after_year',personal_asset_funding:'current_income',personal_asset_acquisition_mode:'exchange',personal_asset_sale_gain:0},'excluded');
+assert.equal(d({personal_asset_case:'muana_sale_after_year',personal_asset_funding:'current_income',personal_asset_acquisition_mode:'exchange'}).status,'review');
+assert.equal(d({personal_asset_case:'muana_sale_first_year'}).status,'review');
+check({personal_asset_case:'muana_need_ends_after_year'},'excluded');
+check({personal_asset_case:'muana_need_ends_first_year',personal_asset_seasonal_reserved:'yes'},'excluded');
+assert.equal(d({personal_asset_case:'muana_need_ends_first_year',personal_asset_seasonal_reserved:'no'}).status,'review');
+assert(h.includes("personal_use_asset: ['personal-use-asset']"),'form visibility mapping must be connected');
+assert(h.includes('personalAssetReviewFieldsHtml()'),'form must be rendered on the year page');
+assert(h.includes('وضعیت سود فروش تا پایان همان سال فروش'),'sale gain remaining status must be labeled without inverted yes/no wording');
+assert(h.includes("'personal_asset_sale_gain':'m_personal_asset_sale_gain'"),'form answers must persist and remain editable');
+assert(h.includes("issue: '631-634', when: 'personal_use_asset'"),'independent rule registry must cite issues 631–634');
+console.log('Sistani personal-use assets issues 631–634: PASS (19 checks)');
