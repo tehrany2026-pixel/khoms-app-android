@@ -43,12 +43,16 @@ public final class ReminderBridge {
         catch (Exception e) { return; }
         if (triggerAt <= System.currentTimeMillis()) return;
 
+        ReminderReceiver.schedule(activity, id, title, message, triggerAt);
+    }
+
+    @JavascriptInterface
+    public void requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= 33 &&
             activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             activity.runOnUiThread(() ->
                 activity.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_POST_NOTIFICATIONS));
         }
-        ReminderReceiver.schedule(activity, id, title, message, triggerAt);
     }
 
     @JavascriptInterface
@@ -149,8 +153,12 @@ edit('app/src/main/assets/index.html',html=>{
  const sectionOld="var reminderEnd=localDateString(reminderEndDate),upcoming=pl.installments.filter(function(x){return (Number(x.paidAmount)||0)<Number(x.amount||0)&&x.dueDate>=today&&x.dueDate<=reminderEnd;}),overdue=";
  const sectionNew="var reminderEnd=localDateString(reminderEndDate),upcoming=pl.installments.filter(function(x){return (Number(x.paidAmount)||0)<Number(x.amount||0)&&x.dueDate>=today&&x.dueDate<=reminderEnd;});syncInstallmentReminders(pl,y,reminderDays);var overdue=";
  html=replaceOnce(html,sectionOld,sectionNew,'schedule Android notifications while rendering an installment plan');
+ const permissionButtonOld='<button class="btn gray" onclick="updateInstallmentReminder()">ذخیره یادآور</button>';
+ const permissionButtonNew=permissionButtonOld+'<button class="btn" onclick="requestInstallmentNotifications()">فعال‌سازی اعلان‌های گوشی</button>';
+ html=replaceOnce(html,permissionButtonOld,permissionButtonNew,'add an explicit Android notification permission button');
  const fnMarker="function updateInstallmentReminder(){";
  const fn=String.raw`function syncInstallmentReminders(pl,y,days){var bridge=window.AndroidReminder;if(!bridge||!pl||!Array.isArray(pl.installments))return;var before=Math.max(0,Math.min(30,Number(days)||0));pl.installments.forEach(function(x,i){var id=String(y.id||state.yearId)+'_'+String(x.id||i),paid=(Number(x.paidAmount)||0)>=Number(x.amount||0);if(paid){bridge.cancelReminder(id);return;}var due=Date.parse(String(x.dueDate||'')+'T09:00:00');if(!Number.isFinite(due)||due<=Date.now()){bridge.cancelReminder(id);return;}var trigger=due-before*86400000;if(trigger<=Date.now())trigger=Date.now()+60000;bridge.scheduleReminder(id,'یادآور قسط خمس','قسط شماره '+(i+1)+' به مبلغ '+money(x.amount)+' در تاریخ '+x.dueDate+' سررسید می‌شود.',String(trigger));});}
+function requestInstallmentNotifications(){if(window.AndroidReminder&&window.AndroidReminder.requestNotificationPermission)window.AndroidReminder.requestNotificationPermission();else alert('اعلان گوشی فقط در نسخه اندروید پشتیبانی می‌شود.');}
 function syncAllInstallmentReminders(){if(!window.AndroidReminder||!db||!Array.isArray(db.people))return;db.people.forEach(function(p){(p.years||[]).forEach(function(y){if(y.installmentPlan)syncInstallmentReminders(y.installmentPlan,y,y.installmentPlan.reminderDaysBefore===undefined?3:y.installmentPlan.reminderDaysBefore);});});}
 `;
  html=replaceOnce(html,fnMarker,fn+fnMarker,'add native Android alarm scheduling and profile-wide reminder synchronization');
