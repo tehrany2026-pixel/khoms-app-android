@@ -1,0 +1,11 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const s=fs.readFileSync('desktop/main.cjs','utf8');
+assert(s.includes("const { app, BrowserWindow, shell, session } = require('electron')"),'Electron session must be imported');
+assert(s.includes('setPermissionRequestHandler'),'desktop microphone request handler must be registered');
+assert(s.includes('setPermissionCheckHandler'),'desktop microphone permission check handler must be registered');
+assert(s.includes("permission === 'media'"),'only media permissions may be considered');
+assert(s.includes("details.mediaTypes.includes('audio')"),'only microphone audio access may be granted');
+assert(s.includes("webContents.getURL().startsWith('file://')"),'only local app content may receive microphone permission');
+assert(s.includes('callback(!!(localApp && audioOnly))'),'permission requests must explicitly reject camera and non-local pages');
+assert(s.includes('return !!(localApp && audioOnly)'),'permission checks must enforce the same restriction');
+console.log('Desktop microphone permission security: PASS (8 checks)');
