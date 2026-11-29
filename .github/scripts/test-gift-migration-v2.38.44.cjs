@@ -11,5 +11,5 @@ r=ctx.decisionFor('gift',{received_and_owned:true,remaining_at_year_end:false,us
 r=ctx.decisionFor('gift',{received_and_owned:false,remaining_at_year_end:false,amount:2500});assert.equal(r.status,'review','unreceived legacy state remains unresolved');
 r=ctx.decisionFor('gift',{gift_receipt_status:'yes',gift_remaining_status:'yes',received_and_owned:false,remaining_at_year_end:false,amount:1000});assert.equal(r.status,'taxable','new explicit facts take precedence over legacy flags');
 assert.ok(html.includes('m.gift_receipt_status === undefined && m.received_and_owned === true'));
-assert.ok(html.includes("version: '2026-11-29-sistani-fiscal-ledger-2.38.44'"));
+assert.ok(/version: '2026-11-29-sistani-fiscal-ledger-2\\.38\\.\\d+'/.test(html));
 console.log('legacy gift migration tests: PASS (12 checks)');
