@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),root=process.cwd();
-const icon=String.raw__BT__<?xml version="1.0" encoding="utf-8"?>
+const icon=String.raw`<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -15,7 +15,7 @@ const icon=String.raw__BT__<?xml version="1.0" encoding="utf-8"?>
     <path android:fillColor="#D8B66A" android:pathData="M16,90C28,84 41,84 54,90C67,84 80,84 92,90V94C79,88 67,88 54,94C41,88 29,88 16,94Z"/>
     <path android:fillColor="#D8B66A" android:pathData="M12,98H96V100H12Z"/>
 </vector>
-__BT__;
+`;
 const p='android/app/src/main/res/drawable/ic_launcher.xml';
 if(!fs.existsSync(p))throw new Error('Android launcher vector not found at '+p);
 fs.writeFileSync(path.join(root,p),icon);
