@@ -7,6 +7,6 @@ assert.ok(html.includes('reminderDaysBefore'));
 assert.ok(html.includes('updateInstallmentReminder'));
 assert.ok(html.includes('upcoming=pl.installments.filter'));
 assert.ok(html.includes('یادآور نزدیک سررسید'));
-assert.ok(html.includes('هنگام بازکردن برنامه'));
+assert.ok(html.includes('در برنامه نمایش داده می‌شود'));
 assert.ok(html.includes('Number(pl.reminderDaysBefore)>30'));
 console.log('installment reminder tests: PASS (10 checks)');
