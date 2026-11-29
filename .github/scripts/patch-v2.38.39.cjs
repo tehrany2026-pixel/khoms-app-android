@@ -62,7 +62,6 @@ fs.writeFileSync(path.join(javaDir,'ReminderBridge.java'),reminderBridge);
 const reminderReceiver=String.raw`package __PACKAGE__;
 
 import android.app.AlarmManager;
-import android.app.BroadcastReceiver;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -143,7 +142,6 @@ const manifestPath=manifests[0];
 if(!manifestPath)throw new Error('AndroidManifest.xml not found');
 edit(manifestPath,manifest=>{
  if(!manifest.includes('android.permission.POST_NOTIFICATIONS'))manifest=manifest.replace('<application','<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application');
- if(!manifest.includes('android.permission.RECEIVE_BOOT_COMPLETED'))manifest=manifest.replace('<application','<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <application');
  if(!manifest.includes('ReminderReceiver'))manifest=manifest.replace('</application>','    <receiver android:name="'+packageName+'.ReminderReceiver" android:enabled="true" android:exported="false" />\n    </application>');
  return manifest;
 });
