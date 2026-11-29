@@ -58,6 +58,7 @@ on:
       - '.github/scripts/test-mixed-funds-638-639-v2.38.61.cjs'
       - '.github/scripts/patch-v2.38.62.cjs'
       - '.github/scripts/test-desktop-microphone-check-v2.38.62.cjs'
+      - '.github/scripts/test-sistani-717-718-conservative-v2.38.61.cjs'
       - '.github/scripts/test-retirement-benefit-626-v2.38.52.cjs'
       - '.github/scripts/test-property-special-616-619-v2.38.51.cjs'
       - '.github/scripts/test-gift-transfer-622-623-v2.38.50.cjs'
@@ -239,6 +240,8 @@ jobs:
         run: node .github/scripts/test-mixed-funds-638-639-v2.38.61.cjs
       - name: Test Electron desktop microphone permission API compatibility
         run: node .github/scripts/test-desktop-microphone-check-v2.38.62.cjs
+      - name: Test Sistani house pledge and family revolving loan safeguards
+        run: node .github/scripts/test-sistani-717-718-conservative-v2.38.61.cjs
       - name: Test Sistani house and dowry savings issues 612 to 615
         run: node .github/scripts/test-house-dowry-saving-612-615-v2.38.47.cjs
       - name: Test Sistani issue 586 dowry, khul and diyah
