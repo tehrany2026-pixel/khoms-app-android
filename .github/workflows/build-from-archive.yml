@@ -48,6 +48,7 @@ on:
       - '.github/scripts/test-dowry-khul-diyah-586-v2.38.48.cjs'
       - '.github/scripts/test-house-dowry-saving-612-615-v2.38.47.cjs'
       - '.github/scripts/test-sistani-registry-coverage-v2.38.46.cjs'
+      - '.github/scripts/test-sistani-rule-coverage-v2.38.39.cjs'
       - '.github/scripts/test-inheritance-registry-v2.38.45.cjs'
       - '.github/scripts/test-gift-migration-v2.38.44.cjs'
       - '.github/scripts/test-gift-584-585-v2.38.43.cjs'
@@ -191,6 +192,8 @@ jobs:
         run: node .github/scripts/test-inheritance-registry-v2.38.45.cjs
       - name: Test Sistani guarded rule registry coverage
         run: node .github/scripts/test-sistani-registry-coverage-v2.38.46.cjs
+      - name: Test Sistani decision rule and marja isolation coverage
+        run: node .github/scripts/test-sistani-rule-coverage-v2.38.39.cjs
       - name: Test Sistani house and dowry savings issues 612 to 615
         run: node .github/scripts/test-house-dowry-saving-612-615-v2.38.47.cjs
       - name: Test Sistani issue 586 dowry, khul and diyah
