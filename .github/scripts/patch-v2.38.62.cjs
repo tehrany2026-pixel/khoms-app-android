@@ -1,0 +1,16 @@
+const fs=require('node:fs'),path=require('node:path'),root=process.cwd();
+function edit(file,fn){const p=path.join(root,file),before=fs.readFileSync(p,'utf8'),after=fn(before);if(after===before)throw new Error('Patch made no change: '+file);fs.writeFileSync(p,after);}
+function once(s,from,to,label){const n=s.split(from).length-1;if(n!==1)throw new Error(label+': expected one match, found '+n);return s.replace(from,to);}
+edit('desktop/main.cjs',s=>{
+ const target="const audioOnly = permission === 'media' && details && Array.isArray(details.mediaTypes) && details.mediaTypes.includes('audio');";
+ const count=s.split(target).length-1;if(count!==2)throw new Error('Expected separate permission request/check media type checks; found '+count);
+ const i=s.lastIndexOf(target);return s.slice(0,i)+"const audioOnly = permission === 'media' && details && details.mediaType === 'audio';"+s.slice(i+target.length);
+});
+edit('scripts/validate-source.cjs',s=>once(s,"assert(desktopMain.includes(\"details.mediaTypes.includes('audio')\"), 'Desktop permission handler must restrict access to audio only');", "assert(desktopMain.includes(\"details.mediaTypes.includes('audio')\"), 'Desktop permission request handler must restrict access to audio only');\nassert(desktopMain.includes(\"details.mediaType === 'audio'\"), 'Desktop permission check handler must use the documented singular mediaType field');",'validate Electron permission-check mediaType'));
+edit('.github/scripts/test-desktop-microphone-permission-v2.38.60.cjs',s=>once(s,"assert(s.includes(\"details.mediaTypes.includes('audio')\"),'only microphone audio access may be granted');", "assert(s.includes(\"details.mediaTypes.includes('audio')\"),'permission requests must grant only microphone audio access');\nassert(s.includes(\"details.mediaType === 'audio'\"),'permission checks must use the singular mediaType property documented by Electron');",'update desktop microphone test for Electron check schema'));
+edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.61')throw new Error('Unexpected package version '+p.version);p.version='2.38.62';return JSON.stringify(p,null,2)+'\n';});
+for(const file of ['app/build.gradle','android/app/build.gradle'])edit(file,s=>once(s,"versionCode 107; versionName '2.38.61'","versionCode 108; versionName '2.38.62'",'bump Android version'));
+for(const file of ['README_FA.md','desktop/README_FA.md']){const p=path.join(root,file);if(fs.existsSync(p)){const before=fs.readFileSync(p,'utf8'),after=before.replaceAll('2.38.61','2.38.62').replaceAll('۲٫۳۸٫۶۱','۲٫۳۸٫۶۲');if(after!==before)fs.writeFileSync(p,after);}}
+edit('BUILD_STATUS.md',s=>{let out=s.replaceAll('2.38.61','2.38.62').replace('شماره ساخت اندروید: 107','شماره ساخت اندروید: 108');if(!out.includes('mediaType یگانه'))out+='\n- نسخه 2.38.62: اصلاح بررسی مجوز میکروفن دسکتاپ مطابق API الکترون؛ در درخواست مجوز از mediaTypes آرایه‌ای و در بررسی مجوز از mediaType یگانه استفاده می‌شود.\n';return out;});
+edit('scripts/validate-source.cjs',s=>s.replaceAll("versionCode 107; versionName '2.38.61'","versionCode 108; versionName '2.38.62'").replaceAll('2.38.61','2.38.62'));
+console.log('Khoms 2.38.62 fixes Electron microphone permission checks to use details.mediaType.');
