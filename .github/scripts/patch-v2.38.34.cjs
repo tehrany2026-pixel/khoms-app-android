@@ -34,8 +34,9 @@ edit('app/src/main/assets/index.html',html=>{
             return { status: 'review', reason: 'وضعیت استفاده/باقی‌ماندن کفن مشخص نیست.' };
         } },`;
  const newKafan=String.raw`    "کفن": { title: 'کفن', issue: '611', source: 'https://www.sistani.org/persian/book/26576/6172/', decide: function (m) {
+            if (typeof m.socially_dishonoring_without_it !== 'boolean') return {status:'review',reason:'باید مشخص شود نداشتن کفن موجب کسر شأن عرفی است یا خیر.'};
             if (m.socially_dishonoring_without_it) return { status: 'excluded', reason: 'در صورت کسر شأن عرفی، هزینه معمول زندگی یا کار محسوب می‌شود.' };
-            if (m.remains_at_year_end) {
+            if (m.remaining_at_year_end) {
                 var kafanValue=Number(m.kafan_year_end_value);
                 if(!Number.isFinite(kafanValue)||kafanValue<=0) return {status:'review',reason:'برای کفن باقی‌مانده در پایان سال، ارزش همان زمان باید ثبت شود؛ مبلغ خرید به‌تنهایی کافی نیست.'};
                 return {status:'taxable',base:kafanValue,reason:'کفن خریداری‌شده با درآمد بین سال و باقی‌مانده تا پایان سال، به ارزش پایان سال مشمول خمس است (مسئله 611).'};
@@ -48,10 +49,13 @@ edit('app/src/main/assets/index.html',html=>{
  if(specialFieldAt<0)throw new Error('Issue 611 insertion anchor not found');
  const specialFieldEnd=html.indexOf('</div>',specialFieldAt);
  if(specialFieldEnd<0)throw new Error('Issue 611 field closing element not found');
- const kafanField=String.raw`<div class=\"field\"><label>ارزش کفن باقی‌مانده در پایان سال (مسئله ۶۱۱)</label><input id=\"m_kafan_year_end_value\" type=\"number\" min=\"0\" step=\"any\"></div>`;
+ const kafanField=String.raw`<div class=\"field\"><label>آیا نداشتن کفن موجب کسر شأن عرفی است؟</label><select id=\"m_kafan_social_status\"><option value=\"\">مشخص نیست</option><option value=\"yes\">بله</option><option value=\"no\">خیر</option></select></div><div class=\"field\"><label>ارزش کفن باقی‌مانده در پایان سال (مسئله ۶۱۱)</label><input id=\"m_kafan_year_end_value\" type=\"number\" min=\"0\" step=\"any\"></div>`;
  html=html.slice(0,specialFieldEnd+6)+kafanField+html.slice(specialFieldEnd+6);
+ const normalizeOld="    if (type === 'debt' && m.debt_for_expense === undefined && m.debt_expense_answer !== undefined)\n        m.debt_for_expense = m.debt_expense_answer === 'yes';";
+ const normalizeNew=normalizeOld+"\n    if (type === 'کفن' && m.kafan_social_status !== undefined) m.socially_dishonoring_without_it = m.kafan_social_status === 'yes' ? true : (m.kafan_social_status === 'no' ? false : undefined);";
+ html=replaceOnce(html,normalizeOld,normalizeNew,'normalize explicit kafan social-status choice');
  const mapOld="'remaining_at_year_end':'m_remaining','used_as_expense':'m_used'";
- const mapNew="'expense_asset_year_end_value':'m_expense_asset_year_end_value','kafan_year_end_value':'m_kafan_year_end_value','remaining_at_year_end':'m_remaining','used_as_expense':'m_used'";
+ const mapNew="'expense_asset_year_end_value':'m_expense_asset_year_end_value','kafan_year_end_value':'m_kafan_year_end_value','kafan_social_status':'m_kafan_social_status','remaining_at_year_end':'m_remaining','used_as_expense':'m_used'";
  html=replaceOnce(html,mapOld,mapNew,'persist specific year-end values for unused goods and kafan');
  return html;
 });
