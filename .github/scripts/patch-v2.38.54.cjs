@@ -8,7 +8,7 @@ edit('app/src/main/assets/index.html',html=>{
  if(start<0||end<=start)throw new Error('share rule boundaries missing');
  let rule=html.slice(start,end);
  const count=(rule.match(/m\.trade_intent/g)||[]).length;
- if(count!==3)throw new Error('expected 3 share-specific trade intent reads, found '+count);
+ if(count!==2)throw new Error('expected 2 share-specific trade intent reads, found '+count);
  rule=rule.replaceAll('m.trade_intent','m.share_trade_intent');
  html=html.slice(0,start)+rule+html.slice(end);
  html=replaceOnce(html,"'share_profit_cash_value':'m_share_profit_cash_value'","'share_profit_cash_value':'m_share_profit_cash_value','share_trade_intent':'m_share_trade'",'persist share-specific trade intention');
