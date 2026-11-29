@@ -20,6 +20,8 @@ on:
       - '.github/scripts/patch-v2.38.30.cjs'
       - '.github/scripts/patch-v2.38.31.cjs'
       - '.github/scripts/patch-v2.38.32.cjs'
+      - '.github/scripts/patch-v2.38.33.cjs'
+      - '.github/scripts/test-issue640-capital-payment-v2.38.33.cjs'
       - '.github/scripts/test-issue702-salary-trade-v2.38.32.cjs'
       - '.github/scripts/test-business-loss-isolation-v2.38.31.cjs'
       - '.github/scripts/test-linked-debt-ledger-v2.38.30.cjs'
@@ -57,6 +59,7 @@ jobs:
           node .github/scripts/patch-v2.38.30.cjs
           node .github/scripts/patch-v2.38.31.cjs
           node .github/scripts/patch-v2.38.32.cjs
+          node .github/scripts/patch-v2.38.33.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -84,6 +87,8 @@ jobs:
         run: node .github/scripts/test-business-loss-isolation-v2.38.31.cjs
       - name: Test issue 702 salary-to-trade deduction
         run: node .github/scripts/test-issue702-salary-trade-v2.38.32.cjs
+      - name: Test issue 640 essential capital payments
+        run: node .github/scripts/test-issue640-capital-payment-v2.38.33.cjs
       - uses: android-actions/setup-android@v4
       - name: Install Android SDK packages
         run: |
@@ -96,7 +101,7 @@ jobs:
         run: gradle --no-daemon -p android clean assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.32
+          name: khoms-android-debug-v2.38.33
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -128,6 +133,7 @@ jobs:
           node .github/scripts/patch-v2.38.30.cjs
           node .github/scripts/patch-v2.38.31.cjs
           node .github/scripts/patch-v2.38.32.cjs
+          node .github/scripts/patch-v2.38.33.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -151,13 +157,15 @@ jobs:
         run: node .github/scripts/test-business-loss-isolation-v2.38.31.cjs
       - name: Test issue 702 salary-to-trade deduction
         run: node .github/scripts/test-issue702-salary-trade-v2.38.32.cjs
+      - name: Test issue 640 essential capital payments
+        run: node .github/scripts/test-issue640-capital-payment-v2.38.33.cjs
       - name: Install Electron dependencies
         run: npm install --no-audit --no-fund
       - name: Build Windows packages
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.32
+          name: khoms-windows-v2.38.33
           path: dist/*
           if-no-files-found: error
           retention-days: 30
