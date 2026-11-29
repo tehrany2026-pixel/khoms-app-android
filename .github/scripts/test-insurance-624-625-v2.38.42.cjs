@@ -14,7 +14,10 @@ r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit
 r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'yes',insurance_withdrawn:'yes',insurance_credit_used_for_purchase:'no',insurance_remaining:'no',amount:7000});assert.equal(r.status,'excluded');
 r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'no',insurance_remaining:'yes',amount:7000});assert.equal(r.status,'taxable');
 r=d({insurance_contract_kind:'ordinary',insurance_flow:'death_beneficiary',insurance_credit_transfer:'yes',insurance_withdrawn:'yes',insurance_remaining:'yes',amount:7000});assert.equal(r.status,'taxable');assert.ok(r.reason.includes('ارث نیست'));
-r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'no',insurance_remaining:'no',amount:7000});assert.equal(r.status,'excluded');
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'no',insurance_remaining:'no',insurance_spent_mouna:'yes',amount:7000});assert.equal(r.status,'excluded');
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'no',insurance_remaining:'no',insurance_spent_mouna:'no',amount:7000});assert.equal(r.status,'taxable','insurance amount spent outside muuna remains taxable');
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'yes',insurance_withdrawn:'yes',insurance_credit_used_for_purchase:'yes',insurance_purchase_remaining:'no',insurance_purchase_mouna:'yes',amount:7000});assert.equal(r.status,'excluded');
+r=d({insurance_contract_kind:'ordinary',insurance_flow:'payout',insurance_credit_transfer:'yes',insurance_withdrawn:'yes',insurance_credit_used_for_purchase:'yes',insurance_purchase_remaining:'no',insurance_purchase_mouna:'no',amount:7000});assert.equal(r.status,'taxable','insurance credit purchase spent outside muuna remains taxable');
 r=d({insurance_contract_kind:'investment',bank_principal:5000,bank_profit:300,bank_sharia_agency:true});assert.equal(r.status,'investment-path');assert.equal(r.type,'bank_investment');
 r=d({insurance_contract_kind:'',insurance_flow:'premium'});assert.equal(r.status,'review');
 assert.ok(html.includes("when: 'insurance', active: true"));
