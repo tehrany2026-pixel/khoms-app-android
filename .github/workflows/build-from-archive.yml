@@ -65,6 +65,7 @@ on:
       - '.github/scripts/patch-v2.38.65.cjs'
       - '.github/scripts/test-khums-distribution-796-798-v2.38.65.cjs'
       - '.github/scripts/patch-v2.38.66.cjs'
+      - '.github/scripts/patch-v2.38.67.cjs'
       - '.github/scripts/test-sistani-717-718-conservative-v2.38.61.cjs'
       - '.github/scripts/test-retirement-benefit-626-v2.38.52.cjs'
       - '.github/scripts/test-property-special-616-619-v2.38.51.cjs'
@@ -162,6 +163,7 @@ jobs:
           node .github/scripts/patch-v2.38.64.cjs
           node .github/scripts/patch-v2.38.65.cjs
           node .github/scripts/patch-v2.38.66.cjs
+          node .github/scripts/patch-v2.38.67.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -174,13 +176,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p audit-source
-          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.66.tar.gz .
+          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.67.tar.gz .
       - name: Upload patched source for final audit
         if: matrix.audit_source == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-patched-source-v2.38.66
-          path: audit-source/khoms-patched-source-v2.38.66.tar.gz
+          name: khoms-patched-source-v2.38.67
+          path: audit-source/khoms-patched-source-v2.38.67.tar.gz
           if-no-files-found: error
           retention-days: 14
       - name: Validate source
@@ -283,7 +285,7 @@ jobs:
         run: gradle --no-daemon -p android clean assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.66
+          name: khoms-android-debug-v2.38.67
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -349,6 +351,7 @@ jobs:
           node .github/scripts/patch-v2.38.64.cjs
           node .github/scripts/patch-v2.38.65.cjs
           node .github/scripts/patch-v2.38.66.cjs
+          node .github/scripts/patch-v2.38.67.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -422,7 +425,7 @@ jobs:
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.66
+          name: khoms-windows-v2.38.67
           path: dist/*
           if-no-files-found: error
           retention-days: 30
