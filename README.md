@@ -1,16 +1,11 @@
 # Khoms App
 
-Latest successful CI build: **2.38.60** (2026-11-29).
+Current source version: **2.38.62** (2026-11-29).
 
-GitHub Actions run: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/46299822184
+Latest CI run: https://github.com/tehrany2026-pixel/khoms-app-android/actions
 
-Successful artifacts:
-- `khoms-android-debug-v2.38.60`: Android debug APK for testing; not production-signed.
-- `khoms-windows-v2.38.60`: Windows NSIS installer and portable EXE.
-- Source validation and all regression test scripts included in the v2.38.60 workflow passed. The exact patched source artifact was downloaded and independently checked with `npm run verify` and every `.github/scripts/test-*.cjs` test.
+Android and Windows packages were successfully built in earlier CI runs (v2.38.60). The v2.38.62 run and the newly added regression guard for Sistani issues 717–718 must complete before treating these latest changes as build-verified.
 
-This is **not yet an approved production release**. The Sistani rule engine is deliberately partial and conservative; not all jurisprudential branches are audited. Rules for other marjas are not implemented as independently verified calculation packs. Real-device end-to-end tests and production signing remain outstanding. See `BUILD_STATUS.md`.
+The Android APK is a debug/test build, not a production-signed release. The Sistani rule engine is partial and conservative; cases lacking enough facts are routed to review. Other marja profiles are for record keeping only and do not have independently verified automatic calculation engines.
 
-## Safety boundary
-
-Do not present a result as a definitive religious ruling when the selected rule returns `review`, when the data is incomplete, or when the marja does not have an independently verified rule pack. Never substitute one marja's rulings for another's.
+This project is **not yet approved for definitive religious calculations or public production release**. Remaining gates include complete jurisprudential review, independent marja rule packs, real-device end-to-end testing, data backup/restore validation, and release signing with the owner's private key. See `BUILD_STATUS.md`.
