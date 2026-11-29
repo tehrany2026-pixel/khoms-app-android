@@ -1,9 +1,13 @@
 # Khoms App
 
-Current source package: `khoms-v2.38.19-source.zip` (upload this exact file to the repository root to trigger the build).
+Latest verified build: **2.38.53** (2026-11-29).
 
-The workflow builds two artifacts:
-- `khoms-android-debug-v2.38.19`: Android debug APK for testing.
-- `khoms-windows-v2.38.19`: Windows NSIS installer and portable EXE.
+GitHub Actions run: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/46295545002
 
-The APK is a test build, not a production-signed release. Install and test both outputs on real devices before public release.
+Successful artifacts:
+- `khoms-android-debug-v2.38.53`: Android debug APK (test build; not production-signed).
+- `khoms-windows-v2.38.53`: Windows NSIS installer and portable EXE.
+
+The build includes the Sistani insurance and retirement-benefit rule checks through issue 626. See `BUILD_STATUS.md` for verification scope and remaining release limitations.
+
+Do not treat the debug APK or unsigned Windows packages as production releases. Install and test on real devices before public release.
