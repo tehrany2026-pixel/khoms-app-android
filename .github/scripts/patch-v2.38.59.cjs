@@ -1,0 +1,16 @@
+const fs=require('node:fs'),path=require('node:path'),root=process.cwd();
+function edit(file,fn){const p=path.join(root,file),before=fs.readFileSync(p,'utf8'),after=fn(before);if(after===before)throw new Error('Patch made no change: '+file);fs.writeFileSync(p,after);}
+function once(s,from,to,label){const n=s.split(from).length-1;if(n!==1)throw new Error(label+': expected one match, found '+n);return s.replace(from,to);}
+edit('app/src/main/assets/index.html',html=>{
+ html=once(html,'<option value="old_untaxed_income">درآمد سال قبل که خمس آن تعیین تکلیف نشده</option>', '<option value="old_untaxed_income">درآمد سال قبل که خمس آن تعیین تکلیف نشده</option><option value="other_support">این هزینه را شخص دیگری پرداخت کرده است</option>','add issue 635 funding source');
+ html=once(html,"  else if(funding==='taxed_money'){status='not_deductible_from_current_income';reason='پرداخت از مال خمس‌داده‌شده یا در حکم آن اعلام شده؛ از درآمد جاری دوباره کسر نمی‌شود.';}\n", "  else if(funding==='taxed_money'){status='not_deductible_from_current_income';reason='پرداخت از مال خمس‌داده‌شده یا در حکم آن اعلام شده؛ از درآمد جاری دوباره کسر نمی‌شود.';}\n  else if(funding==='other_support'){status='not_deductible_from_current_income';reason='این هزینه را شخص دیگری تأمین کرده است؛ بنابراین از درآمد خود شخص کسر نمی‌شود. درآمد شخص تا زمانی که خودش آن را در مؤونه مصرف نکرده، باقی‌مانده و مشمول بررسی خمس است (مسأله ۶۳۵).';issues='۶۳۵';}\n",'apply issue 635 no-deduction rule');
+ html=html.replace("issue: '598-599 و 606', when: 'expense'","issue: '598-599، 606 و 635', when: 'expense'");
+ html=html.replaceAll('2026-11-29-sistani-fiscal-ledger-2.38.58','2026-11-29-sistani-fiscal-ledger-2.38.59');
+ return html;
+});
+edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.58')throw new Error('Unexpected package version '+p.version);p.version='2.38.59';return JSON.stringify(p,null,2)+'\n';});
+for(const file of ['app/build.gradle','android/app/build.gradle'])edit(file,s=>once(s,"versionCode 104; versionName '2.38.58'","versionCode 105; versionName '2.38.59'",'bump Android version'));
+for(const file of ['README_FA.md','desktop/README_FA.md']){const p=path.join(root,file);if(fs.existsSync(p)){const before=fs.readFileSync(p,'utf8'),after=before.replaceAll('2.38.58','2.38.59').replaceAll('۲٫۳۸٫۵۸','۲٫۳۸٫۵۹');if(after!==before)fs.writeFileSync(p,after);}}
+edit('BUILD_STATUS.md',s=>{let out=s.replaceAll('2.38.58','2.38.59').replace('شماره ساخت اندروید: 104','شماره ساخت اندروید: 105');if(!out.includes('مسئله ۶۳۵'))out+='\n- نسخه 2.38.59: هزینه‌هایی که شخص دیگری تأمین کرده، به‌عنوان هزینه قابل کسر از درآمد خود فرد پذیرفته نمی‌شود؛ ثبت منبع پرداخت «حمایت دیگران» برای مسئله ۶۳۵ اضافه شد.\n';return out;});
+edit('scripts/validate-source.cjs',s=>{s=s.replaceAll("versionCode 104; versionName '2.38.58'","versionCode 105; versionName '2.38.59'").replaceAll('2.38.58','2.38.59');const anchor="assert(html.includes('propertyAssetReviewFieldsHtml'), 'Property asset form must be rendered');";const checks="assert(html.includes('other_support'), 'Issue 635 external support funding source must be available');\nassert(html.includes('۶۳۵'), 'Issue 635 expense audit must identify its rule');";return once(s,anchor,anchor+'\n'+checks,'validate issue 635 expense support');});
+console.log('Khoms 2.38.59 adds issue 635 handling for expenses paid by another person.');
