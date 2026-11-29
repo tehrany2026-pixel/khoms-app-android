@@ -8,7 +8,7 @@ function parseDate(s){const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);i
 function anniversary(iso){const [y,m,d]=iso.split('-').map(Number);return {ok:true,iso:new Date(Date.UTC(y+1,m-1,d,12)).toISOString().slice(0,10)};}
 const ctx={DECISION_RULES:{debt:debtRule},Object,Date,Set,Math,Number,String,Array,khomsParseCalendarDate:parseDate,khomsCalendarAnniversary:anniversary,khomsAuditExpenseRule:()=>({deductionApplied:false,deductionAmount:0,reason:'test'})};
 vm.createContext(ctx);vm.runInContext(extractFunction('decisionFor'),ctx);vm.runInContext(extractFunction('khomsBuildIncomeLedger'),ctx);
-function debt(id,worker,continuous,date,linked='salary'){return {id,type:'debt',amount:5000,linkedIncomeId:linked,meta:{debt_amount:5000,debt_expense_answer:'yes',debt_worker_status:worker,noncontinuous_expense:!continuous,continuous_expense:continuous,expense_and_income_same_year:true,debt_after_work_started:true,income_existed_at_expense:true,income_within_12_months:true,debt_continuous_exception_confirmed:true,debt_expense_date:date}};}
+function debt(id,worker,continuous,date,linked='salary'){return {id,type:'debt',amount:5000,linkedIncomeId:linked,meta:{debt_amount:5000,debt_expense_answer:'yes',debt_worker_status:worker,noncontinuous_expense:!continuous,continuous_expense:continuous,expense_and_income_same_year:true,debt_after_work_started:true,income_existed_at_expense:!continuous,income_within_12_months:true,debt_continuous_exception_confirmed:true,debt_expense_date:date}};}
 function income(id,date){return {id,type:'income',amount:10000,incomeKind:'business',incomeOwnedDateISO:date,incomeOwnedTime:'09:00'};}
 let y={fiscalProfile:'employed',calendar:'میلادی',startISO:'2024-01-01',workStartTime:'09:00'};
 let r=ctx.khomsBuildIncomeLedger(y,[income('salary','2024-02-01'),debt('d1','employed',false,'2024-03-01')]);
@@ -21,13 +21,13 @@ r=ctx.khomsBuildIncomeLedger(y,[income('salary','2024-02-01'),debt('d4','employe
 assert.equal(r.complete,true,'qualified continuous debt may be deducted from later income');
 assert.equal(r.taxableBase,5000);
 y={fiscalProfile:'non_employed',calendar:'میلادی'};
-r=ctx.khomsBuildIncomeLedger(y,[income('gift','2024-02-01'),debt('d5','not_employed',true,'2023-11-01')]);
+r=ctx.khomsBuildIncomeLedger(y,[income('gift','2024-02-01'),debt('d5','not_employed',true,'2023-11-01','gift')]);
 assert.equal(r.complete,true,'non-employed continuous debt may be deducted from later income when ongoing use is confirmed');
 assert.equal(r.taxableBase,5000);
-r=ctx.khomsBuildIncomeLedger(y,[income('gift','2024-02-01'),debt('d6','not_employed',false,'2024-08-01')]);
+r=ctx.khomsBuildIncomeLedger(y,[income('gift','2024-02-01'),debt('d6','not_employed',false,'2024-08-01','gift')]);
 assert.equal(r.complete,true,'non-employed noncontinuous debt is linked when income existed and the 12-month condition is confirmed');
 assert.equal(r.taxableBase,5000);
-r=ctx.khomsBuildIncomeLedger(y,[income('gift','2024-02-01'),debt('d7','not_employed',false,'2023-11-01')]);
+r=ctx.khomsBuildIncomeLedger(y,[income('gift','2024-02-01'),debt('d7','not_employed',false,'2023-11-01','gift')]);
 assert.equal(r.complete,false,'non-employed noncontinuous debt before the income period cannot be linked as a qualifying expense');
 r=ctx.khomsBuildIncomeLedger(y,[income('gift','2024-02-01'),debt('d8','not_employed',true,'2023-11-01','missing-income')]);
 assert.equal(r.complete,false,'debt must point to an actual income period');
