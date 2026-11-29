@@ -60,6 +60,7 @@ for (const file of ['README_FA.md','desktop/README_FA.md']) {
   .replaceAll('khoms-android-debug-v2.38.19','khoms-android-debug-v2.38.53')
   .replaceAll('khoms-windows-v2.38.19','khoms-windows-v2.38.53')
   .replaceAll('versionCode 65','versionCode 99')
+  .replace('شماره ساخت اندروید: `65`','شماره ساخت اندروید: `99`')
   .replace('نسخه ۲٫۳۸٫۱۹','نسخه ۲٫۳۸٫۵۳'));
 }
 
