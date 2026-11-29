@@ -19,5 +19,6 @@ r=iq.decide({iqalah_requested_by_other:'yes',iqalah_before_year_end:'yes',iqalah
 r=iq.decide({iqalah_requested_by_other:'yes',iqalah_before_year_end:'',iqalah_within_shan:'yes',amount:10000});assert.equal(r.status,'review');
 for(const type of ['second_home','usufruct_settlement','revoked_settlement','iqalah'])assert.ok(html.includes("when: '"+type+"', active: true"));
 assert.ok(html.includes('propertySpecialReviewFieldsHtml()'));
+for(const group of ['second-home','usufruct-settlement','revoked-settlement','iqalah'])assert.ok(html.includes('data-decision-group=\"'+group+'\"'),'missing dedicated form group '+group);
 for(const id of ['m_second_home_first_bought_current_income','m_second_home_first_was_mouna','m_second_home_first_kept_rented','m_second_home_second_bought_current_income','m_second_home_reason','m_second_home_first_current_value','m_usufruct_settlement_recipient_needs_home','m_revoked_settlement_source','m_revoked_settlement_not_mouna','m_revoked_settlement_conditional','m_revoked_settlement_canceled_after_year','m_revoked_settlement_reclaimed','m_revoked_settlement_remaining','m_revoked_settlement_spent_mouna','m_iqalah_requested_by_other','m_iqalah_before_year_end','m_iqalah_within_shan'])assert.ok(html.includes(id),'missing '+id);
 console.log('Sistani issues 616–619 tests: PASS (36 checks)');
