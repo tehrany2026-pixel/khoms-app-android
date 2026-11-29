@@ -1,0 +1,16 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const manifest=fs.readFileSync('app/src/main/AndroidManifest.xml','utf8');
+const main=fs.readFileSync('app/src/main/java/ir/khoms/app/MainActivity.java','utf8');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+assert(manifest.includes('android.permission.RECORD_AUDIO'),'record audio permission must be declared');
+assert(manifest.includes('android.permission.INTERNET'),'optional online speech fallback needs internet permission');
+assert(main.includes('Build.VERSION.SDK_INT >= 23 && checkSelfPermission'),'runtime permission call must be guarded for API 21-22');
+assert(main.includes('requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_AUDIO)'),'Android 6+ must request microphone permission');
+assert(main.includes('SpeechRecognizer.isRecognitionAvailable(this)'),'speech service availability must be checked');
+assert(main.includes('RecognizerIntent.EXTRA_PREFER_OFFLINE, preferOffline'),'offline speech must be preferred');
+assert(main.includes('SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE'),'offline language failure must trigger fallback');
+assert(main.includes('beginSpeechWithOffline(false)'),'online retry should be optional after offline failure');
+assert(main.includes('onDestroy()')&&main.includes('destroyRecognizer()'),'speech recognizer must be released');
+assert(html.includes('window.AndroidKhoms.startSpeech'),'number microphone button must use Android bridge');
+assert(html.includes('window.onKhomsSpeechResult=function'),'Android speech result callback must be present');
+console.log('Android microphone permission and speech bridge: PASS (11 checks)');
