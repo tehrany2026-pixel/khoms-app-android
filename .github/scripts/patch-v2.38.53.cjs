@@ -51,4 +51,16 @@ for(const gradle of ['app/build.gradle','android/app/build.gradle']){const p=pat
 edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.52')throw new Error('Unexpected package version '+p.version);p.version='2.38.53';return JSON.stringify(p,null,2)+'\n';});
 const validator='scripts/validate-source.cjs';
 if(fs.existsSync(path.join(root,validator)))edit(validator,s=>{s=s.replaceAll('2.38.52','2.38.53').replaceAll('versionCode 98','versionCode 99');s += String.fromCharCode(10)+"assert(html.includes('insurance_spent_mouna') && html.includes('insurance_purchase_mouna') && html.includes('retirement_spent_mouna'), 'Insurance and pension receipts spent outside muuna must remain taxable');"+String.fromCharCode(10);return s;});
+
+for (const file of ['README_FA.md','desktop/README_FA.md']) {
+ const full=path.join(root,file);
+ if(fs.existsSync(full)) edit(file,s=>s
+  .replaceAll('2.38.19','2.38.53')
+  .replaceAll('2.38.20-source.zip','2.38.20-source(1).zip')
+  .replaceAll('khoms-android-debug-v2.38.19','khoms-android-debug-v2.38.53')
+  .replaceAll('khoms-windows-v2.38.19','khoms-windows-v2.38.53')
+  .replaceAll('versionCode 65','versionCode 99')
+  .replace('نسخه ۲٫۳۸٫۱۹','نسخه ۲٫۳۸٫۵۳'));
+}
+
 console.log('Khoms 2.38.53 requires muuna classification for insurance and retirement receipts spent during the year');
