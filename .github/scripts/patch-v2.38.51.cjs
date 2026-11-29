@@ -48,7 +48,7 @@ edit('app/src/main/assets/index.html',html=>{
             { id: 'iqalah_conditional', title: 'سود معامله در صورت اقاله', source: 'https://www.sistani.org/persian/book/26576/6179/', issue: '619', when: 'iqalah', active: true, engine: 'decision_engine_v51_guarded', desc: 'زمان اقاله نسبت به سر سال و در حد شأن بودن پذیرش اقاله بررسی می‌شود.' },
             `;
  html=replaceOnce(html,registryAnchor,registry+registryAnchor,'register the four issue 616-619 engines with official sources');
- const selectorOld=String.raw`<option value=\"house_rent\">خانه برای تأمین ثمن با اجاره/رهن</option><option value=\"insurance\">بیمه</option>`;
+ const selectorOld=String.raw`<option value=\"house_rent\">تهیه خانه با اجاره یا پول پیش</option><option value=\"insurance\">بیمه</option>`;
  const selectorNew=String.raw`<option value=\"house_rent\">خانه برای تأمین ثمن با اجاره/رهن</option><option value=\"second_home\">خانه دوم پس از اجاره منزل اول</option><option value=\"usufruct_settlement\">خانه صلح‌شده با حفظ منافع</option><option value=\"revoked_settlement\">مال بازگشته پس از فسخ صلح</option><option value=\"iqalah\">سود معامله در اقاله</option><option value=\"insurance\">بیمه</option>`;
  html=replaceOnce(html,selectorOld,selectorNew,'make issues 616-619 selectable');
  const nameOld="house_rent: 'خانه برای تأمین ثمن با اجاره/رهن', insurance:";
