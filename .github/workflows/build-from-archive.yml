@@ -35,6 +35,8 @@ on:
       - '.github/scripts/patch-v2.38.45.cjs'
       - '.github/scripts/patch-v2.38.46.cjs'
       - '.github/scripts/patch-v2.38.47.cjs'
+      - '.github/scripts/patch-v2.38.48.cjs'
+      - '.github/scripts/test-dowry-khul-diyah-586-v2.38.48.cjs'
       - '.github/scripts/test-house-dowry-saving-612-615-v2.38.47.cjs'
       - '.github/scripts/test-sistani-registry-coverage-v2.38.46.cjs'
       - '.github/scripts/test-inheritance-registry-v2.38.45.cjs'
@@ -102,6 +104,7 @@ jobs:
           node .github/scripts/patch-v2.38.45.cjs
           node .github/scripts/patch-v2.38.46.cjs
           node .github/scripts/patch-v2.38.47.cjs
+          node .github/scripts/patch-v2.38.48.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -159,6 +162,8 @@ jobs:
         run: node .github/scripts/test-sistani-registry-coverage-v2.38.46.cjs
       - name: Test Sistani house and dowry savings issues 612 to 615
         run: node .github/scripts/test-house-dowry-saving-612-615-v2.38.47.cjs
+      - name: Test Sistani issue 586 dowry, khul and diyah
+        run: node .github/scripts/test-dowry-khul-diyah-586-v2.38.48.cjs
       - uses: android-actions/setup-android@v4
       - name: Install Android SDK packages
         run: |
@@ -171,7 +176,7 @@ jobs:
         run: gradle --no-daemon -p android clean assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.47
+          name: khoms-android-debug-v2.38.48
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -218,6 +223,7 @@ jobs:
           node .github/scripts/patch-v2.38.45.cjs
           node .github/scripts/patch-v2.38.46.cjs
           node .github/scripts/patch-v2.38.47.cjs
+          node .github/scripts/patch-v2.38.48.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -271,13 +277,15 @@ jobs:
         run: node .github/scripts/test-sistani-registry-coverage-v2.38.46.cjs
       - name: Test Sistani house and dowry savings issues 612 to 615
         run: node .github/scripts/test-house-dowry-saving-612-615-v2.38.47.cjs
+      - name: Test Sistani issue 586 dowry, khul and diyah
+        run: node .github/scripts/test-dowry-khul-diyah-586-v2.38.48.cjs
       - name: Install Electron dependencies
         run: npm install --no-audit --no-fund
       - name: Build Windows packages
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.47
+          name: khoms-windows-v2.38.48
           path: dist/*
           if-no-files-found: error
           retention-days: 30
