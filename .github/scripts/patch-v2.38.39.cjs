@@ -150,6 +150,9 @@ edit(manifestPath,manifest=>{
  return manifest;
 });
 edit('app/src/main/assets/index.html',html=>{
+ const reminderNoteOld='یادآور هنگام بازکردن برنامه و مشاهده سال خمسی نمایش داده می‌شود.';
+ const reminderNoteNew='یادآور در برنامه نمایش داده می‌شود و در اندروید با فعال‌سازی اعلان گوشی، حتی هنگام بسته بودن برنامه نیز ارسال می‌شود.';
+ html=replaceOnce(html,reminderNoteOld,reminderNoteNew,'explain native Android notifications and in-app reminders');
  const sectionOld="var reminderEnd=localDateString(reminderEndDate),upcoming=pl.installments.filter(function(x){return (Number(x.paidAmount)||0)<Number(x.amount||0)&&x.dueDate>=today&&x.dueDate<=reminderEnd;}),overdue=";
  const sectionNew="var reminderEnd=localDateString(reminderEndDate),upcoming=pl.installments.filter(function(x){return (Number(x.paidAmount)||0)<Number(x.amount||0)&&x.dueDate>=today&&x.dueDate<=reminderEnd;});syncInstallmentReminders(pl,y,reminderDays);var overdue=";
  html=replaceOnce(html,sectionOld,sectionNew,'schedule Android notifications while rendering an installment plan');
