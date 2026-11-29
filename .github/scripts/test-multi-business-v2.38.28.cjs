@@ -16,7 +16,7 @@ assert.equal(r.complete,true);assert.equal(r.periods.length,1);assert.equal(r.ta
 r=run([income('a','تجارت',1000,'2024-02-01','2024-01-01','09:00','yes','no'),income('b','کشاورزی',800,'2024-03-01','2024-01-01','09:00','yes','no')]);
 assert.equal(r.complete,true);assert.equal(r.periods.length,2);assert.equal(r.taxableBase,1800,'different types do not offset losses merely because the year is shared');
 r=run([income('main','تجارت',1000,'2024-02-01','2024-01-01','09:00','yes','yes','yes'),income('side','کار فرعی',200,'2024-03-01','2024-02-01','09:00','yes','yes','no')],{startISO:'',workStartTime:''});
-assert.equal(r.complete,true);assert.equal(r.periods.length,1);assert.equal(r.taxableBase,1200,'insignificant side business joins the only significant business year');
+assert.equal(r.complete,true);assert.equal(r.periods.length,2);assert.equal(r.periods[0].startISO,r.periods[1].startISO,'insignificant side business shares the main fiscal year');assert.equal(r.taxableBase,1200,'insignificant side business joins the main fiscal year without a separate tax year');
 r=run([income('a','تجارت',1000,'2024-02-01','2024-01-01','09:00','yes','yes','yes'),income('b','کشاورزی',800,'2024-03-01','2024-02-01','08:00','yes','yes','yes')],{startISO:'',workStartTime:''});
 assert.equal(r.complete,true);assert.equal(r.periods.length,2);assert.equal(r.taxableBase,1800);
 r=run([income('a','تجارت',1000,'2024-02-01','2024-01-01','09:00','no','no','yes'),income('b','کشاورزی',800,'2024-03-01','2024-01-01','09:00','yes','no','yes')]);
