@@ -16,8 +16,8 @@ edit('app/src/main/assets/index.html',html=>{
  const regAnchor=diyahNew;
  const khulReg="{ id: 'khul_compensation_conditional', title: 'عوض خلع', source: 'https://www.sistani.org/persian/book/26576/6152/', issue: '586', when: 'khul_compensation', active: true, engine: 'decision_engine_v2_guarded', desc: 'عوض خلع طبق مسأله 586 از خمس درآمد استثناست.' },\n            ";
  html=replaceOnce(html,regAnchor,khulReg+regAnchor,'register khul compensation separately');
- const selectorOld='<option value="dowry">مهریه</option><option value="diyah">دیه</option>';
- const selectorNew='<option value="dowry">مهریه</option><option value="khul_compensation">عوض خلع</option><option value="diyah">دیه</option>';
+ const selectorOld=String.raw`<option value=\"dowry\">مهریه</option><option value=\"diyah\">دیه</option>`;
+ const selectorNew=String.raw`<option value=\"dowry\">مهریه</option><option value=\"khul_compensation\">عوض خلع</option><option value=\"diyah\">دیه</option>`;
  html=replaceOnce(html,selectorOld,selectorNew,'make khul compensation selectable');
  const nameOld="dowry: 'مهریه', diyah: 'دیه',";
  const nameNew="dowry: 'مهریه', khul_compensation: 'عوض خلع', diyah: 'دیه',";
