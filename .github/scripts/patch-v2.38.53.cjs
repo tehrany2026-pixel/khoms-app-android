@@ -23,7 +23,7 @@ edit('app/src/main/assets/index.html',html=>{
  segment=segment.replace(remainingAnchor,spentField+remainingAnchor);
  html=html.slice(0,helperAt)+segment+html.slice(helperEnd);
  const retHelperAt=html.indexOf("function retirementBenefitReviewFieldsHtml()");
- const retHelperEnd=html.indexOf("function governmentSubsidyReviewFieldsHtml()",retHelperAt);
+ const retHelperEnd=html.indexOf("function decisionGroupsForType(type)",retHelperAt);
  let retSegment=html.slice(retHelperAt,retHelperEnd);
  const retRemainingAnchor='<div class="field"><label>اگر مستمری برداشت شده: آیا تا پایان سال باقی مانده است؟</label>';
  const retSpent='<div class="field"><label>اگر مستمری باقی نمانده: آیا در مؤونه متعارف همان سال مصرف شده است؟</label><select id="m_retirement_spent_mouna"><option value="">مشخص نیست</option><option value="yes">بله</option><option value="no">خیر، در غیرمؤونه مصرف شده</option></select></div>';
