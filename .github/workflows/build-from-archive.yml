@@ -29,6 +29,8 @@ on:
       - '.github/scripts/patch-v2.38.39.cjs'
       - '.github/scripts/patch-v2.38.40.cjs'
       - '.github/scripts/patch-v2.38.41.cjs'
+      - '.github/scripts/patch-v2.38.42.cjs'
+      - '.github/scripts/test-insurance-624-625-v2.38.42.cjs'
       - '.github/scripts/test-inheritance-588-591-v2.38.41.cjs'
       - '.github/scripts/test-reminder-reschedule-v2.38.40.cjs'
       - '.github/scripts/test-native-installment-notifications-v2.38.39.cjs'
@@ -84,6 +86,7 @@ jobs:
           node .github/scripts/patch-v2.38.39.cjs
           node .github/scripts/patch-v2.38.40.cjs
           node .github/scripts/patch-v2.38.41.cjs
+          node .github/scripts/patch-v2.38.42.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -129,6 +132,8 @@ jobs:
         run: node .github/scripts/test-reminder-reschedule-v2.38.40.cjs
       - name: Test Sistani inheritance issues 588 to 591
         run: node .github/scripts/test-inheritance-588-591-v2.38.41.cjs
+      - name: Test Sistani insurance issues 624 and 625
+        run: node .github/scripts/test-insurance-624-625-v2.38.42.cjs
       - uses: android-actions/setup-android@v4
       - name: Install Android SDK packages
         run: |
@@ -141,7 +146,7 @@ jobs:
         run: gradle --no-daemon -p android clean assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.41
+          name: khoms-android-debug-v2.38.42
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -182,6 +187,7 @@ jobs:
           node .github/scripts/patch-v2.38.39.cjs
           node .github/scripts/patch-v2.38.40.cjs
           node .github/scripts/patch-v2.38.41.cjs
+          node .github/scripts/patch-v2.38.42.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -223,13 +229,15 @@ jobs:
         run: node .github/scripts/test-reminder-reschedule-v2.38.40.cjs
       - name: Test Sistani inheritance issues 588 to 591
         run: node .github/scripts/test-inheritance-588-591-v2.38.41.cjs
+      - name: Test Sistani insurance issues 624 and 625
+        run: node .github/scripts/test-insurance-624-625-v2.38.42.cjs
       - name: Install Electron dependencies
         run: npm install --no-audit --no-fund
       - name: Build Windows packages
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.41
+          name: khoms-windows-v2.38.42
           path: dist/*
           if-no-files-found: error
           retention-days: 30
