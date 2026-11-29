@@ -2,6 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),root=process.cwd();
 function edit(file,fn){const p=path.join(root,file),before=fs.readFileSync(p,'utf8'),after=fn(before);if(after===before)throw new Error('Patch made no change: '+file);fs.writeFileSync(p,after);}
 function replaceOnce(s,from,to,label){const n=s.split(from).length-1;if(n!==1)throw new Error(label+': expected one match, found '+n);return s.replace(from,to);}
 edit('app/src/main/assets/index.html',html=>{
+ html=replaceOnce(html,"version: '2026-11-29-sistani-fiscal-ledger-2.38.28'","version: '2026-11-29-sistani-fiscal-ledger-2.38.42'",'update the Sistani rule-pack version');
  const ruleAnchor="    claim: { title: 'مطالبات',";
  const insuranceRule=String.raw`    insurance: { title: 'بیمه و دریافتی بیمه', issue: '624-625', source: 'https://www.sistani.org/persian/book/26576/6183/', decide: function (m) {
             if(m.insurance_contract_kind==='investment')return decisionFor('bank_investment',m);
