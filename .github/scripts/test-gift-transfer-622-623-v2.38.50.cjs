@@ -1,0 +1,22 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const a=html.indexOf("    gift: { title:"),b=html.indexOf("    inheritance: {",a);assert.ok(a>=0&&b>a);
+const rule=vm.runInNewContext('({'+html.slice(a,b).trim().replace(/,$/,'')+'}).gift');
+function d(m){return rule.decide(m);}
+let r=d({gift_role:'recipient',gift_transfer_mode:'cash_goods',gift_receipt_status:'yes',gift_remaining_status:'yes',amount:3000});assert.equal(r.status,'taxable');
+r=d({gift_role:'recipient',gift_transfer_mode:'credit_transfer',gift_credit_withdrawn:'no',gift_credit_used_for_purchase:'no'});assert.equal(r.status,'excluded');
+r=d({gift_role:'recipient',gift_transfer_mode:'gift_card',gift_credit_withdrawn:'no',gift_credit_used_for_purchase:'no'});assert.equal(r.status,'excluded');
+r=d({gift_role:'recipient',gift_transfer_mode:'credit_transfer',gift_credit_used_for_purchase:'yes',gift_credit_purchase_remaining:'yes',amount:3000});assert.equal(r.status,'taxable');assert.equal(r.base,3000);
+r=d({gift_role:'recipient',gift_transfer_mode:'gift_card',gift_credit_used_for_purchase:'yes',gift_credit_purchase_remaining:'no',gift_credit_purchase_mouna:'yes',amount:3000});assert.equal(r.status,'excluded');
+r=d({gift_role:'recipient',gift_transfer_mode:'gift_card',gift_credit_used_for_purchase:'yes',gift_credit_purchase_remaining:'no',gift_credit_purchase_mouna:'no',amount:3000});assert.equal(r.status,'taxable');
+r=d({gift_role:'recipient',gift_transfer_mode:'credit_transfer',gift_credit_used_for_purchase:'no',gift_credit_withdrawn:'yes',gift_receipt_status:'yes',gift_remaining_status:'yes',amount:3000});assert.equal(r.status,'taxable');
+r=d({gift_role:'donor',gift_transfer_mode:'credit_transfer',gift_donor_source:'taxed_money'});assert.equal(r.status,'excluded');
+r=d({gift_role:'donor',gift_transfer_mode:'gift_card',gift_donor_source:'current_income',gift_donor_within_shan:'yes',gift_recipient_spent_before_year_end:'yes',gift_donor_permission:'yes'});assert.equal(r.status,'excluded');
+r=d({gift_role:'donor',gift_transfer_mode:'credit_transfer',gift_donor_source:'current_income',gift_donor_within_shan:'yes',gift_recipient_spent_before_year_end:'no',gift_donor_retrievable:'no'});assert.equal(r.status,'excluded');
+r=d({gift_role:'donor',gift_transfer_mode:'credit_transfer',gift_donor_source:'current_income',gift_donor_within_shan:'yes',gift_recipient_spent_before_year_end:'no',gift_donor_retrievable:'yes',gift_donor_retrieval_kasr_shan:'no',amount:3000});assert.equal(r.status,'taxable');
+r=d({gift_role:'donor',gift_transfer_mode:'credit_transfer',gift_donor_source:'current_income',gift_donor_within_shan:'no',amount:3000});assert.equal(r.status,'taxable');
+r=d({gift_role:'donor',gift_transfer_mode:'credit_transfer',gift_donor_source:'old_untaxed',gift_donor_within_shan:'yes'});assert.equal(r.status,'review');
+assert.ok(html.includes("issue: '584-585, 622-623'")&&html.includes('giftTransferReviewFieldsHtml()'));
+for(const id of ['m_gift_role','m_gift_transfer_mode','m_gift_credit_withdrawn','m_gift_credit_used_for_purchase','m_gift_credit_purchase_remaining','m_gift_credit_purchase_mouna','m_gift_donor_source','m_gift_donor_within_shan','m_gift_donor_retrievable','m_gift_donor_retrieval_kasr_shan','m_gift_recipient_spent_before_year_end','m_gift_donor_permission'])assert.ok(html.includes(id),'missing '+id);
+assert.ok(html.includes("when: 'gift', active: true"));
+console.log('Sistani gift transfer and gift card issues 622–623 tests: PASS (28 checks)');
