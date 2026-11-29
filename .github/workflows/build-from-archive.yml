@@ -27,6 +27,8 @@ on:
       - '.github/scripts/patch-v2.38.37.cjs'
       - '.github/scripts/patch-v2.38.38.cjs'
       - '.github/scripts/patch-v2.38.39.cjs'
+      - '.github/scripts/patch-v2.38.40.cjs'
+      - '.github/scripts/test-reminder-reschedule-v2.38.40.cjs'
       - '.github/scripts/test-native-installment-notifications-v2.38.39.cjs'
       - '.github/scripts/test-installment-reminders-v2.38.38.cjs'
       - '.github/scripts/test-launcher-icon-v2.38.37.cjs'
@@ -78,6 +80,7 @@ jobs:
           node .github/scripts/patch-v2.38.37.cjs
           node .github/scripts/patch-v2.38.38.cjs
           node .github/scripts/patch-v2.38.39.cjs
+          node .github/scripts/patch-v2.38.40.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -119,6 +122,8 @@ jobs:
         run: node .github/scripts/test-installment-reminders-v2.38.38.cjs
       - name: Test native Android installment notifications
         run: node .github/scripts/test-native-installment-notifications-v2.38.39.cjs
+      - name: Test reminder rescheduling edge cases
+        run: node .github/scripts/test-reminder-reschedule-v2.38.40.cjs
       - uses: android-actions/setup-android@v4
       - name: Install Android SDK packages
         run: |
@@ -131,7 +136,7 @@ jobs:
         run: gradle --no-daemon -p android clean assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.39
+          name: khoms-android-debug-v2.38.40
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -170,6 +175,7 @@ jobs:
           node .github/scripts/patch-v2.38.37.cjs
           node .github/scripts/patch-v2.38.38.cjs
           node .github/scripts/patch-v2.38.39.cjs
+          node .github/scripts/patch-v2.38.40.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -207,13 +213,15 @@ jobs:
         run: node .github/scripts/test-installment-reminders-v2.38.38.cjs
       - name: Test native Android installment notifications
         run: node .github/scripts/test-native-installment-notifications-v2.38.39.cjs
+      - name: Test reminder rescheduling edge cases
+        run: node .github/scripts/test-reminder-reschedule-v2.38.40.cjs
       - name: Install Electron dependencies
         run: npm install --no-audit --no-fund
       - name: Build Windows packages
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.39
+          name: khoms-windows-v2.38.40
           path: dist/*
           if-no-files-found: error
           retention-days: 30
