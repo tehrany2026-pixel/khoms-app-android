@@ -22,8 +22,8 @@ edit('app/src/main/assets/index.html',html=>{
  const nameOld="dowry: 'مهریه', diyah: 'دیه',";
  const nameNew="dowry: 'مهریه', khul_compensation: 'عوض خلع', diyah: 'دیه',";
  html=replaceOnce(html,nameOld,nameNew,'label khul compensation in the item list');
- const checkboxOld=String.raw`\\u0645\\u0647\\u0631\\u06CC\\u0647/\\u062F\\u06CC\\u0647</label>`;
- const checkboxNew=String.raw`\\u0645\\u0647\\u0631\\u06CC\\u0647/\\u0639\\u0648\\u0636 \\u062E\\u0644\\u0639/\\u062F\\u06CC\\u0647</label>`;
+ const checkboxOld=String.raw`\u0645\u0647\u0631\u06CC\u0647/\u062F\u06CC\u0647</label>`;
+ const checkboxNew=String.raw`\u0645\u0647\u0631\u06CC\u0647/\u0639\u0648\u0636 \u062E\u0644\u0639/\u062F\u06CC\u0647</label>`;
  if(!html.includes(checkboxOld))throw new Error('gift exception checkbox label not found');
  html=html.replace(checkboxOld,checkboxNew);
  return html;
