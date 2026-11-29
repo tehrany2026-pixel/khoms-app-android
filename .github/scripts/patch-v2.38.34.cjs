@@ -2,9 +2,13 @@ const fs=require('node:fs'),path=require('node:path'),root=process.cwd();
 function edit(file,fn){const p=path.join(root,file),before=fs.readFileSync(p,'utf8'),after=fn(before);if(after===before)throw new Error('Patch made no change: '+file);fs.writeFileSync(p,after);}
 function replaceOnce(s,from,to,label){const n=s.split(from).length-1;if(n!==1)throw new Error(label+': expected one match, found '+n);return s.replace(from,to);}
 edit('app/src/main/assets/index.html',html=>{
- const expenseOld=String.raw`<div class=\"field\"><label>اگر کالای مصرفی تا پایان سال باقی مانده: آیا باقیمانده ارزش مالی دارد؟ (مسئله ۶۰۳)</label><select id=\"m_expense_remaining_value\"><option value=\"\">نامشخص / مربوط نیست</option><option value=\"yes\">بله، ارزش مالی دارد</option><option value=\"no\">خیر، ارزش مالی ندارد</option></select></div>`;
- const expenseNew=expenseOld+String.raw`<div class=\"field\"><label>قیمت فعلی در پایان سال برای مال خریداری‌شده و استفاده‌نشده (مسئله ۶۰۴)</label><input id=\"m_expense_asset_year_end_value\" type=\"number\" min=\"0\" step=\"any\" placeholder=\"قیمت پایان سال؛ بدون دریافت خودکار قیمت بازار\"></div>`;
- html=replaceOnce(html,expenseOld,expenseNew,'collect the actual year-end value required by issue 604');
+ const expenseFieldId=String.raw`id=\"m_expense_remaining_value\"`;
+ const expenseFieldAt=html.indexOf(expenseFieldId);
+ if(expenseFieldAt<0)throw new Error('Issue 604 insertion anchor not found');
+ const expenseFieldEnd=html.indexOf('</div>',expenseFieldAt);
+ if(expenseFieldEnd<0)throw new Error('Issue 604 field closing element not found');
+ const expenseField=String.raw`<div class=\"field\"><label>قیمت فعلی در پایان سال برای مال خریداری‌شده و استفاده‌نشده (مسئله ۶۰۴)</label><input id=\"m_expense_asset_year_end_value\" type=\"number\" min=\"0\" step=\"any\" placeholder=\"قیمت پایان سال؛ بدون دریافت خودکار قیمت بازار\"></div>`;
+ html=html.slice(0,expenseFieldEnd+6)+expenseField+html.slice(expenseFieldEnd+6);
  const oldAsset=String.raw`    expense_asset: { title: 'مال خریداری‌شده با درآمد بین سال و استفاده‌نشده', issue: '604', source: 'https://www.sistani.org/persian/book/26576/6165/', decide: function (m) {
             if (m.used_as_expense)
                 return { status: 'excluded', reason: 'مال به عنوان هزینه معمول زندگی یا کار مورد استفاده قرار گرفته است.' };
@@ -39,9 +43,13 @@ edit('app/src/main/assets/index.html',html=>{
             return { status: 'review', reason: 'وضعیت استفاده/باقی‌ماندن کفن مشخص نیست.' };
         } },`;
  html=replaceOnce(html,oldKafan,newKafan,'require year-end value for unused kafan under issue 611');
- const specialOld=String.raw`</select></div><div class=\"field\"><label>ارزش خالص پس از استخراج</label>`;
- const specialNew=String.raw`</select></div><div class=\"field\"><label>ارزش کفن باقی‌مانده در پایان سال (مسئله ۶۱۱)</label><input id=\"m_kafan_year_end_value\" type=\"number\" min=\"0\" step=\"any\"></div><div class=\"field\"><label>ارزش خالص پس از استخراج</label>`;
- html=replaceOnce(html,specialOld,specialNew,'add the issue 611 year-end value field');
+ const specialFieldId=String.raw`id=\"m_special_case\"`;
+ const specialFieldAt=html.indexOf(specialFieldId);
+ if(specialFieldAt<0)throw new Error('Issue 611 insertion anchor not found');
+ const specialFieldEnd=html.indexOf('</div>',specialFieldAt);
+ if(specialFieldEnd<0)throw new Error('Issue 611 field closing element not found');
+ const kafanField=String.raw`<div class=\"field\"><label>ارزش کفن باقی‌مانده در پایان سال (مسئله ۶۱۱)</label><input id=\"m_kafan_year_end_value\" type=\"number\" min=\"0\" step=\"any\"></div>`;
+ html=html.slice(0,specialFieldEnd+6)+kafanField+html.slice(specialFieldEnd+6);
  const mapOld="'remaining_at_year_end':'m_remaining','used_as_expense':'m_used'";
  const mapNew="'expense_asset_year_end_value':'m_expense_asset_year_end_value','kafan_year_end_value':'m_kafan_year_end_value','remaining_at_year_end':'m_remaining','used_as_expense':'m_used'";
  html=replaceOnce(html,mapOld,mapNew,'persist specific year-end values for unused goods and kafan');
