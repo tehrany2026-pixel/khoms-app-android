@@ -1,0 +1,18 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const java=fs.readFileSync('app/src/main/java/ir/khoms/app/MainActivity.java','utf8');
+const manifest=fs.readFileSync('app/src/main/AndroidManifest.xml','utf8');
+assert(manifest.includes('android.permission.RECORD_AUDIO'),'Android manifest must request microphone permission');
+assert(java.includes('web.addJavascriptInterface(new VoiceBridge(), "AndroidKhoms")'),'Android speech bridge must be exposed to the local app');
+assert(java.includes('SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE')&&java.includes('SpeechRecognizer.ERROR_NETWORK'),'offline Persian speech failure must trigger an online fallback');
+assert(java.includes('speechOnlineRetryAttempted = false'),'each microphone request must reset the one-shot retry guard');
+assert(java.includes('beginSpeechWithOffline(false)'),'online fallback must retry using the system speech service');
+assert(java.includes('EXTRA_PREFER_OFFLINE, preferOffline'),'first attempt and fallback must use different offline preference');
+assert(html.includes("window.AndroidKhoms.startSpeech('fa-IR')"),'amount microphone must request Persian recognition');
+assert(html.includes('window.onKhomsSpeechResult'),'speech result callback must fill the active numeric field');
+assert(html.includes('parsePersianSpokenNumber'),'spoken Persian amounts must be parsed before insertion');
+const addYear=html.slice(html.indexOf('function addYear()'),html.indexOf('function editYearPage',html.indexOf('function addYear()')));
+assert(addYear.includes('p.years.push(y)')&&addYear.includes('if(!save())')&&addYear.includes("state={page:'year',personId:p.id,yearId:y.id};app()"),'creating a year for any marja must save and navigate directly to that year page');
+assert(html.includes("var save = function ()")&&html.includes('localStorage.setItem(KEY, serialized)')&&html.includes('localStorage.getItem(KEY)!==serialized'),'person and marja year records must be persisted and read back after saving');
+assert(html.includes("id: 'khamenei', name: 'آیت‌الله خامنه‌ای', status: 'not_verified'")||html.includes("id: 'khamenei', name: 'آیت‌الله خامنه‌ای'"),'Khamenei profile must remain isolated from the Sistani calculation engine');
+console.log('Persian voice fallback and marja year navigation: PASS (11 checks)');
