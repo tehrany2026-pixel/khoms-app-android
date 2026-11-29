@@ -10,7 +10,7 @@ assert.deepEqual(missing,[],'Every Sistani decision rule must be selectable in t
 for(const [key,rule] of Object.entries(rules)){assert.ok(rule.issue,'missing issue number for '+key);assert.ok(rule.source,'missing official source for '+key);}
 const ms=html.indexOf('var MARJA_PROFILES = ['),me=html.indexOf('];',ms);
 assert(ms>=0&&me>ms,'marja profile registry missing');
-const profiles=vm.runInNewContext('('+html.slice(ms+'var MARJA_PROFILES = '.length,me)+')');
+const profiles=vm.runInNewContext('('+html.slice(ms+'var MARJA_PROFILES = '.length,me)+'])');
 assert.equal(profiles.find(x=>x.id==='sistani').status,'verified_partial');
 assert.ok(profiles.filter(x=>x.id!=='sistani').every(x=>x.status==='not_verified'),'other marjas must remain blocked until independently verified');
 assert.ok(html.includes("if (profile.id !== 'sistani') return null"));
