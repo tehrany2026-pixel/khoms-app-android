@@ -27,6 +27,6 @@ edit('scripts/validate-source.cjs',s=>{
 });
 for(const file of ['README_FA.md','desktop/README_FA.md']){
  const p=path.join(root,file);
- if(fs.existsSync(p))edit(file,s=>s.replaceAll('2.38.53','2.38.54'));
+ if(fs.existsSync(p)){const before=fs.readFileSync(p,'utf8');const after=before.replaceAll('2.38.53','2.38.54');if(after!==before)fs.writeFileSync(p,after);}
 }
 console.log('Khoms 2.38.54 fixes independent persistence of share trade intention (issues 679-683).');
