@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),root=process.cwd();
 function edit(file,fn){const p=path.join(root,file),before=fs.readFileSync(p,'utf8'),after=fn(before);if(after===before)throw new Error('Patch made no change: '+file);fs.writeFileSync(p,after);}
 function replaceOnce(s,from,to,label){const n=s.split(from).length-1;if(n!==1)throw new Error(label+': expected one match, found '+n);return s.replace(from,to);}
 edit('app/src/main/assets/index.html',html=>{
- const expenseFieldId=String.raw`id=\"m_expense_remaining_value\"`;
+ const expenseFieldId=String.raw`id="m_expense_remaining_value"`;
  const expenseFieldAt=html.indexOf(expenseFieldId);
  if(expenseFieldAt<0)throw new Error('Issue 604 insertion anchor not found');
  const expenseFieldEnd=html.indexOf('</div>',expenseFieldAt);
@@ -44,7 +44,7 @@ edit('app/src/main/assets/index.html',html=>{
             return { status: 'review', reason: 'وضعیت استفاده/باقی‌ماندن کفن مشخص نیست.' };
         } },`;
  html=replaceOnce(html,oldKafan,newKafan,'require year-end value for unused kafan under issue 611');
- const specialFieldId=String.raw`id=\"m_special_case\"`;
+ const specialFieldId=String.raw`id="m_special_case"`;
  const specialFieldAt=html.indexOf(specialFieldId);
  if(specialFieldAt<0)throw new Error('Issue 611 insertion anchor not found');
  const specialFieldEnd=html.indexOf('</div>',specialFieldAt);
