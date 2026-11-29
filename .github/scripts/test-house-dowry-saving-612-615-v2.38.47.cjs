@@ -1,0 +1,22 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+function get(key,next){const a=html.indexOf('    '+key+': { title:'),b=html.indexOf('    '+next+': {',a);assert.ok(a>=0&&b>a,'missing rule '+key);return vm.runInNewContext('({'+html.slice(a,b).trim().replace(/,$/,'')+'}).'+key);}
+const hs=get('house_saving','dowry_saving'),ds=get('dowry_saving','house_rent'),hr=get('house_rent','expense_asset');
+let r=hs.decide({house_saving_mode:'cash_savings',amount:12000});assert.equal(r.status,'taxable');assert.equal(r.base,12000);
+r=hs.decide({house_saving_mode:'gradual_building',house_saving_remaining_value:40000,house_saving_only_way:'yes',house_saving_customary:'yes',house_saving_shan:'yes'});assert.equal(r.status,'excluded');
+r=hs.decide({house_saving_mode:'gradual_building',house_saving_remaining_value:40000,house_saving_only_way:'yes',house_saving_customary:'no',house_saving_shan:'yes'});assert.equal(r.status,'taxable');assert.equal(r.base,40000);
+r=hs.decide({house_saving_mode:'gradual_building',house_saving_remaining_value:40000,house_saving_only_way:'yes',house_saving_customary:'',house_saving_shan:'yes'});assert.equal(r.status,'review');
+r=hs.decide({house_saving_mode:'gradual_building',house_saving_remaining_value:0,house_saving_only_way:'yes',house_saving_customary:'yes',house_saving_shan:'yes'});assert.equal(r.status,'review');
+r=ds.decide({dowry_saving_mode:'cash_savings',amount:8000});assert.equal(r.status,'taxable');assert.equal(r.base,8000);
+r=ds.decide({dowry_saving_mode:'gradual_purchase',dowry_saving_timing:'same_year',dowry_saving_customary:'yes',dowry_saving_shan:'yes',dowry_saving_reasonable:'yes',amount:8000});assert.equal(r.status,'excluded');
+r=ds.decide({dowry_saving_mode:'gradual_purchase',dowry_saving_timing:'after_year',amount:8000});assert.equal(r.status,'taxable');assert.equal(r.base,8000);
+r=ds.decide({dowry_saving_mode:'gradual_purchase',dowry_saving_timing:'same_year',dowry_saving_customary:'no',dowry_saving_shan:'yes',dowry_saving_reasonable:'yes',amount:8000});assert.equal(r.status,'taxable');
+r=ds.decide({dowry_saving_mode:'repurposed',dowry_saving_repurposed_mouna:'yes',dowry_saving_sold:'no'});assert.equal(r.status,'excluded');
+r=ds.decide({dowry_saving_mode:'repurposed',dowry_saving_repurposed_mouna:'yes',dowry_saving_sold:'yes'});assert.equal(r.status,'review');
+r=hr.decide({house_rent_current_income_paid:'no'});assert.equal(r.status,'excluded');
+r=hr.decide({house_rent_current_income_paid:'yes',house_rent_house_value:100000,house_rent_remaining_debt:20000,house_rent_house_within_shan:'yes',house_rent_only_way:'yes',house_rent_customary:'yes',house_rent_shan:'yes'});assert.equal(r.status,'excluded');
+r=hr.decide({house_rent_current_income_paid:'yes',house_rent_house_value:100000,house_rent_remaining_debt:20000,house_rent_house_within_shan:'yes',house_rent_only_way:'no',house_rent_customary:'yes',house_rent_shan:'yes'});assert.equal(r.status,'taxable');assert.equal(r.base,80000);
+r=hr.decide({house_rent_current_income_paid:'yes',house_rent_house_value:100000,house_rent_remaining_debt:120000,house_rent_house_within_shan:'yes',house_rent_only_way:'yes',house_rent_customary:'yes',house_rent_shan:'yes'});assert.equal(r.status,'review');
+for(const type of ['house_saving','dowry_saving','house_rent'])assert.ok(html.includes("when: '"+type+"', active: true"));
+for(const id of ['m_house_saving_mode','m_house_saving_remaining_value','m_house_saving_only_way','m_house_saving_customary','m_house_saving_shan','m_dowry_saving_mode','m_dowry_saving_timing','m_dowry_saving_customary','m_dowry_saving_shan','m_dowry_saving_reasonable','m_dowry_saving_repurposed_mouna','m_dowry_saving_sold','m_house_rent_current_income_paid','m_house_rent_house_value','m_house_rent_remaining_debt','m_house_rent_house_within_shan','m_house_rent_only_way','m_house_rent_customary','m_house_rent_shan'])assert.ok(html.includes(id),'missing '+id);
+console.log('Sistani issues 612–615 tests: PASS (36 checks)');
