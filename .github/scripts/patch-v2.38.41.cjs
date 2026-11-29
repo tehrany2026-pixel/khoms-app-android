@@ -17,17 +17,17 @@ edit('app/src/main/assets/index.html',html=>{
                 if(remaining==='no')return {status:'excluded',reason:'مالی که از راه غیرارث شرعی به دست آمده، در این سال باقی نمانده و در مؤونه مصرف شده است.'};
                 return {status:'review',reason:'دریافت غیرارثی مانند تعصیب، درآمد محسوب می‌شود؛ تاریخ تملک و سال مستقل آن باید در دفتر درآمد ثبت شود تا با سال خمسی دیگری اشتباه نشود.'};
             }
-            if(expectation==='unexpected_other'&&remaining==='yes')
-                return {status:'taxable',base:Number(m.amount)||0,reason:'ارث غیرمنتظره از غیر پدر و فرزند، اگر تا پایان سال از مخارج سال زیاد بیاید، بنابر احتیاط واجب خمس دارد (مسأله 588).'};
             if(!['expected','unexpected_parent_child','unexpected_other'].includes(expectation))
                 return {status:'review',reason:'معلوم نیست انتظار دریافت این ارث وجود داشته یا خیر و متوفی چه نسبتی با وارث داشته است.'};
-            if(expectation==='unexpected_other'&&remaining==='no')
-                return {status:'excluded',reason:'ارث غیرمنتظره از غیر پدر و فرزند تا پایان سال در مؤونه مصرف شده است؛ موضوع احتیاط واجب مسأله 588 درباره مازاد پایان سال تحقق ندارد.'};
             var itemStatus=m.inheritance_item_status;
             if(itemStatus==='unknown'||itemStatus==='known_exempt')
                 return {status:'excluded',reason:'اگر وارث نمی‌داند مال موروثی از اموال متعلق خمس بوده یا از مواردی مانند مهریه که خمس ندارد، پرداخت خمس بر او لازم نیست (مسأله 591).'};
             if(itemStatus!=='known_taxable')
                 return {status:'review',reason:'باید مشخص شود در زمان حیات متوفی، خمس به همین مال تعلق گرفته بود یا خیر.'};
+            if(expectation==='unexpected_other'&&remaining==='yes')
+                return {status:'taxable',base:Number(m.amount)||0,reason:'ارث غیرمنتظره از غیر پدر و فرزند، اگر مال از اموال خمس‌دار باشد و تا پایان سال از مخارج سال زیاد بیاید، بنابر احتیاط واجب خمس دارد (مسأله 588).'};
+            if(expectation==='unexpected_other'&&remaining==='no')
+                return {status:'excluded',reason:'ارث غیرمنتظره از غیر پدر و فرزند تا پایان سال در مؤونه مصرف شده است؛ موضوع احتیاط واجب مسأله 588 درباره مازاد پایان سال تحقق ندارد.'};
             var paid=m.inheritance_khums_paid;
             if(paid==='paid')
                 return {status:'excluded',reason:'خمس این مال در زمان حیات متوفی پرداخت شده است.'};
