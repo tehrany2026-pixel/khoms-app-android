@@ -54,14 +54,14 @@ if(fs.existsSync(path.join(root,validator)))edit(validator,s=>{s=s.replaceAll('2
 
 for (const file of ['README_FA.md','desktop/README_FA.md']) {
  const full=path.join(root,file);
- if(fs.existsSync(full)) edit(file,s=>s
+ if(fs.existsSync(full)){const before=fs.readFileSync(full,'utf8');const after=before
   .replaceAll('2.38.19','2.38.53')
   .replaceAll('2.38.20-source.zip','2.38.20-source(1).zip')
   .replaceAll('khoms-android-debug-v2.38.19','khoms-android-debug-v2.38.53')
   .replaceAll('khoms-windows-v2.38.19','khoms-windows-v2.38.53')
   .replaceAll('versionCode 65','versionCode 99')
   .replace('شماره ساخت اندروید: `65`','شماره ساخت اندروید: `99`')
-  .replace('نسخه ۲٫۳۸٫۱۹','نسخه ۲٫۳۸٫۵۳'));
+  .replace('نسخه ۲٫۳۸٫۱۹','نسخه ۲٫۳۸٫۵۳');if(after!==before)fs.writeFileSync(full,after);}
 }
 
 console.log('Khoms 2.38.53 requires muuna classification for insurance and retirement receipts spent during the year');
