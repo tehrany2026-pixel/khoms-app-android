@@ -24,4 +24,5 @@ if(iconPath){fs.writeFileSync(iconPath,icon);console.log('Updated launcher vecto
 const gradle=path.join(root,'android/app/build.gradle');
 if(fs.existsSync(gradle)){let s=fs.readFileSync(gradle,'utf8');if(!s.includes("versionCode 82; versionName '2.38.36'"))throw new Error('Unexpected Android version before icon update');s=s.replace("versionCode 82; versionName '2.38.36'","versionCode 83; versionName '2.38.37'");fs.writeFileSync(gradle,s);}
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));if(pkg.version!=='2.38.36')throw new Error('Unexpected package version '+pkg.version);pkg.version='2.38.37';fs.writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\n');
+const validator=path.join(root,'scripts/validate-source.cjs');if(fs.existsSync(validator)){let v=fs.readFileSync(validator,'utf8');v=v.replaceAll('2.38.36','2.38.37').replaceAll('versionCode 82','versionCode 83');fs.writeFileSync(validator,v);}
 console.log('Updated Android launcher icon to a Persian-first accounting book and coin emblem');
