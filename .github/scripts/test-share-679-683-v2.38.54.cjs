@@ -13,7 +13,7 @@ assert.equal(mapping.share_trade_intent,'m_share_trade','share trade intent must
 assert.equal(mapping.trade_intent,'m_trade_intent','generic trade intent must remain separate');
 assert.ok(html.includes('id="m_share_trade"'),'share trade intention input missing');
 assert.ok(html.includes('id="m_trade_intent"'),'trade asset intention input missing');
-assert.ok(html.includes('share: [\\'capital\\', \\'debt-share\\']'),'share decision sections must be reachable');
+assert.ok(html.includes("share: ['capital', 'debt-share']"),'share decision sections must be reachable');
 function decide(meta){return rule.decide(meta);}
 let r=decide({company_is_nonprofit_entity:true,amount:1000});assert.equal(r.status,'excluded');
 r=decide({company_tax_agent:true,shareholder_authorized_company:false,amount:1000});assert.equal(r.status,'review');
