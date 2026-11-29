@@ -12,9 +12,10 @@ r=decide('expense_asset',{used_as_expense:false,bought_with_current_year_income:
 r=decide('expense_asset',{used_as_expense:false,bought_with_current_year_income:true,remaining_at_year_end:true,amount:7000});assert.equal(r.status,'review','purchase price must not replace missing year-end value');
 r=decide('expense_asset',{used_as_expense:false,bought_with_current_year_income:true,remaining_at_year_end:false,expense_asset_year_end_value:5000});assert.equal(r.status,'review');
 r=decide('expense_asset',{used_as_expense:false,bought_with_current_year_income:false,remaining_at_year_end:true,expense_asset_year_end_value:5000});assert.equal(r.status,'review');
-r=decide('کفن',{socially_dishonoring_without_it:true,remains_at_year_end:true,kafan_year_end_value:1000});assert.equal(r.status,'excluded');
-r=decide('کفن',{socially_dishonoring_without_it:false,remains_at_year_end:true,kafan_year_end_value:1000});assert.equal(r.status,'taxable');assert.equal(r.base,1000);
-r=decide('کفن',{socially_dishonoring_without_it:false,remains_at_year_end:true,amount:1000});assert.equal(r.status,'review','purchase price must not replace missing kafan year-end value');
-r=decide('کفن',{socially_dishonoring_without_it:false,remains_at_year_end:false,kafan_year_end_value:1000});assert.equal(r.status,'review');
-assert.ok(html.includes('expense_asset_year_end_value')&&html.includes('kafan_year_end_value')&&html.includes('بدون دریافت خودکار قیمت بازار'));
+r=decide('کفن',{kafan_social_status:'yes',remaining_at_year_end:true,kafan_year_end_value:1000});assert.equal(r.status,'excluded');
+r=decide('کفن',{kafan_social_status:'no',remaining_at_year_end:true,kafan_year_end_value:1000});assert.equal(r.status,'taxable');assert.equal(r.base,1000);
+r=decide('کفن',{kafan_social_status:'no',remaining_at_year_end:true,amount:1000});assert.equal(r.status,'review','purchase price must not replace missing kafan year-end value');
+r=decide('کفن',{kafan_social_status:'no',remaining_at_year_end:false,kafan_year_end_value:1000});assert.equal(r.status,'review');
+r=decide('کفن',{remaining_at_year_end:true,kafan_year_end_value:1000});assert.equal(r.status,'review','unknown social-status answer cannot be assumed no');
+assert.ok(html.includes('expense_asset_year_end_value')&&html.includes('kafan_year_end_value')&&html.includes('kafan_social_status')&&html.includes('بدون دریافت خودکار قیمت بازار'));
 console.log('issues 604/611 year-end valuation tests: PASS (18 checks)');
