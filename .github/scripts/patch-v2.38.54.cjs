@@ -7,7 +7,7 @@ edit('app/src/main/assets/index.html',html=>{
  const end=html.indexOf("    house_pledge: {",start);
  if(start<0||end<=start)throw new Error('share rule boundaries missing');
  let rule=html.slice(start,end);
- const count=(rule.match(/m\\.trade_intent/g)||[]).length;
+ const count=(rule.match(/m\.trade_intent/g)||[]).length;
  if(count!==3)throw new Error('expected 3 share-specific trade intent reads, found '+count);
  rule=rule.replaceAll('m.trade_intent','m.share_trade_intent');
  html=html.slice(0,start)+rule+html.slice(end);
@@ -18,15 +18,15 @@ for(const gradle of ['app/build.gradle','android/app/build.gradle']){
  const p=path.join(root,gradle);
  if(fs.existsSync(p))edit(gradle,s=>replaceOnce(s,"versionCode 99; versionName '2.38.53'","versionCode 100; versionName '2.38.54'",'bump Android version'));
 }
-edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.53')throw new Error('Unexpected package version '+p.version);p.version='2.38.54';return JSON.stringify(p,null,2)+'\\n';});
+edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.53')throw new Error('Unexpected package version '+p.version);p.version='2.38.54';return JSON.stringify(p,null,2)+'\n';});
 edit('scripts/validate-source.cjs',s=>{
  s=s.replaceAll("versionCode 99; versionName '2.38.53'","versionCode 100; versionName '2.38.54'").replaceAll("'2.38.53'","'2.38.54'");
  const anchor="assert(html.includes('AndroidKhoms.printHtml'), 'Receipt printing must use the native Android print bridge when available');";
- const test="assert(html.includes(\\\"'share_trade_intent':'m_share_trade'\\\"), 'Share trade intention must be persisted independently from generic trade-asset intention');\\nassert(html.includes('m.share_trade_intent'), 'Share rule must use the share-specific trade intention');";
- return replaceOnce(s,anchor,anchor+'\\n'+test,'add share trade intention validation');
+ const test="assert(html.includes(\"'share_trade_intent':'m_share_trade'\"), 'Share trade intention must be persisted independently from generic trade-asset intention');\nassert(html.includes('m.share_trade_intent'), 'Share rule must use the share-specific trade intention');";
+ return replaceOnce(s,anchor,anchor+'\n'+test,'add share trade intention validation');
 });
 for(const file of ['README_FA.md','desktop/README_FA.md']){
  const p=path.join(root,file);
- if(fs.existsSync(p))edit(file,s=>s.replaceAll('2.38.53','2.38.54').replace('شماره ساخت اندروید: \\x6065\\x60','شماره ساخت اندروید: \\x60100\\x60').replace('شماره ساخت اندروید: \\x6099\\x60','شماره ساخت اندروید: \\x60100\\x60'));
+ if(fs.existsSync(p))edit(file,s=>s.replaceAll('2.38.53','2.38.54'));
 }
 console.log('Khoms 2.38.54 fixes independent persistence of share trade intention (issues 679-683).');
