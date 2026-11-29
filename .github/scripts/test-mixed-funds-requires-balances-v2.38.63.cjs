@@ -1,0 +1,11 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8');const a=h.indexOf('var DECISION_RULES ='),b=h.indexOf('\nfunction decisionFor',a),c={};
+vm.runInNewContext(h.slice(a,b)+'\n'+h.slice(b,h.indexOf('// Independent marja profiles',b))+'\nthis.decide=decisionFor;',c);
+const d=(m,amount)=>c.decide('mixed_funds',m,amount);
+assert.equal(d({mixed_funds_case:'cash',mixed_funds_income_balance:40,mixed_funds_shared:'no'},20).status,'review');
+assert.equal(d({mixed_funds_case:'cash',mixed_funds_taxed_balance:60,mixed_funds_shared:'no'},20).status,'review');
+assert.equal(d({mixed_funds_case:'cash',mixed_funds_taxed_balance:'',mixed_funds_income_balance:40,mixed_funds_shared:'no'},20).status,'review');
+assert.equal(d({mixed_funds_case:'cash',mixed_funds_taxed_balance:60,mixed_funds_income_balance:'',mixed_funds_shared:'no'},20).status,'review');
+let r=d({mixed_funds_case:'cash',mixed_funds_taxed_balance:0,mixed_funds_income_balance:40,mixed_funds_shared:'no'},20);assert.equal(r.status,'excluded');assert(r.reason.includes('۲۰'));
+r=d({mixed_funds_case:'cash',mixed_funds_taxed_balance:60,mixed_funds_income_balance:0,mixed_funds_shared:'no'},20);assert.equal(r.status,'excluded');assert(r.reason.includes('۰'));
+console.log('Mixed-funds explicit-balance safeguards: PASS (6 checks)');
