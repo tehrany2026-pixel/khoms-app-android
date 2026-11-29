@@ -40,6 +40,7 @@ on:
       - '.github/scripts/patch-v2.38.50.cjs'
       - '.github/scripts/patch-v2.38.51.cjs'
       - '.github/scripts/patch-v2.38.52.cjs'
+      - '.github/scripts/patch-v2.38.53.cjs'
       - '.github/scripts/test-retirement-benefit-626-v2.38.52.cjs'
       - '.github/scripts/test-property-special-616-619-v2.38.51.cjs'
       - '.github/scripts/test-gift-transfer-622-623-v2.38.50.cjs'
@@ -117,6 +118,7 @@ jobs:
           node .github/scripts/patch-v2.38.50.cjs
           node .github/scripts/patch-v2.38.51.cjs
           node .github/scripts/patch-v2.38.52.cjs
+          node .github/scripts/patch-v2.38.53.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -196,7 +198,7 @@ jobs:
         run: gradle --no-daemon -p android clean assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.52
+          name: khoms-android-debug-v2.38.53
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -248,6 +250,7 @@ jobs:
           node .github/scripts/patch-v2.38.50.cjs
           node .github/scripts/patch-v2.38.51.cjs
           node .github/scripts/patch-v2.38.52.cjs
+          node .github/scripts/patch-v2.38.53.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -317,7 +320,7 @@ jobs:
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.52
+          name: khoms-windows-v2.38.53
           path: dist/*
           if-no-files-found: error
           retention-days: 30
