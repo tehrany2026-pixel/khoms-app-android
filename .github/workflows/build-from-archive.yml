@@ -199,10 +199,6 @@ jobs:
         run: node .github/scripts/test-sistani-rule-coverage-v2.38.39.cjs
       - name: Test Sistani shares issues 679 to 683
         run: node .github/scripts/test-share-679-683-v2.38.54.cjs
-      - name: Test Sistani decision rule and marja isolation coverage
-        run: node .github/scripts/test-sistani-rule-coverage-v2.38.39.cjs
-      - name: Test Sistani shares issues 679 to 683
-        run: node .github/scripts/test-share-679-683-v2.38.54.cjs
       - name: Test Sistani house and dowry savings issues 612 to 615
         run: node .github/scripts/test-house-dowry-saving-612-615-v2.38.47.cjs
       - name: Test Sistani issue 586 dowry, khul and diyah
