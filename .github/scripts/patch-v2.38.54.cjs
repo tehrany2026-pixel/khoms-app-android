@@ -12,6 +12,7 @@ edit('app/src/main/assets/index.html',html=>{
  rule=rule.replaceAll('m.trade_intent','m.share_trade_intent');
  html=html.slice(0,start)+rule+html.slice(end);
  html=replaceOnce(html,"'share_profit_cash_value':'m_share_profit_cash_value'","'share_profit_cash_value':'m_share_profit_cash_value','share_trade_intent':'m_share_trade'",'persist share-specific trade intention');
+ html=replaceOnce(html,"'trade_intent':'m_share_trade',",'', 'remove obsolete duplicate generic trade-intent mapping');
  return html;
 });
 for(const gradle of ['app/build.gradle','android/app/build.gradle']){
@@ -21,8 +22,9 @@ for(const gradle of ['app/build.gradle','android/app/build.gradle']){
 edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.53')throw new Error('Unexpected package version '+p.version);p.version='2.38.54';return JSON.stringify(p,null,2)+'\n';});
 edit('scripts/validate-source.cjs',s=>{
  s=s.replaceAll("versionCode 99; versionName '2.38.53'","versionCode 100; versionName '2.38.54'").replaceAll("'2.38.53'","'2.38.54'");
+ s=s.replace('Khoms 2.38.53 source validation: PASS','Khoms 2.38.54 source validation: PASS');
  const anchor="assert(html.includes('AndroidKhoms.printHtml'), 'Receipt printing must use the native Android print bridge when available');";
- const test="assert(html.includes(\"'share_trade_intent':'m_share_trade'\"), 'Share trade intention must be persisted independently from generic trade-asset intention');\nassert(html.includes('m.share_trade_intent'), 'Share rule must use the share-specific trade intention');";
+ const test="assert(html.includes(\"'share_trade_intent':'m_share_trade'\"), 'Share trade intention must be persisted independently from generic trade-asset intention');\nassert(!html.includes(\"'trade_intent':'m_share_trade'\"), 'Obsolete duplicate generic trade-intent mapping must be removed');\nassert(html.includes('m.share_trade_intent'), 'Share rule must use the share-specific trade intention');";
  return replaceOnce(s,anchor,anchor+'\n'+test,'add share trade intention validation');
 });
 for(const file of ['README_FA.md','desktop/README_FA.md']){
