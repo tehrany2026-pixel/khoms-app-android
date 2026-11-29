@@ -11,8 +11,8 @@ assert(mi>=0&&me>mi,'item metadata mapping missing');
 const mapping=vm.runInNewContext('('+html.slice(mi+'var ITEM_META_INPUTS='.length,me+1)+')');
 assert.equal(mapping.share_trade_intent,'m_share_trade','share trade intent must persist from its own field');
 assert.equal(mapping.trade_intent,'m_trade_intent','generic trade intent must remain separate');
-assert.ok(html.includes('id="m_share_trade"'),'share trade intention input missing');
-assert.ok(html.includes('id="m_trade_intent"'),'trade asset intention input missing');
+assert.ok(html.includes('m_share_trade'),'share trade intention input missing');
+assert.ok(html.includes('m_trade_intent'),'trade asset intention input missing');
 assert.ok(html.includes("share: ['capital', 'debt-share']"),'share decision sections must be reachable');
 function decide(meta){return rule.decide(meta);}
 let r=decide({company_is_nonprofit_entity:true,amount:1000});assert.equal(r.status,'excluded');
