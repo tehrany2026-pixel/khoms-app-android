@@ -369,24 +369,13 @@ jobs:
             adb shell am start -n ir.khoms.app/.MainActivity
             sleep 10
             app_pid="$(adb shell pidof ir.khoms.app || true)"
-            if [ -z "$app_pid" ]; then
-              echo 'App process did not start. Recent Android runtime log:'
-              adb logcat -d -s AndroidRuntime:E || true
-              exit 1
-            fi
+            test -n "$app_pid"
             echo "App process started: $app_pid"
-            package_info="$(adb shell dumpsys package ir.khoms.app || true)"
-            printf '%s\n' "$package_info" | sed -n '/versionName=/p'
-            case "$package_info" in
-              *"versionName=2.38.76"*) ;;
-              *) echo 'Unexpected app version in emulator.'; exit 1 ;;
-            esac
-            runtime_log="$(adb logcat -d -s AndroidRuntime:E || true)"
-            if [[ "$runtime_log" == *"Process: ir.khoms.app"* || "$runtime_log" == *"FATAL EXCEPTION"* ]]; then
-              echo 'Android app crash detected during emulator smoke test:'
-              printf '%s\n' "$runtime_log"
-              exit 1
-            fi
+            adb shell dumpsys package ir.khoms.app > /tmp/khoms-package.txt
+            grep -F 'versionName=2.38.76' /tmp/khoms-package.txt
+            adb logcat -d -s AndroidRuntime:E > /tmp/khoms-runtime-log.txt
+            ! grep -Fq 'Process: ir.khoms.app' /tmp/khoms-runtime-log.txt
+            ! grep -Fq 'FATAL EXCEPTION' /tmp/khoms-runtime-log.txt
       - uses: actions/upload-artifact@v4
         with:
           name: khoms-android-release-v2.38.76
