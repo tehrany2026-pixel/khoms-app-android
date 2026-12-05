@@ -76,7 +76,7 @@ on:
       - '.github/scripts/patch-v2.38.74.cjs'
       - '.github/scripts/patch-v2.38.75.cjs'
       - '.github/scripts/patch-v2.38.76.cjs'
-      - '.github/scripts/patch-v2.38.76.cjs'
+      - '.github/scripts/patch-v2.38.77.cjs'
       - '.github/scripts/test-fiscal-foundation-560-583-v2.38.77.cjs'
       - '.github/scripts/test-android-microphone-permissions-v2.38.75.cjs'
       - '.github/scripts/test-rule-source-dialog-v2.38.76.cjs'
