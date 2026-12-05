@@ -1,17 +1,17 @@
 # Khoms App
 
-Latest packaged build: **2.38.75** (2026-12-05).
+Latest source version: **2.38.76** (2026-12-05).
 
-GitHub Actions run 47469763164 completed successfully for both Android and Windows.
+- Android versionCode: 122.
+- Latest build run: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47471039347
+- The current change removes a duplicate rule-source dialog implementation and adds a regression test.
+- Android release workflow now runs the official `apksigner verify` check before uploading the APK.
+- The previous packaged version 2.38.75 built successfully for Android and Windows. Do not treat its artifacts as the 2.38.76 build.
 
-Combined successful Android and Windows build: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47469763164
+## Product status
 
-Successful artifacts:
-- `app-release.apk`: Android release APK, signed with the project's release keystore; signature verified locally.
-- `مدیریت و محاسبه خمس Setup 2.38.75.exe`: Windows installer.
-- `مدیریت و محاسبه خمس 2.38.75.exe`: Windows portable executable.
-- Source validation and regression tests passed in the Android release run.
+The app stores records locally on each device. Transfer between Android and Windows is through backup/restore; cloud synchronization is not included.
 
-This is **not yet an approved production release**. The Sistani rule engine is partial and conservative; cases lacking enough facts are routed to review. Other marja profiles are for record keeping only and do not have independently verified automatic calculation engines. Real-device end-to-end testing remains outstanding. The Android APK is signed, but it has not yet been installed and exercised on a physical phone.
+The Sistani calculation engine is partial and conservative. The current rule registry tests 48 rule entries; this is not complete coverage of all jurisprudential issues or edge cases. Other marja profiles do not yet have independently verified complete calculation engines. Unresolved or incomplete cases must remain marked for human review and must not be presented as definitive rulings.
 
-Do not present any result as a definitive religious ruling when the selected rule returns `review`, when the data is incomplete, or when the selected marja has no independently verified rule pack. See `BUILD_STATUS.md`.
+Real-device installation, storage/restore, microphone, notifications, printing, and qualified jurisprudential review remain necessary before calling the product fully approved for real-world use. See `BUILD_STATUS.md` and `PROJECT_CHECKPOINT_FA.md`.
