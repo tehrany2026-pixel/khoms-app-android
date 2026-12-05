@@ -318,13 +318,14 @@ jobs:
           printf '%s' "$KHOMS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/khoms-release-key.jks"
           test -s "$RUNNER_TEMP/khoms-release-key.jks"
           cat > "$RUNNER_TEMP/khoms-release-signing.init.gradle" <<'GRADLE'
-          gradle.projectsEvaluated {
-              allprojects { p ->
-                  if (p.plugins.hasPlugin('com.android.application')) {
-                      def androidExt = p.extensions.findByName('android')
-                      // Reuse the Android plugin's already-created debug signing config.
-                      // Creating a new config after the Android DSL has finalized is rejected by AGP.
-                      def signing = androidExt.signingConfigs.getByName('debug')
+          gradle.beforeProject { p ->
+              p.plugins.withId('com.android.application') {
+                  def androidComponents = p.extensions.getByName('androidComponents')
+                  androidComponents.finalizeDsl { androidExt ->
+                      def signing = androidExt.signingConfigs.findByName('release')
+                      if (signing == null) {
+                          signing = androidExt.signingConfigs.create('release')
+                      }
                       signing.storeFile = new File(System.getenv('RUNNER_TEMP'), 'khoms-release-key.jks')
                       signing.storePassword = System.getenv('KHOMS_KEYSTORE_PASSWORD')
                       signing.keyAlias = System.getenv('KHOMS_KEY_ALIAS')
