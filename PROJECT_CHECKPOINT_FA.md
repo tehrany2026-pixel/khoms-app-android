@@ -60,3 +60,14 @@
 - SHA-256 Setup: 4b06e1d2574ded9dc3e0af0aae5659cc5805fd218ae0afa2e5709cef660f93a2
 - SHA-256 Portable: a88172b51d27d79cd4fb5cde7e3ded87572cb6d38c99e64a2a46be3de8093b68
 - صفحه خامنه‌ای اکنون منبع رسمی را نشان می‌دهد، اما این ممیزی به معنای تکمیل موتور محاسبه نیست.
+
+
+## تأیید ساخت ۲٫۳۸٫۸۳
+- CI run موفق: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47496020487
+- Android APK امضا و روی شبیه‌ساز نصب و اجرا شد؛ versionName=2.38.83 و بدون Fatal.
+- Windows Setup و Portable ساخته شدند.
+- ۵۳/۵۳ آزمون محلی موفق؛ تست‌های CI همگی موفق.
+- SHA-256 APK: e2af04119b2a983208db44d0f1832194da4480da960d4d4ce9a3ee43ba74df78
+- SHA-256 Setup: 9f7111b3b9c0ae91a40210cae7bc5b1c91c3488929682258129ffc9710467f08
+- SHA-256 Portable: 00ebf47232ce0f6f9e3d135d7c5ead96ae6e03ad81de04dee247f173df08fcf2
+- منبع رسمی سید صادق شیرازی به پروفایل مستقل افزوده شده؛ موتور محاسبه او هنوز مسدود است.
