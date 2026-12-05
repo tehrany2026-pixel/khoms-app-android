@@ -79,8 +79,10 @@ on:
       - '.github/scripts/patch-v2.38.77.cjs'
       - '.github/scripts/patch-v2.38.78.cjs'
       - '.github/scripts/test-requested-marja-profiles-v2.38.78.cjs'
-      - '.github/scripts/patch-v2.38.79.cjs'
+      - '.github/scripts/patch-v2.38.80.cjs'
       - '.github/scripts/test-marja-folder-persistence-v2.38.79.cjs'
+      - '.github/scripts/patch-v2.38.80.cjs'
+      - '.github/scripts/test-marja-folder-runtime-v2.38.80.cjs'
       - '.github/scripts/test-fiscal-foundation-560-583-v2.38.77.cjs'
       - '.github/scripts/test-android-microphone-permissions-v2.38.75.cjs'
       - '.github/scripts/test-rule-source-dialog-v2.38.76.cjs'
@@ -193,7 +195,8 @@ jobs:
           node .github/scripts/patch-v2.38.76.cjs
           node .github/scripts/patch-v2.38.77.cjs
           node .github/scripts/patch-v2.38.78.cjs
-          node .github/scripts/patch-v2.38.79.cjs
+          node .github/scripts/patch-v2.38.80.cjs
+          node .github/scripts/patch-v2.38.80.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -206,13 +209,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p audit-source
-          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.79.tar.gz .
+          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.80.tar.gz .
       - name: Upload patched source for final audit
         if: matrix.audit_source == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-patched-source-v2.38.79
-          path: audit-source/khoms-patched-source-v2.38.79.tar.gz
+          name: khoms-patched-source-v2.38.80
+          path: audit-source/khoms-patched-source-v2.38.80.tar.gz
           if-no-files-found: error
           retention-days: 14
       - name: Validate source
@@ -301,6 +304,8 @@ jobs:
         run: node .github/scripts/test-requested-marja-profiles-v2.38.78.cjs
       - name: Test marja folder separation and item persistence
         run: node .github/scripts/test-marja-folder-persistence-v2.38.79.cjs
+      - name: Runtime test all marja folder registration and persistence
+        run: node .github/scripts/test-marja-folder-runtime-v2.38.80.cjs
       - name: Test Sistani house pledge and family revolving loan safeguards
         run: node .github/scripts/test-sistani-717-718-conservative-v2.38.61.cjs
       - name: Test Sistani house and dowry savings issues 612 to 615
@@ -394,11 +399,11 @@ jobs:
             adb shell dumpsys activity exit-info ir.khoms.app || true
             test -s /tmp/khoms-app-process.txt
             adb shell dumpsys package ir.khoms.app > /tmp/khoms-package.txt
-            grep -F 'versionName=2.38.79' /tmp/khoms-package.txt
+            grep -F 'versionName=2.38.80' /tmp/khoms-package.txt
             ! grep -E 'FATAL EXCEPTION|Process: ir.khoms.app|Fatal signal' /tmp/khoms-logcat.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.79
+          name: khoms-android-release-v2.38.80
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -476,7 +481,8 @@ jobs:
           node .github/scripts/patch-v2.38.76.cjs
           node .github/scripts/patch-v2.38.77.cjs
           node .github/scripts/patch-v2.38.78.cjs
-          node .github/scripts/patch-v2.38.79.cjs
+          node .github/scripts/patch-v2.38.80.cjs
+          node .github/scripts/patch-v2.38.80.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -552,7 +558,7 @@ jobs:
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.79
+          name: khoms-windows-v2.38.80
           path: dist/*
           if-no-files-found: error
           retention-days: 30
