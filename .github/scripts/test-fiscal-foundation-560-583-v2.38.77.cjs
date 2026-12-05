@@ -29,6 +29,11 @@ assert.equal(y.fiscalFoundationAudit.complete,true,'complete answers are saved')
 assert.equal(y.fiscalFoundationAudit.reviewRequired,false,'ordinary answers do not trigger special review');
 assert.equal(y.result,null,'saving changed review invalidates previous calculation');
 assert.equal(y.fiscalFoundationAudit.ruleRange,'560-583','rule range is retained');
+y.fiscalProfile='employed';
+fill({owner_capacity:'adult',employment_status:'non_employed'});
+sandbox.saveFiscalFoundationReview();
+assert(y.fiscalFoundationAudit.reviewReasons.some(x=>x.includes('سازگار نیست')),'conflict with saved fiscal profile is routed to review');
+y.fiscalProfile='unknown';
 fill({owner_capacity:'minor',employment_status:'unclear',seasonal_income:'yes',doubt_year_arrival:'yes',doubt_culpability:'unsure'});
 sandbox.saveFiscalFoundationReview();
 assert.equal(y.fiscalFoundationAudit.reviewRequired,true,'special/uncertain cases require human review');
