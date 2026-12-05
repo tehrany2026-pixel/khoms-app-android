@@ -20,7 +20,13 @@ edit('app/src/main/assets/index.html',s=>{
 });
 edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.83')throw new Error('Unexpected package version '+p.version);p.version='2.38.84';return JSON.stringify(p,null,2)+'\n';});
 for(const f of ['app/build.gradle','android/app/build.gradle'])edit(f,s=>once(s,"versionCode 129; versionName '2.38.83'","versionCode 130; versionName '2.38.84'",f));
-edit('scripts/validate-source.cjs',s=>s.replaceAll("versionCode 129; versionName '2.38.83'","versionCode 130; versionName '2.38.84'").replaceAll("'2.38.83'","'2.38.84'").replaceAll('2.38.83','2.38.84').replaceAll('۲٫۳۸٫۸۳','۲٫۳۸٫۸۴'));
+edit('scripts/validate-source.cjs',s=>{
+ s=s.replaceAll("versionCode 129; versionName '2.38.83'","versionCode 130; versionName '2.38.84'").replaceAll("'2.38.83'","'2.38.84'").replaceAll('2.38.83','2.38.84').replaceAll('۲٫۳۸٫۸۳','۲٫۳۸٫۸۴');
+ const a="const addItemSource = html.slice(addItemStart, addItemEnd);";
+ if(!s.includes('const itemMetaSource = html.slice(itemMetaStart, itemMetaEnd);'))s=once(s,a,a+"\nconst itemMetaStart = html.indexOf('var ITEM_META_INPUTS=');\nconst itemMetaEnd = html.indexOf(';', itemMetaStart) + 1;\nconst itemMetaSource = html.slice(itemMetaStart, itemMetaEnd);",'include item metadata map in addItem validator context');
+ s=once(s,"vm.runInNewContext(addItemSource + '\\naddItem();', ctx);","vm.runInNewContext(itemMetaSource + '\\n' + addItemSource + '\\naddItem();', ctx);",'provide item metadata map to addItem validation');
+ return s;
+});
 for(const f of ['.github/scripts/test-launcher-icon-v2.38.37.cjs','.github/scripts/test-rule-source-dialog-v2.38.76.cjs'])if(fs.existsSync(f)){const before=fs.readFileSync(f,'utf8'),after=before.replaceAll('۲٫۳۸٫۸۳','۲٫۳۸٫۸۴').replaceAll('2.38.83','2.38.84');if(after!==before)fs.writeFileSync(f,after);}
 fs.writeFileSync('BUILD_STATUS.md',`# وضعیت ساخت و آزمون نرم‌افزار خمس — نسخه ۲٫۳۸٫۸۴
 
