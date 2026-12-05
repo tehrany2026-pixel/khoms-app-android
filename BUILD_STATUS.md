@@ -18,9 +18,9 @@
 
 ## خروجی‌ها
 - APK انتشار: 150,156 bytes
-- Windows Setup: 82,489,642 bytes
-- Windows Portable: 82,261,838 bytes
-- Source artifact: 1,289,? bytes (tar.gz داخل ZIP؛ اندازه دقیق در artifact ثبت شده است)
+- Windows Setup: 82,489,648 bytes
+- Windows Portable: 82,261,839 bytes
+- Source ZIP: 1,461,143 bytes (شامل فایل سورس tar.gz)
 
 ## SHA-256
 - Android APK: `4c70a698bb93e345d0521ea5a9534f0fe2b65cd1565cbef3ee3bc00dec00cd00`
