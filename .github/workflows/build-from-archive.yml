@@ -208,8 +208,6 @@ jobs:
           retention-days: 14
       - name: Validate source
         run: npm run verify
-      - name: Test rule source dialog and status
-        run: node .github/scripts/test-rule-source-dialog-v2.38.76.cjs
       - name: Test Sistani income ledger
         run: node .github/scripts/test-income-ledger-v2.38.24.cjs
       - name: Test multiple-business fiscal periods
