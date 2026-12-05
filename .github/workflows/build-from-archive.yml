@@ -322,10 +322,9 @@ jobs:
               allprojects { p ->
                   if (p.plugins.hasPlugin('com.android.application')) {
                       def androidExt = p.extensions.findByName('android')
-                      def signing = androidExt.signingConfigs.findByName('release')
-                      if (signing == null) {
-                          signing = androidExt.signingConfigs.create('release')
-                      }
+                      // Reuse the Android plugin's already-created debug signing config.
+                      // Creating a new config after the Android DSL has finalized is rejected by AGP.
+                      def signing = androidExt.signingConfigs.getByName('debug')
                       signing.storeFile = new File(System.getenv('RUNNER_TEMP'), 'khoms-release-key.jks')
                       signing.storePassword = System.getenv('KHOMS_KEYSTORE_PASSWORD')
                       signing.keyAlias = System.getenv('KHOMS_KEY_ALIAS')
