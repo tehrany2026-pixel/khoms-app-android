@@ -18,5 +18,5 @@ assert.ok(edit.includes('(y.items||[]).length>0')&&edit.includes('(y.cashPayment
 assert.ok(edit.indexOf('marja!==y.marja')<edit.indexOf("var cal=document.getElementById('eyc')"),'guard must run before mutating year data');
 const calc=html.slice(html.indexOf('function calcYear()'),html.indexOf('\nfunction ',html.indexOf('function calcYear()')+20));
 assert.ok(calc.includes("marjaProfileFor(y.marja).id !== 'sistani'"),'unverified marjas must not use another marja calculation');
-assert.ok(html.includes('function save()')&&html.includes("localStorage.setItem(KEY, serialized)")&&html.includes("localStorage.getItem(KEY)!==serialized"),'save must verify local persistence');
+assert.ok(html.includes('var save = function')&&html.includes("localStorage.setItem(KEY, serialized)")&&html.includes("localStorage.getItem(KEY)!==serialized"),'save must verify local persistence');
 console.log('Khoms v2.38.79 marja folder and item persistence regression: PASS');
