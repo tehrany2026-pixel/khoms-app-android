@@ -15,7 +15,10 @@
 - `node --check desktop/main.cjs`: موفق.
 
 ## ساخت CI
-- اجرای CI نسخه 2.38.77 پس از commit اصلاح workflow در حال اجرا/انتظار است؛ تا دریافت نتیجه، APK جدید را موفق یا آماده انتشار اعلام نمی‌کنیم.
+- اجرای GitHub Actions نسخه 2.38.77: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47483350766
+- ساخت APK انتشار: موفق؛ امضای APK با apksigner تأیید شد.
+- ساخت بسته‌های ویندوز: موفق.
+- نصب و اجرای APK روی شبیه‌ساز Android 35 در حال آزمون است؛ نتیجه نهایی این مرحله هنوز اعلام نشده است.
 - آخرین اجرای موفق قبلی نسخه 2.38.76: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47472730104
 
 ## محدودیت‌های باقی‌مانده
