@@ -6,6 +6,7 @@ const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 const required=['owner_capacity','employment_status','seasonal_income','multiple_businesses','investment_or_rent','job_ended_midyear','fiscal_year_changed','doubt_year_arrival','doubt_culpability','deceased_before_year_end','early_payment','zakat_overlap'];
 assert(html.includes('function fiscalFoundationReviewHtml(y)'), 'fiscal review UI exists');
 assert(html.includes('function saveFiscalFoundationReview()'), 'fiscal review save handler exists');
+assert(html.includes("if(marjaProfileFor(y.marja).id==='sistani')el.insertAdjacentHTML"), 'Sistani-only review screen is isolated from other marja profiles');
 for(const key of required)assert(html.includes("['"+key+"'"),'required review field '+key+' exists');
 assert(html.includes("ruleRange='560-583'"),'audit range is persisted');
 assert(html.includes('fiscal_foundation_560_583'),'calculation records unresolved foundation review');
