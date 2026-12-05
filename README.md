@@ -3,9 +3,9 @@
 Latest source version: **2.38.76** (2026-12-05).
 
 - Android versionCode: 122.
-- Latest build run: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47471039347
+- Latest build run: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47471958192
 - The current change removes a duplicate rule-source dialog implementation and adds a regression test.
-- Android release workflow now runs the official `apksigner verify` check before uploading the APK.
+- Android release workflow runs `apksigner verify` and installs/launches the signed APK on an API 35 emulator before uploading.
 - The previous packaged version 2.38.75 built successfully for Android and Windows. Do not treat its artifacts as the 2.38.76 build.
 
 ## Product status
