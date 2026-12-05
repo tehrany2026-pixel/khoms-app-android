@@ -1,17 +1,18 @@
 # Khoms App
 
-Latest source version: **2.38.76** (2026-12-05).
+**Source version:** 2.38.76
 
-- Android versionCode: 122.
-- Latest build run: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47471958192
-- The current change removes a duplicate rule-source dialog implementation and adds a regression test.
-- Android release workflow runs `apksigner verify` and installs/launches the signed APK on an API 35 emulator before uploading.
-- The previous packaged version 2.38.75 built successfully for Android and Windows. Do not treat its artifacts as the 2.38.76 build.
+Latest successful CI run: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47472730104
 
-## Product status
+- Android release APK: signed and verified with apksigner; installed and launched on an Android 35 emulator.
+- Windows Setup and Portable packages: build succeeded.
+- Extracted source validation: `npm run verify` passed; all 46 regression tests passed.
+- Persian project status and checkpoints: `BUILD_STATUS.md`, `PROJECT_CHECKPOINT_FA.md`.
+- Jurisprudential coverage gaps: `AUDIT_GAPS_FA.md`.
+- Real-device QA instructions: `DEVICE_QA_CHECKLIST_FA.md`.
 
-The app stores records locally on each device. Transfer between Android and Windows is through backup/restore; cloud synchronization is not included.
+## Important limitations
 
-The Sistani calculation engine is partial and conservative. The current rule registry tests 48 rule entries; this is not complete coverage of all jurisprudential issues or edge cases. Other marja profiles do not yet have independently verified complete calculation engines. Unresolved or incomplete cases must remain marked for human review and must not be presented as definitive rulings.
+The Sistani calculation engine is partial and conservative. The registry currently tests 48 rule entries; this is not full coverage of all jurisprudential issues or edge cases. Other marja profiles do not yet have independently verified complete calculation engines. Unresolved or incomplete cases must remain marked for human review and must not be presented as definitive rulings.
 
-Real-device installation, storage/restore, microphone, notifications, printing, and qualified jurisprudential review remain necessary before calling the product fully approved for real-world use. See `BUILD_STATUS.md`, `PROJECT_CHECKPOINT_FA.md`, `AUDIT_GAPS_FA.md` (official jurisprudential gaps), and `DEVICE_QA_CHECKLIST_FA.md` (real-device test steps).
+The Android emulator smoke test is successful, but real-device installation and tests on the user's phone and Windows computer remain necessary. Microphone, notifications, printing, backup/restore, and qualified jurisprudential review must still be checked before the product can be called fully approved.
