@@ -41,7 +41,7 @@ if(!html.includes(anchor))throw new Error('year() anchor not found');
 html=html.replace(anchor,helper+'\n'+anchor);
 const renderAnchor="    var incomeDateEl=document.getElementById('incomeOwnedDate');";
 if(!html.includes(renderAnchor))throw new Error('year render anchor not found');
-html=html.replace(renderAnchor,"    el.insertAdjacentHTML('afterbegin', fiscalFoundationReviewHtml(y));\n"+renderAnchor);
+html=html.replace(renderAnchor,"    if(marjaProfileFor(y.marja).id==='sistani')el.insertAdjacentHTML('afterbegin', fiscalFoundationReviewHtml(y));\n"+renderAnchor);
 const calcAnchor='    var priorYearAudit=khomsAuditPriorYearLinks(p,y);';
 if(!html.includes(calcAnchor))throw new Error('calc audit anchor not found');
 const calcInsert=`    var foundationAudit=y&&y.fiscalFoundationAudit;
