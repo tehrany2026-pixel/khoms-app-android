@@ -75,11 +75,11 @@ on:
       - '.github/scripts/patch-v2.38.73.cjs'
       - '.github/scripts/patch-v2.38.74.cjs'
       - '.github/scripts/patch-v2.38.75.cjs'
-      - '.github/scripts/patch-v2.38.77.cjs'
-      - '.github/scripts/patch-v2.38.77.cjs'
+      - '.github/scripts/patch-v2.38.76.cjs'
+      - '.github/scripts/patch-v2.38.76.cjs'
       - '.github/scripts/test-fiscal-foundation-560-583-v2.38.77.cjs'
       - '.github/scripts/test-android-microphone-permissions-v2.38.75.cjs'
-      - '.github/scripts/test-rule-source-dialog-v2.38.77.cjs'
+      - '.github/scripts/test-rule-source-dialog-v2.38.76.cjs'
       - '.github/scripts/test-sistani-717-718-conservative-v2.38.61.cjs'
       - '.github/scripts/test-retirement-benefit-626-v2.38.52.cjs'
       - '.github/scripts/test-property-special-616-619-v2.38.51.cjs'
@@ -288,7 +288,7 @@ jobs:
       - name: Test Android microphone permission and speech bridge
         run: node .github/scripts/test-android-microphone-permissions-v2.38.75.cjs
       - name: Test rule source dialog and status
-        run: node .github/scripts/test-rule-source-dialog-v2.38.77.cjs
+        run: node .github/scripts/test-rule-source-dialog-v2.38.76.cjs
       - name: Test fiscal foundation issues 560 to 583
         run: node .github/scripts/test-fiscal-foundation-560-583-v2.38.77.cjs
       - name: Test Sistani house pledge and family revolving loan safeguards
@@ -470,7 +470,7 @@ jobs:
       - name: Validate source
         run: npm run verify
       - name: Test rule source dialog and status
-        run: node .github/scripts/test-rule-source-dialog-v2.38.77.cjs
+        run: node .github/scripts/test-rule-source-dialog-v2.38.76.cjs
       - name: Test Sistani income ledger
         run: node .github/scripts/test-income-ledger-v2.38.24.cjs
       - name: Test multiple-business fiscal periods
