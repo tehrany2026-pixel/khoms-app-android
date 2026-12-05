@@ -67,3 +67,14 @@
 - SHA-256 Windows Setup: 4b06e1d2574ded9dc3e0af0aae5659cc5805fd218ae0afa2e5709cef660f93a2
 - SHA-256 Windows Portable: a88172b51d27d79cd4fb5cde7e3ded87572cb6d38c99e64a2a46be3de8093b68
 - محدودیت محاسبه: موتور سیستانی جزئی است؛ موتور خامنه‌ای هنوز کامل نیست و دیگر مراجع نیز موتور مستقل ندارند.
+
+
+## تأیید ساخت نسخه ۲٫۳۸٫۸۳
+- GitHub Actions run: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47496020487
+- Android و Windows CI: موفق؛ APK امضا شد، روی شبیه‌ساز Android 35 نصب و اجرا شد، versionName=2.38.83 و خطای Fatal مشاهده نشد.
+- گواهی امضای APK: c0f4439c60102a1da11076c6505f02910efb5573b6bcb5c77f2c5776b0cd2d10.
+- ۵۳ آزمون محلی از ۵۳ موفق؛ آزمون CI پروفایل مستقل سید صادق شیرازی موفق.
+- SHA-256 APK: e2af04119b2a983208db44d0f1832194da4480da960d4d4ce9a3ee43ba74df78
+- SHA-256 Windows Setup: 9f7111b3b9c0ae91a40210cae7bc5b1c91c3488929682258129ffc9710467f08
+- SHA-256 Windows Portable: 00ebf47232ce0f6f9e3d135d7c5ead96ae6e03ad81de04dee247f173df08fcf2
+- موتور محاسبه سایر مراجع هنوز تکمیل نشده است؛ محاسبه سیستانی نیز جزئی و محافظه‌کارانه است.
