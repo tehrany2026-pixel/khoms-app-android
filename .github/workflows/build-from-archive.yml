@@ -186,7 +186,7 @@ jobs:
           node .github/scripts/patch-v2.38.73.cjs
           node .github/scripts/patch-v2.38.74.cjs
           node .github/scripts/patch-v2.38.75.cjs
-          node .github/scripts/patch-v2.38.77.cjs
+          node .github/scripts/patch-v2.38.76.cjs
           node .github/scripts/patch-v2.38.77.cjs
       - uses: actions/setup-java@v4
         with:
