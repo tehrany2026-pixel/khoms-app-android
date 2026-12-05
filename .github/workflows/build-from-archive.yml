@@ -90,6 +90,7 @@ on:
       - '.github/scripts/test-marja-profile-source-v2.38.82.cjs'
       - '.github/scripts/patch-v2.38.83.cjs'
       - '.github/scripts/test-sadeq-shirazi-profile-source-v2.38.83.cjs'
+      - '.github/scripts/test-marja-item-types-runtime-v2.38.84.cjs'
       - '.github/scripts/test-fiscal-foundation-560-583-v2.38.77.cjs'
       - '.github/scripts/test-android-microphone-permissions-v2.38.75.cjs'
       - '.github/scripts/test-rule-source-dialog-v2.38.76.cjs'
@@ -322,6 +323,8 @@ jobs:
         run: node .github/scripts/test-marja-profile-source-v2.38.82.cjs
       - name: Test independent Sadeq Shirazi profile source
         run: node .github/scripts/test-sadeq-shirazi-profile-source-v2.38.83.cjs
+      - name: Runtime test actual income and expense registration in every marja folder
+        run: node .github/scripts/test-marja-item-types-runtime-v2.38.84.cjs
       - name: Test Sistani house pledge and family revolving loan safeguards
         run: node .github/scripts/test-sistani-717-718-conservative-v2.38.61.cjs
       - name: Test Sistani house and dowry savings issues 612 to 615
