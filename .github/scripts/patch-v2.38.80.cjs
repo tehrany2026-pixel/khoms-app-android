@@ -5,7 +5,7 @@ function edit(file,fn){const before=fs.readFileSync(file,'utf8'),after=fn(before
 edit('app/src/main/assets/index.html',s=>once(s,'نسخه ۲٫۳۸٫۷۹','نسخه ۲٫۳۸٫۸۰','update in-app version'));
 edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.79')throw new Error('Unexpected package version '+p.version);p.version='2.38.80';return JSON.stringify(p,null,2)+'\n';});
 for(const f of ['app/build.gradle','android/app/build.gradle'])edit(f,s=>once(s,"versionCode 125; versionName '2.38.79'","versionCode 126; versionName '2.38.80'",f));
-edit('scripts/validate-source.cjs',s=>s.replaceAll("versionCode 125; versionName '2.38.79'","versionCode 126; versionName '2.38.80'").replaceAll("'2.38.79'","'2.38.80'").replaceAll('2.38.79','2.38.80'));
+edit('scripts/validate-source.cjs',s=>s.replaceAll("versionCode 125; versionName '2.38.79'","versionCode 126; versionName '2.38.80'").replaceAll("'2.38.79'","'2.38.80'").replaceAll('2.38.79','2.38.80').replaceAll('۲٫۳۸٫۷۹','۲٫۳۸٫۸۰'));
 for(const f of ['.github/scripts/test-launcher-icon-v2.38.37.cjs','.github/scripts/test-rule-source-dialog-v2.38.76.cjs'])if(fs.existsSync(f)){const before=fs.readFileSync(f,'utf8'),after=before.replaceAll('۲٫۳۸٫۷۹','۲٫۳۸٫۸۰').replaceAll('2.38.79','2.38.80');if(after!==before)fs.writeFileSync(f,after);}
 const build=`# وضعیت ساخت و آزمون نرم‌افزار خمس — نسخه ۲٫۳۸٫۸۰
 
