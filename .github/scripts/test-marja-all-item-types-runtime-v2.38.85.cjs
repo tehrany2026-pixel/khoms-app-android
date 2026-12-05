@@ -1,0 +1,61 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+function sliceBetween(startToken,endToken){const a=html.indexOf(startToken);const b=html.indexOf(endToken,a+startToken.length);assert(a>=0&&b>a,`source section missing: ${startToken}`);return html.slice(a,b);}
+const saveSource=sliceBetween('var save = function () {','\nvar id =');
+const idSource=sliceBetween('var id = function () {','\nvar money =');
+const metaStart=html.indexOf('var ITEM_META_INPUTS=');const metaEnd=html.indexOf(';',metaStart)+1;
+assert(metaStart>=0&&metaEnd>metaStart,'item metadata map missing');
+const metaSource=html.slice(metaStart,metaEnd);
+const metaMap=vm.runInNewContext('('+metaSource.slice('var ITEM_META_INPUTS='.length,-1)+')');
+const addYearSource=sliceBetween('function addYear() {','\nfunction editYearPage');
+const validateSource=sliceBetween('function validateRequiredItemFields(type){','\nfunction ');
+const addItemSource=sliceBetween('function addItem() {','\nfunction calcYear()');
+const profileStart=html.indexOf('var MARJA_PROFILES = [');const profileEnd=html.indexOf('];',profileStart);
+const profiles=vm.runInNewContext('('+html.slice(profileStart+'var MARJA_PROFILES = '.length,profileEnd)+'])');
+const selectStart=html.indexOf('id=\\\"it\\\"');const selectEnd=html.indexOf('</select>',selectStart);
+assert(selectStart>=0&&selectEnd>selectStart,'item type selector exists');
+const itemSelector=html.slice(selectStart,selectEnd).replace(/\\\"/g,'"');
+const itemTypes=[...itemSelector.matchAll(/<option value="([^"]+)">/g)].map(m=>m[1]);
+for(const type of ['income','expense','business_expense','debt','share','claim','house_pledge','family_loan','gift','inheritance','bank_investment'])assert(itemTypes.includes(type),`expected selectable item type missing: ${type}`);
+assert(itemTypes.length>=50,'item selector should expose the full financial item catalog');
+const db={people:[{id:'person-1',years:[]}]};
+const state={personId:'person-1',yearId:null,page:'person'};
+const stored=new Map();let failWrites=false,alerts=[];let fields={};
+const document={querySelectorAll:()=>[],getElementById(id){return fields[id]||null;}};
+const localStorage={getItem(k){return failWrites?'corrupt':(stored.has(k)?stored.get(k):null);},setItem(k,v){stored.set(k,String(v));},removeItem(k){stored.delete(k);}};
+const context={db,state,KEY:'khoms_db_v1',storageLoadErrors:[],localStorage,document,alert:m=>alerts.push(String(m)),app(){},nav(){},Math,Date,JSON,Number,String,Array,Object,Set,Map,console,khomsParseCalendarDate:value=>value?({ok:true,iso:'2026-03-21'}):({ok:false,empty:true}),editingItemId:null};
+vm.createContext(context);
+vm.runInContext(saveSource+'\n'+idSource+'\n'+metaSource+'\n'+validateSource+'\n'+addYearSource+'\n'+addItemSource,context);
+let tested=0;
+for(const profile of profiles){
+ fields={ym:{value:profile.name},yt:{value:'۱۴۰۵'},yc:{value:'شمسی'},yd:{value:''},yfp:{value:'unknown'},ywt:{value:''},ymCustom:{value:profile.name}};
+ context.addYear();
+ const year=db.people[0].years.at(-1);
+ assert.equal(year.marja,profile.name,`year stored under selected marja ${profile.id}`);
+ context.state.yearId=year.id;
+ for(const type of itemTypes){
+  fields={};
+  for(const id of Object.values(metaMap))fields[id]={value:'100',checked:true};
+  Object.assign(fields,{it:{value:type},ia:{value:'1000'},in:{value:'آزمون ثبت قلم'},incomeOwnedDate:{value:'۱۴۰۵/۰۱/۰۱'},incomeKind:{value:'business'},incomeBusinessLine:{value:'درآمد آزمایشی'},m_expense_category:{value:'annual_consumable'},m_expense_funding:{value:'current_income'},m_expense_used:{value:'yes'},m_expense_lawful:{value:'yes'},m_expense_shan:{value:'yes'},m_expense_date:{value:'۱۴۰۵/۰۱/۰۲'}});
+  const previousCount=year.items.length;
+  context.addItem();
+  assert.equal(year.items.length,previousCount+1,`item appended for ${profile.id}/${type}; alerts=${alerts.slice(-2).join(' | ')}`);
+  const added=year.items.at(-1);
+  assert.equal(added.type,type,`item type persisted for ${profile.id}/${type}`);
+  assert.equal(added.amount,1000,`amount persisted for ${profile.id}/${type}`);
+  tested++;
+ }
+ const persisted=JSON.parse(stored.get('khoms_db_v1'));
+ const persistedYear=persisted.people[0].years.find(y=>y.id===year.id);
+ assert.equal(persistedYear.marja,profile.name,`marja association persisted for ${profile.id}`);
+ assert.equal(persistedYear.items.length,itemTypes.length,`all item types persisted for ${profile.id}`);
+ assert.deepEqual(persistedYear.items.map(x=>x.type),itemTypes,`item type order and identity persisted for ${profile.id}`);
+}
+const target=db.people[0].years[0];context.state.yearId=target.id;const before=target.items.length;failWrites=true;
+fields={it:{value:'income'},ia:{value:'2000'},in:{value:'rollback'},incomeOwnedDate:{value:'۱۴۰۵/۰۱/۰۳'},incomeKind:{value:'business'},incomeBusinessLine:{value:'درآمد آزمایشی'}};
+context.addItem();
+assert.equal(target.items.length,before,'failed save must roll back a real income item');
+console.log(`Runtime all-item registration and persistence: PASS (${profiles.length} marja folders × ${itemTypes.length} selectable item types = ${tested} saved items; rollback)`);
