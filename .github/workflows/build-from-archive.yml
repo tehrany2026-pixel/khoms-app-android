@@ -79,7 +79,7 @@ on:
       - '.github/scripts/patch-v2.38.77.cjs'
       - '.github/scripts/patch-v2.38.78.cjs'
       - '.github/scripts/test-requested-marja-profiles-v2.38.78.cjs'
-      - '.github/scripts/patch-v2.38.80.cjs'
+      - '.github/scripts/patch-v2.38.79.cjs'
       - '.github/scripts/test-marja-folder-persistence-v2.38.79.cjs'
       - '.github/scripts/patch-v2.38.80.cjs'
       - '.github/scripts/test-marja-folder-runtime-v2.38.80.cjs'
@@ -195,7 +195,7 @@ jobs:
           node .github/scripts/patch-v2.38.76.cjs
           node .github/scripts/patch-v2.38.77.cjs
           node .github/scripts/patch-v2.38.78.cjs
-          node .github/scripts/patch-v2.38.80.cjs
+          node .github/scripts/patch-v2.38.79.cjs
           node .github/scripts/patch-v2.38.80.cjs
       - uses: actions/setup-java@v4
         with:
@@ -481,7 +481,7 @@ jobs:
           node .github/scripts/patch-v2.38.76.cjs
           node .github/scripts/patch-v2.38.77.cjs
           node .github/scripts/patch-v2.38.78.cjs
-          node .github/scripts/patch-v2.38.80.cjs
+          node .github/scripts/patch-v2.38.79.cjs
           node .github/scripts/patch-v2.38.80.cjs
       - uses: actions/setup-node@v4
         with:
