@@ -29,6 +29,9 @@ function saveFiscalFoundationReview(){
  a.note=String((document.getElementById('ffa_note')||{}).value||'').trim();a.complete=true;a.reviewReasons=[];
  if(a.owner_capacity!=='adult')a.reviewReasons.push('وضعیت مالکیت مال نابالغ یا شخص فاقد اهلیت؛ مسائل ۵۶۰ تا ۵۶۲');
  if(a.employment_status==='unclear')a.reviewReasons.push('تشخیص شاغل بودن روشن نیست؛ مسئله ۵۶۴');
+ if(y.fiscalProfile==='employed'&&a.employment_status==='non_employed'||y.fiscalProfile==='non_employed'&&a.employment_status==='employed')a.reviewReasons.push('پاسخ وضعیت شغلی با نوع سال خمسی ثبت‌شده سازگار نیست؛ مسئله ۵۶۴');
+ if(y.fiscalProfile==='multiple_businesses'&&a.multiple_businesses==='no')a.reviewReasons.push('نوع سال چندشغلی با پاسخ این بررسی ناسازگار است؛ مسائل ۵۶۵ تا ۵۶۶');
+ if(y.fiscalProfile!=='multiple_businesses'&&a.multiple_businesses==='yes')a.reviewReasons.push('چندشغلی بودن با نوع سال ثبت‌شده تطبیق ندارد؛ مسائل ۵۶۵ تا ۵۶۶');
  ['seasonal_income','multiple_businesses','investment_or_rent','job_ended_midyear','fiscal_year_changed','doubt_year_arrival','deceased_before_year_end','early_payment','zakat_overlap'].forEach(function(k){if(a[k]!=='no')a.reviewReasons.push(({seasonal_income:'درآمد فصلی؛ مسئله ۵۶۷',multiple_businesses:'چند رشته کسب؛ مسائل ۵۶۵ تا ۵۶۶',investment_or_rent:'درآمد اجاره/مضاربه/سرمایه‌گذاری؛ مسئله ۵۶۸',job_ended_midyear:'ترک شغل یا بازنشستگی میان‌سال؛ مسئله ۵۷۶',fiscal_year_changed:'تغییر سال خمسی؛ مسائل ۵۷۸ تا ۵۷۹',doubt_year_arrival:'شک در رسیدن سال خمسی؛ مسئله ۵۸۰',deceased_before_year_end:'فوت صاحب درآمد؛ مسئله ۵۸۱',early_payment:'پرداخت پیش از پایان سال؛ مسئله ۵۸۲',zakat_overlap:'هم‌زمانی خمس و زکات؛ مسئله ۵۸۳'})[k]+' ('+a[k]+')');});
  if(a.doubt_year_arrival==='yes'&&a.doubt_culpability!=='no')a.reviewReasons.push('وضعیت کوتاهی در شک به سررسید روشن نیست؛ مسئله ۵۸۰');
  a.reviewRequired=a.reviewReasons.length>0;a.completedAt=new Date().toISOString();a.ruleRange='560-583';
