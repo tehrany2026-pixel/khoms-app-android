@@ -354,6 +354,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Install and launch release APK on Android emulator
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: 35
@@ -363,13 +364,27 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
+            set -e
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             adb shell am start -n ir.khoms.app/.MainActivity
-            sleep 8
-            adb shell pidof ir.khoms.app
-            adb shell dumpsys package ir.khoms.app | grep -q 'versionName=2.38.76'
-            if adb logcat -d -s AndroidRuntime:E | grep -q 'Process: ir.khoms.app'; then
-              echo 'Android app crashed during emulator smoke test.'
+            sleep 10
+            app_pid="$(adb shell pidof ir.khoms.app || true)"
+            if [ -z "$app_pid" ]; then
+              echo 'App process did not start. Recent Android runtime log:'
+              adb logcat -d -s AndroidRuntime:E || true
+              exit 1
+            fi
+            echo "App process started: $app_pid"
+            package_info="$(adb shell dumpsys package ir.khoms.app || true)"
+            printf '%s\\n' "$package_info" | sed -n '/versionName=/p'
+            case "$package_info" in
+              *"versionName=2.38.76"*) ;;
+              *) echo 'Unexpected app version in emulator.'; exit 1 ;;
+            esac
+            runtime_log="$(adb logcat -d -s AndroidRuntime:E || true)"
+            if [[ "$runtime_log" == *"Process: ir.khoms.app"* || "$runtime_log" == *"FATAL EXCEPTION"* ]]; then
+              echo 'Android app crash detected during emulator smoke test:'
+              printf '%s\\n' "$runtime_log"
               exit 1
             fi
       - uses: actions/upload-artifact@v4
