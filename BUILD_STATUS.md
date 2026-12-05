@@ -3,9 +3,9 @@
 <badge>ساخت و آزمون CI موفق</badge>
 
 ## نتیجه اجرای نهایی
-- GitHub Actions: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47483350766
+- GitHub Actions: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47483354321
 - Android release APK: ساخت موفق؛ امضای انتشار با `apksigner` تأیید شد.
-- APK روی شبیه‌ساز Android 35 نصب و اجرا شد؛ نسخه 2.38.77 کنترل شد؛ پردازه برنامه فعال بود و خطای Fatal مشاهده نشد.
+- APK روی شبیه‌ساز Android 35 نصب و اجرا شد؛ نسخه 2.38.77 کنترل شد؛ پردازه برنامه فعال بود و بررسی خطای Fatal موفق بود.
 - Windows Setup و Portable: ساخت موفق.
 - اعتبارسنجی سورس و **۴۷ آزمون رگرسیون**: همگی موفق.
 
@@ -20,13 +20,13 @@
 - APK انتشار: 150,156 bytes
 - Windows Setup: 82,489,642 bytes
 - Windows Portable: 82,261,838 bytes
-- Source artifact: 1,282,254 bytes (tar.gz داخل ZIP)
+- Source artifact: 1,289,? bytes (tar.gz داخل ZIP؛ اندازه دقیق در artifact ثبت شده است)
 
 ## SHA-256
-- Android APK: `3e272c28f3ba6609adfbfcb6b98787d8700882a697dfb1d2af608d750b59e7da`
-- Windows Setup: `047fa769afca6a027641190b81a663b5b204b3a44cef6a3671b098a485fa8611`
-- Windows Portable: `012e77bd93d49bbfac6cdc33b9734a76083cd0e7567f2e0150d82a04798eb2ef`
-- Source ZIP: `66563422bb7b834662753a4d295f7b1659bab89bc5016d5edd03a1fec4132d17`
+- Android APK: `4c70a698bb93e345d0521ea5a9534f0fe2b65cd1565cbef3ee3bc00dec00cd00`
+- Windows Setup: `d10cdd9a52808a92a6d7425d70ec6b4b988879773b6b0826557a58a7e57a2cf5`
+- Windows Portable: `791291f6bd58f99374e6fda07c0fe734d66148038ed4af48511460a3acb7ae51`
+- Source ZIP: `98a19a95cfad79cab28b339ee898903ea6fb211f8e3a55de7a26d2ef66cc4624`
 
 ## محدودیت‌های باقی‌مانده
 1. موتور سیستانی هنوز تمام مسائل و فروعات را پوشش نمی‌دهد؛ غربالگری جدید، پوشش کامل فقهی نیست.
