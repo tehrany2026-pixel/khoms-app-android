@@ -4,7 +4,8 @@
 - نسخه جاری سورس: 2.38.76، شماره ساخت اندروید 122.
 - آخرین اجرای CI: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47471039347
 - Commitهای مرحله 2.38.76:
-  - workflow: 78eee3c9392a7340b5b915590b9eff9786f0e5ca
+  - workflow اصلی: 78eee3c9392a7340b5b915590b9eff9786f0e5ca
+  - افزودن آزمون شبیه‌ساز و apksigner: 3d1e4c27cf63460e84f38ce4b390b31ac281e662
   - patch: 52a9a8fd9a06862cd0ca8d1dfd68db2d31b2893d
   - regression test: 1240b347dad6f318293913b13c326adfc5f6fb2f
   - اصلاح YAML workflow: 43ddb2eb6659ad58f2217016ee7c228f754a1862
