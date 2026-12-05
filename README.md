@@ -2,9 +2,9 @@
 
 Latest packaged build: **2.38.75** (2026-12-05).
 
-Android release build: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47469763164
+GitHub Actions run 47469763164 completed successfully for both Android and Windows.
 
-Windows package build: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47469647898
+Combined successful Android and Windows build: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47469763164
 
 Successful artifacts:
 - `app-release.apk`: Android release APK, signed with the project's release keystore; signature verified locally.
