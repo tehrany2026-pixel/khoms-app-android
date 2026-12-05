@@ -384,7 +384,7 @@ jobs:
             adb shell dumpsys activity exit-info ir.khoms.app || true
             test -s /tmp/khoms-app-process.txt
             adb shell dumpsys package ir.khoms.app > /tmp/khoms-package.txt
-            grep -F 'versionName=2.38.76' /tmp/khoms-package.txt
+            grep -F 'versionName=2.38.77' /tmp/khoms-package.txt
             ! grep -E 'FATAL EXCEPTION|Process: ir.khoms.app|Fatal signal' /tmp/khoms-logcat.txt
       - uses: actions/upload-artifact@v4
         with:
