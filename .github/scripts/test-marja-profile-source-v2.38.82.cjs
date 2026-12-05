@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const yearStart=html.indexOf('function year(el) {');
+const yearEnd=html.indexOf('\nfunction ',yearStart+20);
+const year=html.slice(yearStart,yearEnd);
+assert(year.includes("calculationActive = marjaProfileFor(y.marja).id === 'sistani'"),'calculation button must use exact profile id, not a loose name substring');
+assert(!year.includes("calculationActive = /سیستانی/.test(y.marja)"),'loose Sistani substring check removed');
+const profiles=html.slice(html.indexOf('var MARJA_PROFILES = ['),html.indexOf('];',html.indexOf('var MARJA_PROFILES = [')));
+assert(profiles.includes("id: 'khamenei', name: 'آیت‌الله خامنه‌ای', status: 'not_verified'"),'Khamenei remains safely blocked');
+assert(profiles.includes("source: 'https://www.leader.ir/fa/book/215/احکام-خمس'"),'official Khamenei source linked in profile');
+assert(profiles.includes('متن رسمی کتاب احکام خمس شناسایی و بخش‌های اصلی آن ممیزی شده است'),'audit progress is accurately described');
+const pageStart=html.indexOf('function marjaProfilePage(el)');
+const pageEnd=html.indexOf('\nfunction ',pageStart+20);
+const page=html.slice(pageStart,pageEnd);
+assert(page.includes("(baseProfile.source?'<p><a href=\"'+esc(baseProfile.source)"),'source link is displayed even when calculation remains inactive');
+console.log('Exact marja profile detection and official source link: PASS');
