@@ -57,4 +57,5 @@ const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));if(pkg.version!=='2
 for(const f of ['app/build.gradle','android/app/build.gradle']){let g=fs.readFileSync(f,'utf8');if(!g.includes("versionCode 122; versionName '2.38.76'"))throw new Error('Unexpected Android version metadata '+f);g=g.replace("versionCode 122; versionName '2.38.76'","versionCode 123; versionName '2.38.77'");fs.writeFileSync(f,g);}
 let v=fs.readFileSync('scripts/validate-source.cjs','utf8').replaceAll('2.38.76','2.38.77').replaceAll('۲٫۳۸٫۷۶','۲٫۳۸٫۷۷').replaceAll('versionCode 122','versionCode 123');fs.writeFileSync('scripts/validate-source.cjs',v);
 let app=fs.readFileSync(path,'utf8').replaceAll('۲٫۳۸٫۷۶','۲٫۳۸٫۷۷');fs.writeFileSync(path,app);
+const iconTest='.github/scripts/test-launcher-icon-v2.38.37.cjs';if(fs.existsSync(iconTest)){let t=fs.readFileSync(iconTest,'utf8').replaceAll('2.38.76','2.38.77').replaceAll('۲٫۳۸٫۷۶','۲٫۳۸٫۷۷');fs.writeFileSync(iconTest,t);}
 console.log('Applied v2.38.77 fiscal foundation review and payment safety gate');
