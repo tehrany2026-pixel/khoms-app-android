@@ -75,7 +75,9 @@ on:
       - '.github/scripts/patch-v2.38.73.cjs'
       - '.github/scripts/patch-v2.38.74.cjs'
       - '.github/scripts/patch-v2.38.75.cjs'
+      - '.github/scripts/patch-v2.38.76.cjs'
       - '.github/scripts/test-android-microphone-permissions-v2.38.75.cjs'
+      - '.github/scripts/test-rule-source-dialog-v2.38.76.cjs'
       - '.github/scripts/test-sistani-717-718-conservative-v2.38.61.cjs'
       - '.github/scripts/test-retirement-benefit-626-v2.38.52.cjs'
       - '.github/scripts/test-property-special-616-619-v2.38.51.cjs'
@@ -114,7 +116,7 @@ jobs:
     strategy:
       matrix:
         audit_source: ['true']
-    name: Android debug APK
+    name: Android release APK
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -182,6 +184,7 @@ jobs:
           node .github/scripts/patch-v2.38.73.cjs
           node .github/scripts/patch-v2.38.74.cjs
           node .github/scripts/patch-v2.38.75.cjs
+          node .github/scripts/patch-v2.38.76.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -199,12 +202,14 @@ jobs:
         if: matrix.audit_source == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-patched-source-v2.38.75
+          name: khoms-patched-source-v2.38.76
           path: audit-source/khoms-patched-source-v2.38.75.tar.gz
           if-no-files-found: error
           retention-days: 14
       - name: Validate source
         run: npm run verify
+      - name: Test rule source dialog and status
+        run: node .github/scripts/test-rule-source-dialog-v2.38.76.cjs
       - name: Test Sistani income ledger
         run: node .github/scripts/test-income-ledger-v2.38.24.cjs
       - name: Test multiple-business fiscal periods
@@ -281,6 +286,8 @@ jobs:
         run: node .github/scripts/test-gold-fx-668-669-v2.38.68.cjs
       - name: Test Android microphone permission and speech bridge
         run: node .github/scripts/test-android-microphone-permissions-v2.38.75.cjs
+      - name: Test rule source dialog and status
+        run: node .github/scripts/test-rule-source-dialog-v2.38.76.cjs
       - name: Test Sistani house pledge and family revolving loan safeguards
         run: node .github/scripts/test-sistani-717-718-conservative-v2.38.61.cjs
       - name: Test Sistani house and dowry savings issues 612 to 615
@@ -341,9 +348,11 @@ jobs:
           KHOMS_KEY_PASSWORD: ${{ secrets.KHOMS_KEY_PASSWORD }}
           KHOMS_KEY_ALIAS: ${{ secrets.KHOMS_KEY_ALIAS }}
         run: gradle --no-daemon -I "$RUNNER_TEMP/khoms-release-signing.init.gradle" -p android clean assembleRelease
+      - name: Verify APK signature with apksigner
+        run: "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/release/*.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.75
+          name: khoms-android-release-v2.38.76
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -418,11 +427,14 @@ jobs:
           node .github/scripts/patch-v2.38.73.cjs
           node .github/scripts/patch-v2.38.74.cjs
           node .github/scripts/patch-v2.38.75.cjs
+          node .github/scripts/patch-v2.38.76.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Validate source
         run: npm run verify
+      - name: Test rule source dialog and status
+        run: node .github/scripts/test-rule-source-dialog-v2.38.76.cjs
       - name: Test Sistani income ledger
         run: node .github/scripts/test-income-ledger-v2.38.24.cjs
       - name: Test multiple-business fiscal periods
@@ -491,7 +503,7 @@ jobs:
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.75
+          name: khoms-windows-v2.38.76
           path: dist/*
           if-no-files-found: error
           retention-days: 30
