@@ -77,8 +77,8 @@ on:
       - '.github/scripts/patch-v2.38.75.cjs'
       - '.github/scripts/patch-v2.38.76.cjs'
       - '.github/scripts/patch-v2.38.77.cjs'
-      - '.github/scripts/patch-v2.38.79.cjs'
-      - '.github/scripts/test-requested-marja-profiles-v2.38.79.cjs'
+      - '.github/scripts/patch-v2.38.78.cjs'
+      - '.github/scripts/test-requested-marja-profiles-v2.38.78.cjs'
       - '.github/scripts/patch-v2.38.79.cjs'
       - '.github/scripts/test-marja-folder-persistence-v2.38.79.cjs'
       - '.github/scripts/test-fiscal-foundation-560-583-v2.38.77.cjs'
@@ -192,7 +192,7 @@ jobs:
           node .github/scripts/patch-v2.38.75.cjs
           node .github/scripts/patch-v2.38.76.cjs
           node .github/scripts/patch-v2.38.77.cjs
-          node .github/scripts/patch-v2.38.79.cjs
+          node .github/scripts/patch-v2.38.78.cjs
           node .github/scripts/patch-v2.38.79.cjs
       - uses: actions/setup-java@v4
         with:
@@ -298,7 +298,7 @@ jobs:
       - name: Test fiscal foundation issues 560 to 583
         run: node .github/scripts/test-fiscal-foundation-560-583-v2.38.77.cjs
       - name: Test requested marja profile isolation
-        run: node .github/scripts/test-requested-marja-profiles-v2.38.79.cjs
+        run: node .github/scripts/test-requested-marja-profiles-v2.38.78.cjs
       - name: Test marja folder separation and item persistence
         run: node .github/scripts/test-marja-folder-persistence-v2.38.79.cjs
       - name: Test Sistani house pledge and family revolving loan safeguards
@@ -475,7 +475,7 @@ jobs:
           node .github/scripts/patch-v2.38.75.cjs
           node .github/scripts/patch-v2.38.76.cjs
           node .github/scripts/patch-v2.38.77.cjs
-          node .github/scripts/patch-v2.38.79.cjs
+          node .github/scripts/patch-v2.38.78.cjs
           node .github/scripts/patch-v2.38.79.cjs
       - uses: actions/setup-node@v4
         with:
