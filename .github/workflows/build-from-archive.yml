@@ -93,6 +93,7 @@ on:
       - '.github/scripts/patch-v2.38.84.cjs'
       - '.github/scripts/test-required-item-meta-fields-mapped-v2.38.84.cjs'
       - '.github/scripts/test-marja-all-item-types-runtime-v2.38.85.cjs'
+      - '.github/scripts/test-item-meta-edit-roundtrip-runtime-v2.38.86.cjs'
       - '.github/scripts/test-marja-item-types-runtime-v2.38.84.cjs'
       - '.github/scripts/test-fiscal-foundation-560-583-v2.38.77.cjs'
       - '.github/scripts/test-android-microphone-permissions-v2.38.75.cjs'
@@ -331,6 +332,8 @@ jobs:
         run: node .github/scripts/test-required-item-meta-fields-mapped-v2.38.84.cjs
       - name: Runtime test all selectable item types in every marja folder
         run: node .github/scripts/test-marja-all-item-types-runtime-v2.38.85.cjs
+      - name: Runtime test item metadata edit and restore round-trip
+        run: node .github/scripts/test-item-meta-edit-roundtrip-runtime-v2.38.86.cjs
       - name: Runtime test actual income and expense registration in every marja folder
         run: node .github/scripts/test-marja-item-types-runtime-v2.38.84.cjs
       - name: Test Sistani house pledge and family revolving loan safeguards
