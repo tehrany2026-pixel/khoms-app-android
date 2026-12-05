@@ -78,3 +78,15 @@
 - SHA-256 Windows Setup: 9f7111b3b9c0ae91a40210cae7bc5b1c91c3488929682258129ffc9710467f08
 - SHA-256 Windows Portable: 00ebf47232ce0f6f9e3d135d7c5ead96ae6e03ad81de04dee247f173df08fcf2
 - موتور محاسبه سایر مراجع هنوز تکمیل نشده است؛ محاسبه سیستانی نیز جزئی و محافظه‌کارانه است.
+
+
+## تأیید ساخت نسخه ۲٫۳۸٫۸۴ و آزمون جامع ثبت اقلام
+- GitHub Actions run موفق: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47497415615
+- Android: APK Release امضا شد؛ apksigner موفق؛ نصب و اجرای emulator Android 35 موفق؛ versionName=2.38.84؛ پردازه فعال و بدون Fatal.
+- Windows Setup و Portable هر دو ساخته شدند.
+- ۵۷ آزمون محلی از ۵۷ موفق؛ آزمون‌های CI شامل نگاشت همه فیلدهای فرم، ثبت ۵۱ نوع قلم در ۱۵ پوشه مرجع (۷۶۵ ثبت)، بازیابی جزئیات هدیه و وضعیت checkbox در ویرایش، و بازگشت امن ذخیره.
+- در ممیزی فیلدها ۲۰۷ شناسه رابط با نگاشت ذخیره/ویرایش تطبیق داده شد؛ نگاشت‌های جاافتاده اضافه و ثبت پویا برای فیلدهای جدید افزوده شد.
+- SHA-256 APK: 6b13b5f5e4a9d1af66a7f3383f5b47c88fffa76ee0299d31d00ae999e60be221
+- SHA-256 Windows Setup: 5396f0620748c30ec6ca76f48103d81dc021b7da1b14bcb0e4bafa77618919c6
+- SHA-256 Windows Portable: 251b87c3e15f35f1d3c0d7cb68d743677d5b023416e4708c978dbd73ed30c87d
+- موتور محاسبه مراجع غیر از سیستانی هنوز کامل نیست؛ موتور سیستانی نیز پوشش جزئی دارد.
