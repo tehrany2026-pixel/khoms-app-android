@@ -368,18 +368,19 @@ jobs:
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             adb shell am start -W -n ir.khoms.app/.MainActivity
             sleep 5
-            app_pid="$(adb shell pidof ir.khoms.app || true)"
-            adb logcat -d -s AndroidRuntime:E > /tmp/khoms-runtime-log.txt
-            echo '=== Android runtime errors ==='
-            cat /tmp/khoms-runtime-log.txt
+            adb shell ps -A > /tmp/khoms-processes.txt
+            grep -F 'ir.khoms.app' /tmp/khoms-processes.txt > /tmp/khoms-app-process.txt || true
+            echo '=== Khoms app processes ==='
+            cat /tmp/khoms-app-process.txt
+            adb logcat -d -t 1000 > /tmp/khoms-logcat.txt
+            echo '=== Relevant Android log entries ==='
+            grep -E 'ir.khoms.app|FATAL EXCEPTION|Fatal signal|chromium|AndroidRuntime|ActivityTaskManager' /tmp/khoms-logcat.txt | tail -n 100 || true
             echo '=== Recent app exit information ==='
             adb shell dumpsys activity exit-info ir.khoms.app || true
-            test -n "$app_pid"
-            echo "App process started: $app_pid"
+            test -s /tmp/khoms-app-process.txt
             adb shell dumpsys package ir.khoms.app > /tmp/khoms-package.txt
             grep -F 'versionName=2.38.76' /tmp/khoms-package.txt
-            ! grep -Fq 'Process: ir.khoms.app' /tmp/khoms-runtime-log.txt
-            ! grep -Fq 'FATAL EXCEPTION' /tmp/khoms-runtime-log.txt
+            ! grep -E 'FATAL EXCEPTION|Process: ir.khoms.app|Fatal signal' /tmp/khoms-logcat.txt
       - uses: actions/upload-artifact@v4
         with:
           name: khoms-android-release-v2.38.76
