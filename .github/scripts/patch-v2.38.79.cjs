@@ -28,4 +28,5 @@ let v=fs.readFileSync('scripts/validate-source.cjs','utf8');
 if(!v.includes('2.38.78')&&!v.includes('۲٫۳۸٫۷۸')) throw new Error('Validator version marker not found');
 v=v.replaceAll('2.38.78','2.38.79').replaceAll('۲٫۳۸٫۷۸','۲٫۳۸٫۷۹').replaceAll('versionCode 124','versionCode 125');
 fs.writeFileSync('scripts/validate-source.cjs',v);
+for(const f of ['.github/scripts/test-launcher-icon-v2.38.37.cjs','.github/scripts/test-rule-source-dialog-v2.38.76.cjs']){if(fs.existsSync(f)){let t=fs.readFileSync(f,'utf8').replaceAll('۲٫۳۸٫۷۸','۲٫۳۸٫۷۹').replaceAll('2.38.78','2.38.79');fs.writeFileSync(f,t);}}
 console.log('Applied v2.38.79: populated fiscal folders cannot be reassigned to another marja.');
