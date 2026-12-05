@@ -1,4 +1,5 @@
 name: Build Khoms Android APK and Windows EXE
+# v2.38.80 runtime folder verification
 on:
   workflow_dispatch:
   push:
