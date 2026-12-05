@@ -48,3 +48,15 @@
 - SHA-256 Setup: e15ad74f4254d699f9cfe23b6829957ed7a9d26998c733f6d2e2def05c13c9ee
 - SHA-256 Portable: 84e07310dccd28ec7a101e2f8bccd3194f5cf83f8d7af955421451a7cc41b1bd
 - موتور محاسبه سایر مراجع همچنان مسدود است؛ پژوهش خامنه‌ای با منبع رسمی گسترش یافته، اما هنوز موتور مستقل تأییدشده نیست.
+
+
+## تأیید ساخت ۲٫۳۸٫۸۲
+- CI run موفق: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47495281223
+- APK نسخه ۲٫۳۸٫۸۲ امضا، نصب و اجرا شد؛ Android versionName درست و پردازه فعال بود.
+- Windows Setup و Portable ساخته شدند.
+- ۵۲/۵۲ آزمون محلی و آزمون‌های CI موفق.
+- گواهی امضا: c0f4439c60102a1da11076c6505f02910efb5573b6bcb5c77f2c5776b0cd2d10.
+- SHA-256 APK: 67c278be83fd6f61d74192feee795bbe7b5f9758c133b4b1c4f47ae0895e2c99
+- SHA-256 Setup: 4b06e1d2574ded9dc3e0af0aae5659cc5805fd218ae0afa2e5709cef660f93a2
+- SHA-256 Portable: a88172b51d27d79cd4fb5cde7e3ded87572cb6d38c99e64a2a46be3de8093b68
+- صفحه خامنه‌ای اکنون منبع رسمی را نشان می‌دهد، اما این ممیزی به معنای تکمیل موتور محاسبه نیست.
