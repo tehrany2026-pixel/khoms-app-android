@@ -197,13 +197,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p audit-source
-          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.75.tar.gz .
+          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.76.tar.gz .
       - name: Upload patched source for final audit
         if: matrix.audit_source == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: khoms-patched-source-v2.38.76
-          path: audit-source/khoms-patched-source-v2.38.75.tar.gz
+          path: audit-source/khoms-patched-source-v2.38.76.tar.gz
           if-no-files-found: error
           retention-days: 14
       - name: Validate source
