@@ -13,6 +13,9 @@ edit('app/src/main/assets/index.html',s=>{
  if(!entries.length)throw new Error('No missing metadata fields found; patch may already be applied');
  const close=objectText.lastIndexOf('}'),updated=objectText.slice(0,close)+','+entries.join(',')+objectText.slice(close);
  s=s.replace(objectText,updated);
+ const itemSaveAnchor="[['prior_review_status','m_prior_review_status']";
+ const itemSaveLoop="Object.keys(ITEM_META_INPUTS).forEach(function(k){if(Object.prototype.hasOwnProperty.call(updatedItem.meta,k))return;var el=document.getElementById(ITEM_META_INPUTS[k]);if(!el)return;if(el.type==='checkbox')updatedItem.meta[k]=!!el.checked;else if(el.type==='number'){var raw=String(el.value||'').trim();updatedItem.meta[k]=raw===''?0:Number(raw);}else updatedItem.meta[k]=String(el.value||'').trim();}); "+itemSaveAnchor;
+ s=once(s,itemSaveAnchor,itemSaveLoop,'persist metadata fields not already assigned by the item schema');
  return once(s,'نسخه ۲٫۳۸٫۸۳','نسخه ۲٫۳۸٫۸۴','update displayed version');
 });
 edit('package.json',s=>{const p=JSON.parse(s);if(p.version!=='2.38.83')throw new Error('Unexpected package version '+p.version);p.version='2.38.84';return JSON.stringify(p,null,2)+'\n';});
