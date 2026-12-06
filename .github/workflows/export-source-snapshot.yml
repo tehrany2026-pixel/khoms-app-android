@@ -1,0 +1,43 @@
+name: Export patched source snapshot for audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/export-source-snapshot.yml'
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and patch exact current source
+        run: |
+          set -euo pipefail
+          unzip -q 'khoms-v2.38.20-source(1).zip' -d extracted-source
+          test -f extracted-source/khoms_app/app/src/main/assets/index.html
+          cp -a extracted-source/khoms_app/. .
+          for patch in .github/scripts/patch-v2.38.*.cjs; do
+            case "$patch" in
+              .github/scripts/patch-v2.38.21.cjs) continue ;;
+            esac
+            node "$patch"
+          done
+      - name: Publish source snapshot on an isolated audit branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p .source-audit-v2.38.87
+          cp app/src/main/assets/index.html .source-audit-v2.38.87/index.html
+          cp package.json .source-audit-v2.38.87/package.json
+          cp scripts/validate-source.cjs .source-audit-v2.38.87/validate-source.cjs
+          cp app/build.gradle .source-audit-v2.38.87/app-build.gradle
+          cp android/app/build.gradle .source-audit-v2.38.87/android-app-build.gradle
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B source-audit-v2.38.87
+          git add .source-audit-v2.38.87
+          git commit -m "audit: export patched v2.38.87 source snapshot"
+          git push --force origin source-audit-v2.38.87
