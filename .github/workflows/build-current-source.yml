@@ -9,6 +9,7 @@ on:
       - '.github/workflows/build-current-source.yml'
 permissions:
   contents: read
+  actions: read
 jobs:
   android:
     name: Android debug APK, regression suite and emulator launch
@@ -113,6 +114,14 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Download previously signed release APK for upgrade test
+        uses: actions/download-artifact@v4
+        with:
+          name: khoms-android-release-v2.38.86
+          repository: ${{ github.repository }}
+          run-id: 47498459031
+          github-token: ${{ github.token }}
+          path: previous-release
       - name: Install and launch signed release APK in Android emulator
         timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2.38.0
@@ -125,6 +134,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
             set -e
+            test -s previous-release/app-release.apk
+            adb install previous-release/app-release.apk
+            adb shell dumpsys package ir.khoms.app | grep -F 'versionName=2.38.86'
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             adb shell am start -W -n ir.khoms.app/.MainActivity
             sleep 5
