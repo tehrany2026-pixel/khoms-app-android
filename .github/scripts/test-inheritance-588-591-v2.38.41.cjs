@@ -1,0 +1,23 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const start=html.indexOf('    inheritance: { title:'),end=html.indexOf('    dowry: {',start);assert.ok(start>=0&&end>start,'inheritance rule present');
+const rule=vm.runInNewContext('({'+html.slice(start,end).trim().replace(/,$/,'')+'}).inheritance');
+function d(m){return rule.decide(m);}
+let r=d({inheritance_legal_status:'legal',inheritance_remaining:'yes',inheritance_expectation:'expected',inheritance_item_status:'unknown',amount:5000});assert.equal(r.status,'excluded','issue 591 unknown whether property itself was taxable');
+r=d({inheritance_legal_status:'legal',inheritance_remaining:'yes',inheritance_expectation:'expected',inheritance_item_status:'known_exempt',amount:5000});assert.equal(r.status,'excluded');
+r=d({inheritance_legal_status:'legal',inheritance_remaining:'yes',inheritance_expectation:'expected',inheritance_item_status:'known_taxable',inheritance_khums_paid:'paid',amount:5000});assert.equal(r.status,'excluded');
+r=d({inheritance_legal_status:'legal',inheritance_remaining:'yes',inheritance_expectation:'expected',inheritance_item_status:'known_taxable',inheritance_khums_paid:'unknown',inheritance_deceased_exception:'no',inheritance_deceased_debt:'no',inheritance_will:'no',amount:5000});assert.equal(r.status,'taxable');assert.equal(r.base,5000,'issue 590 obligatory precaution');
+r=d({inheritance_legal_status:'legal',inheritance_remaining:'yes',inheritance_expectation:'expected',inheritance_item_status:'known_taxable',inheritance_khums_paid:'unpaid',inheritance_deceased_exception:'yes',inheritance_deceased_debt:'no',inheritance_will:'no',amount:5000});assert.equal(r.status,'excluded','issue 589 exception for non-belief or deliberate/negligent omission without will');
+r=d({inheritance_legal_status:'legal',inheritance_remaining:'yes',inheritance_expectation:'expected',inheritance_item_status:'known_taxable',inheritance_khums_paid:'unpaid',inheritance_deceased_exception:'no',inheritance_deceased_debt:'yes',inheritance_will:'no',amount:5000});assert.equal(r.status,'review','avoid double counting estate khums debt');
+r=d({inheritance_legal_status:'legal',inheritance_remaining:'yes',inheritance_expectation:'expected',inheritance_item_status:'known_taxable',inheritance_khums_paid:'unpaid',inheritance_deceased_exception:'no',inheritance_deceased_debt:'no',inheritance_will:'yes',amount:5000});assert.equal(r.status,'review','estate will must be handled from estate');
+r=d({inheritance_legal_status:'legal',inheritance_remaining:'yes',inheritance_expectation:'unexpected_other',inheritance_item_status:'known_taxable',amount:5000});assert.equal(r.status,'taxable','unexpected inheritance from non-parent/non-child, remaining at year-end');
+r=d({inheritance_legal_status:'legal',inheritance_remaining:'no',inheritance_expectation:'unexpected_other',inheritance_item_status:'unknown',amount:5000});assert.equal(r.status,'excluded');
+r=d({inheritance_legal_status:'legal',inheritance_remaining:'yes',inheritance_expectation:'unexpected_other',inheritance_item_status:'unknown',amount:5000});assert.equal(r.status,'excluded','issue 591 still excludes an inherited item whose taxable status is unknown');
+r=d({inheritance_legal_status:'legal',inheritance_remaining:'yes',inheritance_expectation:'unexpected_parent_child',inheritance_item_status:'unknown',amount:5000});assert.equal(r.status,'excluded');
+r=d({inheritance_legal_status:'nonlegal',inheritance_remaining:'yes',amount:5000});assert.equal(r.status,'review','non-legal acquisition requires its own income-year ledger');
+r=d({inheritance_legal_status:'nonlegal',inheritance_remaining:'no',amount:5000});assert.equal(r.status,'excluded');
+r=d({inheritance_legal_status:'',inheritance_remaining:'yes'});assert.equal(r.status,'review');
+assert.ok(html.includes('inheritanceReviewFieldsHtml()')&&html.includes('data-decision-group="inheritance"'));
+for(const id of ['m_inheritance_legal_status','m_inheritance_expectation','m_inheritance_remaining','m_inheritance_item_status','m_inheritance_khums_paid','m_inheritance_deceased_exception','m_inheritance_deceased_debt','m_inheritance_will'])assert.ok(html.includes(id),'missing field '+id);
+assert.ok(html.includes('inheritance_deceased_exception')&&html.includes('inheritance_deceased_debt')&&html.includes('inheritance_will'));
+console.log('Sistani inheritance issues 588–591 tests: PASS (30 checks)');

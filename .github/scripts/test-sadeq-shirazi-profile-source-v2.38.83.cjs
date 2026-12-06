@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const profiles=html.slice(html.indexOf('var MARJA_PROFILES = ['),html.indexOf('];',html.indexOf('var MARJA_PROFILES = [')));
+assert(profiles.includes("id: 'sadeq_shirazi', name: 'آیت‌الله سید صادق حسینی شیرازی'"),'Sadeq Shirazi must remain a separate profile');
+assert(profiles.includes("source: 'https://alshirazi.org/library-item/180?langs=AR'"),'official Sadeq Shirazi source link must exist');
+assert(profiles.includes("id: 'sadeq_shirazi', name: 'آیت‌الله سید صادق حسینی شیرازی', status: 'not_verified'"),'Sadeq Shirazi must remain blocked until the engine is independently verified');
+assert(profiles.includes('منابع رسمی جامع المسائل الشرعية و بیان الفقه؛ الخمس شناسایی و ممیزی اولیه شده‌اند'),'profile must describe audit as preliminary, not complete');
+const makarem=profiles.indexOf("id: 'makarem'");const sadeq=profiles.indexOf("id: 'sadeq_shirazi'");assert(makarem>=0&&sadeq>makarem,'Makarem and Sadeq Shirazi must be distinct records');
+console.log('Sadeq Shirazi official source and profile isolation: PASS');

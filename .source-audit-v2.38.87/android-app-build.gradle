@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'ir.khoms.app'
+    compileSdk 35
+    defaultConfig { applicationId 'ir.khoms.app'; minSdk 23; targetSdk 35; versionCode 133; versionName '2.38.87' }
+    sourceSets {
+        main {
+            java.srcDirs = ['../../app/src/main/java']
+            assets.srcDirs = ['../../app/src/main/assets']
+            res.srcDirs = ['../../app/src/main/res']
+            manifest.srcFile '../../app/src/main/AndroidManifest.xml'
+        }
+    }
+}

@@ -1,0 +1,11 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const a=html.indexOf("id: 'inheritance_conditional'"),b=html.indexOf("id: 'dowry_conditional'",a);
+assert.ok(a>=0&&b>a);const entry=html.slice(a,b);
+assert.ok(entry.includes("when: 'inheritance'"));
+assert.ok(entry.includes("active: true"));
+assert.ok(entry.includes("engine: 'decision_engine_v41_guarded'"));
+assert.ok(entry.includes("issue: '588-591'"));
+assert.ok(html.includes("inheritance: { title: 'ارث', issue: '588-591'"));
+assert.ok(html.includes("inheritanceReviewFieldsHtml()"));
+console.log('inheritance rule registry activation tests: PASS (8 checks)');

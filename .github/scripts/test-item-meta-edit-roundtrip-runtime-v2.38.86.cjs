@@ -1,0 +1,24 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+function part(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+a.length);assert(i>=0&&j>i,'missing '+a);return html.slice(i,j);}
+const save=part('var save = function () {','\nvar id ='),idfn=part('var id = function () {','\nvar money =');
+const ms=html.indexOf('var ITEM_META_INPUTS='),me=html.indexOf(';',ms)+1,metaSrc=html.slice(ms,me),meta=vm.runInNewContext('('+metaSrc.slice('var ITEM_META_INPUTS='.length,-1)+')');
+const addYear=part('function addYear() {','\nfunction editYearPage'),validate=part('function validateRequiredItemFields(type){','\nfunction '),addItem=part('function addItem() {','\nfunction calcYear()'),edit=part('function startEditItem(itemId){','\nfunction deleteItem(itemId){');
+const db={people:[{id:'p',years:[]}]},state={personId:'p',yearId:null};let fields={},alerts=[];const stored=new Map();
+const document={querySelectorAll:()=>[],getElementById:id=>fields[id]||null};
+const localStorage={getItem:k=>stored.get(k)||null,setItem:(k,v)=>stored.set(k,String(v)),removeItem:k=>stored.delete(k)};
+const ctx={db,state,KEY:'khoms_db_v1',storageLoadErrors:[],localStorage,document,alert:x=>alerts.push(String(x)),app(){},nav(){},syncDecisionSections(){},Math,Date,JSON,Number,String,Array,Object,Set,Map,console,khomsParseCalendarDate:v=>v?{ok:true,iso:'2026-03-21'}:{ok:false,empty:true},editingItemId:null};
+vm.createContext(ctx);vm.runInContext(save+'\n'+idfn+'\n'+metaSrc+'\n'+validate+'\n'+addYear+'\n'+addItem+'\n'+edit,ctx);
+fields={ym:{value:'آیت‌الله خامنه‌ای'},yt:{value:'۱۴۰۵'},yc:{value:'شمسی'},yd:{value:''},yfp:{value:'unknown'},ywt:{value:''},ymCustom:{value:''}};ctx.addYear();const year=db.people[0].years[0];state.yearId=year.id;
+fields={};for(const id of Object.values(meta))fields[id]={type:'text',value:'100',checked:true};
+Object.assign(fields,{it:{value:'gift',scrollIntoView(){}},ia:{value:'1000'},in:{value:'هدیه آزمایشی'},incomeOwnedDate:{value:'۱۴۰۵/۰۱/۰۱'},incomeKind:{value:'business'},incomeBusinessLine:{value:'درآمد آزمایشی'},m_pledge_from_current_income:{type:'checkbox',value:'on',checked:true}});
+ctx.addItem();assert.equal(year.items.length,1,'gift item saved');const item=year.items[0];
+for(const k of ['gift_receipt_status','gift_remaining_status','gift_spent_as_mouna','gift_role','gift_transfer_mode'])assert.equal(item.meta[k],'100',`gift field ${k} saved`);
+assert.equal(item.meta.pledge_from_current_income,true,'checkbox metadata saved as boolean');
+fields={};for(const id of Object.values(meta))fields[id]={type:'text',value:'',checked:false};
+Object.assign(fields,{it:{value:'',scrollIntoView(){}},ia:{value:''},in:{value:''},incomeOwnedDate:{value:''},incomeKind:{value:''},incomeBusinessLine:{value:''},m_pledge_from_current_income:{type:'checkbox',value:'on',checked:false}});
+ctx.startEditItem(item.id);
+for(const k of ['gift_receipt_status','gift_remaining_status','gift_spent_as_mouna','gift_role','gift_transfer_mode'])assert.equal(fields[meta[k]].value,'100',`gift field ${k} restored in edit form`);
+assert.equal(fields.m_pledge_from_current_income.checked,true,'checkbox metadata restored in edit form');
+console.log('Item metadata edit round-trip: PASS (gift details and checkbox state persisted and restored)');

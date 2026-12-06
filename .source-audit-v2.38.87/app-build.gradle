@@ -1,0 +1,7 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'ir.khoms.app'
+    compileSdk 35
+    defaultConfig { applicationId 'ir.khoms.app'; minSdk 23; targetSdk 35; versionCode 133; versionName '2.38.87' }
+}

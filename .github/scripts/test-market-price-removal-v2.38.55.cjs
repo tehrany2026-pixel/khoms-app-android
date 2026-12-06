@@ -1,0 +1,17 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+assert(!html.includes('PRICE_KEY')&&!html.includes('priceDb'),'active source must not retain a generic price database');
+assert(!/Number\(m\.market_value\)/.test(html),'legacy generic market value must not affect any decision rule');
+assert(html.includes("localStorage.removeItem('khoms_prices_v05')"),'upgrade must clear obsolete local price history');
+assert(html.includes("function backupPayload() { return { app: 'khoms-manager', schemaVersion: 2, exportedAt: new Date().toISOString(), data: { db: db } }; }"),'new backup must export person records only');
+const b0=html.indexOf('function backupPayload()'),b1=html.indexOf('\nfunction makeBackupText',b0);
+const m0=html.indexOf('function migrateBackupPayload'),m1=html.indexOf('function parseBackup',m0);
+const p0=m1,p1=html.indexOf('\nfunction applyBackup',p0);
+assert(b0>=0&&b1>b0&&m0>=0&&m1>m0&&p1>p0,'backup functions must exist');
+const ctx={db:{people:[{id:'p1',years:[]}]},Number,Set,Error,JSON};
+vm.runInNewContext(html.slice(b0,b1)+'\nthis.payload=backupPayload();',ctx);
+assert.deepEqual(JSON.parse(JSON.stringify(ctx.payload.data)),{db:{people:[{id:'p1',years:[]}]}},'new backups must not export price history');
+vm.runInNewContext(html.slice(m0,m1)+'\n'+html.slice(p0,p1)+'\nthis.noPrice=parseBackup(JSON.stringify({app:"khoms-manager",schemaVersion:2,data:{db:{people:[]}}}));\nthis.legacy=parseBackup(JSON.stringify({app:"khoms-manager",schemaVersion:2,data:{db:{people:[]},priceDb:[{invalidLegacyPrice:true}]}}));',ctx);
+assert.equal(ctx.noPrice.data.db.people.length,0,'new backups without priceDb must restore');
+assert.equal(ctx.legacy.data.db.people.length,0,'legacy backups with obsolete priceDb must restore without validating or reactivating prices');
+console.log('Market-price removal and legacy-backup compatibility: PASS (7 checks)');

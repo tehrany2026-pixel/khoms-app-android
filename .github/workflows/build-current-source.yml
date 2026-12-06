@@ -1,0 +1,200 @@
+name: Khoms full validation and installable builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'khoms-v2.38.20-source(1).zip'
+      - '.github/scripts/**'
+      - '.github/workflows/build-current-source.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android:
+    name: Android debug APK, regression suite and emulator launch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore base source
+        run: |
+          set -euo pipefail
+          unzip -q 'khoms-v2.38.20-source(1).zip' -d extracted-source
+          test -f extracted-source/khoms_app/android/app/build.gradle
+          cp -a extracted-source/khoms_app/. .
+      - name: Apply every versioned source patch in order
+        run: |
+          set -euo pipefail
+          for patch in .github/scripts/patch-v2.38.*.cjs; do
+            case "$patch" in
+              .github/scripts/patch-v2.38.21.cjs) continue ;;
+            esac
+            test -f "$patch"
+            echo "Applying $patch"
+            node "$patch"
+          done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate source and run complete regression suite
+        run: |
+          set -euo pipefail
+          npm run verify
+          count=0
+          for test_file in .github/scripts/test-*.cjs; do
+            test -f "$test_file"
+            echo "Running $test_file"
+            node "$test_file"
+            count=$((count + 1))
+          done
+          echo "Completed $count regression test files"
+          test "$count" -ge 60
+      - uses: android-actions/setup-android@v4
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Configure secure Android release signing
+        env:
+          KHOMS_KEYSTORE_BASE64: ${{ secrets.KHOMS_KEYSTORE_BASE64 }}
+          KHOMS_KEYSTORE_PASSWORD: ${{ secrets.KHOMS_KEYSTORE_PASSWORD }}
+          KHOMS_KEY_PASSWORD: ${{ secrets.KHOMS_KEY_PASSWORD }}
+          KHOMS_KEY_ALIAS: ${{ secrets.KHOMS_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "${KHOMS_KEYSTORE_BASE64}"
+          test -n "${KHOMS_KEYSTORE_PASSWORD}"
+          test -n "${KHOMS_KEY_PASSWORD}"
+          test -n "${KHOMS_KEY_ALIAS}"
+          printf '%s' "$KHOMS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/khoms-release-key.jks"
+          test -s "$RUNNER_TEMP/khoms-release-key.jks"
+          cat > "$RUNNER_TEMP/khoms-release-signing.init.gradle" <<'GRADLE'
+          gradle.beforeProject { p ->
+              p.plugins.withId('com.android.application') {
+                  def androidComponents = p.extensions.getByName('androidComponents')
+                  androidComponents.finalizeDsl { androidExt ->
+                      def signing = androidExt.signingConfigs.findByName('release')
+                      if (signing == null) {
+                          signing = androidExt.signingConfigs.create('release')
+                      }
+                      signing.storeFile = new File(System.getenv('RUNNER_TEMP'), 'khoms-release-key.jks')
+                      signing.storePassword = System.getenv('KHOMS_KEYSTORE_PASSWORD')
+                      signing.keyAlias = System.getenv('KHOMS_KEY_ALIAS')
+                      signing.keyPassword = System.getenv('KHOMS_KEY_PASSWORD')
+                      androidExt.buildTypes.getByName('release').signingConfig = signing
+                  }
+              }
+          }
+          GRADLE
+      - name: Build signed release APK
+        env:
+          KHOMS_KEYSTORE_PASSWORD: ${{ secrets.KHOMS_KEYSTORE_PASSWORD }}
+          KHOMS_KEY_PASSWORD: ${{ secrets.KHOMS_KEY_PASSWORD }}
+          KHOMS_KEY_ALIAS: ${{ secrets.KHOMS_KEY_ALIAS }}
+        run: gradle --no-daemon -I "$RUNNER_TEMP/khoms-release-signing.init.gradle" -p android clean assembleRelease
+      - name: Check APK package and stable release signature
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='ir.khoms.app'"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+      - name: Publish signed APK after signature check (emulator test is separate)
+        uses: actions/upload-artifact@v4
+        with:
+          name: khoms-android-release-v2.38.87-pre-emulator
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Download previously signed release APK for upgrade test
+        uses: actions/download-artifact@v4
+        with:
+          name: khoms-android-release-v2.38.86
+          repository: ${{ github.repository }}
+          run-id: 47498459031
+          github-token: ${{ github.token }}
+          path: previous-release
+      - name: Install and launch signed release APK in Android emulator
+        timeout-minutes: 20
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            set -e
+            test -s previous-release/app-release.apk
+            adb install previous-release/app-release.apk
+            adb shell dumpsys package ir.khoms.app | grep -F 'versionName=2.38.86'
+            adb install -r android/app/build/outputs/apk/release/app-release.apk
+            adb shell am start -W -n ir.khoms.app/.MainActivity
+            sleep 5
+            adb shell dumpsys package ir.khoms.app | grep -F 'versionName=2.38.87'
+            APP_PID=$(adb shell pidof ir.khoms.app | tr -d '\r')
+            test -n "$APP_PID"
+            adb logcat -d --pid="$APP_PID" -t 1500 > /tmp/khoms-logcat.txt
+            ! grep -E 'FATAL EXCEPTION|Fatal signal' /tmp/khoms-logcat.txt
+            adb shell ps -A | grep -F 'ir.khoms.app'
+      - name: Package exact tested source
+        run: |
+          mkdir -p audit-source
+          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.87.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khoms-android-release-v2.38.87
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khoms-tested-source-v2.38.87
+          path: audit-source/khoms-patched-source-v2.38.87.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+  windows:
+    name: Windows installer and portable application
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore base source
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath 'khoms-v2.38.20-source(1).zip' -DestinationPath extracted-source -Force
+          $src = Join-Path (Get-Location) 'extracted-source/khoms_app'
+          if (!(Test-Path (Join-Path $src 'package.json'))) { throw 'Base source archive is incomplete' }
+          Get-ChildItem -LiteralPath $src -Force | Copy-Item -Destination (Get-Location) -Recurse -Force
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply patches and validate all regression tests
+        shell: pwsh
+        run: |
+          $patches = Get-ChildItem '.github/scripts/patch-v2.38.*.cjs' | Where-Object { $_.Name -ne 'patch-v2.38.21.cjs' } | Sort-Object Name
+          foreach ($patch in $patches) { node $patch.FullName; if ($LASTEXITCODE -ne 0) { throw "Patch failed: $($patch.Name)" } }
+          npm run verify
+          if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
+          $tests = Get-ChildItem '.github/scripts/test-*.cjs' | Sort-Object Name
+          foreach ($test in $tests) { node $test.FullName; if ($LASTEXITCODE -ne 0) { throw "Test failed: $($test.Name)" } }
+          if ($tests.Count -lt 60) { throw "Expected at least 60 regression tests; found $($tests.Count)" }
+      - name: Install Electron dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Windows installer and portable EXE
+        run: npx electron-builder --win --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khoms-windows-v2.38.87
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30

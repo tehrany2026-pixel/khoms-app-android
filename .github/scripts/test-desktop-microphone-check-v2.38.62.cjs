@@ -1,0 +1,10 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const s=fs.readFileSync('desktop/main.cjs','utf8');
+const requestStart=s.indexOf('setPermissionRequestHandler'),checkStart=s.indexOf('setPermissionCheckHandler'),windowStart=s.indexOf('createWindow();',checkStart);
+assert(requestStart>=0&&checkStart>requestStart&&windowStart>checkStart,'both Electron permission handlers must be registered before creating the window');
+const request=s.slice(requestStart,checkStart),check=s.slice(checkStart,windowStart);
+assert(request.includes("details.mediaTypes.includes('audio')"),'permission request must use the documented mediaTypes array');
+assert(check.includes("details.mediaType === 'audio'"),'permission check must use the documented singular mediaType property');
+assert(!check.includes('details.mediaTypes'),'permission check must not use the request-only mediaTypes array');
+assert(s.includes("webContents.getURL().startsWith('file://')"),'microphone permission must be limited to local app content');
+console.log('Electron desktop microphone permission API compatibility: PASS (4 checks)');
