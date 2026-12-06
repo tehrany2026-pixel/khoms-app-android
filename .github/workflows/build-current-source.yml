@@ -70,6 +70,13 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='ir.khoms.app'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+      - name: Publish APK after package and signature checks (emulator test is separate)
+        uses: actions/upload-artifact@v4
+        with:
+          name: khoms-android-debug-v2.38.87-pre-emulator
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
       - name: Install and launch APK in Android emulator
         timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2.38.0
