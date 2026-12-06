@@ -26,6 +26,9 @@ jobs:
         run: |
           set -euo pipefail
           for patch in .github/scripts/patch-v2.38.*.cjs; do
+            case "$patch" in
+              .github/scripts/patch-v2.38.21.cjs) continue ;;
+            esac
             test -f "$patch"
             echo "Applying $patch"
             node "$patch"
@@ -123,7 +126,7 @@ jobs:
       - name: Apply patches and validate all regression tests
         shell: pwsh
         run: |
-          $patches = Get-ChildItem '.github/scripts/patch-v2.38.*.cjs' | Sort-Object Name
+          $patches = Get-ChildItem '.github/scripts/patch-v2.38.*.cjs' | Where-Object { $_.Name -ne 'patch-v2.38.21.cjs' } | Sort-Object Name
           foreach ($patch in $patches) { node $patch.FullName; if ($LASTEXITCODE -ne 0) { throw "Patch failed: $($patch.Name)" } }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
