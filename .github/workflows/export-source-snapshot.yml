@@ -1,4 +1,5 @@
 name: Export patched source snapshot for audit
+# trigger follow-up update after initial workflow registration
 on:
   push:
     branches: [main]
