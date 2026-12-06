@@ -12,7 +12,7 @@ permissions:
   actions: read
 jobs:
   android:
-    name: Android debug APK, regression suite and emulator launch
+    name: Android signed release APK, upgrade and emulator launch
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -114,6 +114,13 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Enable KVM for Android emulator
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -e /dev/kvm
       - name: Download previously signed release APK for upgrade test
         uses: actions/download-artifact@v4
         with:
