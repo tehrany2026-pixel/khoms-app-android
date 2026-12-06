@@ -61,23 +61,59 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build installable debug APK
-        run: gradle --no-daemon -p android clean assembleDebug
-      - name: Check APK package and signature
+      - name: Configure secure Android release signing
+        env:
+          KHOMS_KEYSTORE_BASE64: ${{ secrets.KHOMS_KEYSTORE_BASE64 }}
+          KHOMS_KEYSTORE_PASSWORD: ${{ secrets.KHOMS_KEYSTORE_PASSWORD }}
+          KHOMS_KEY_PASSWORD: ${{ secrets.KHOMS_KEY_PASSWORD }}
+          KHOMS_KEY_ALIAS: ${{ secrets.KHOMS_KEY_ALIAS }}
         run: |
           set -euo pipefail
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -n "${KHOMS_KEYSTORE_BASE64}"
+          test -n "${KHOMS_KEYSTORE_PASSWORD}"
+          test -n "${KHOMS_KEY_PASSWORD}"
+          test -n "${KHOMS_KEY_ALIAS}"
+          printf '%s' "$KHOMS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/khoms-release-key.jks"
+          test -s "$RUNNER_TEMP/khoms-release-key.jks"
+          cat > "$RUNNER_TEMP/khoms-release-signing.init.gradle" <<'GRADLE'
+          gradle.beforeProject { p ->
+              p.plugins.withId('com.android.application') {
+                  def androidComponents = p.extensions.getByName('androidComponents')
+                  androidComponents.finalizeDsl { androidExt ->
+                      def signing = androidExt.signingConfigs.findByName('release')
+                      if (signing == null) {
+                          signing = androidExt.signingConfigs.create('release')
+                      }
+                      signing.storeFile = new File(System.getenv('RUNNER_TEMP'), 'khoms-release-key.jks')
+                      signing.storePassword = System.getenv('KHOMS_KEYSTORE_PASSWORD')
+                      signing.keyAlias = System.getenv('KHOMS_KEY_ALIAS')
+                      signing.keyPassword = System.getenv('KHOMS_KEY_PASSWORD')
+                      androidExt.buildTypes.getByName('release').signingConfig = signing
+                  }
+              }
+          }
+          GRADLE
+      - name: Build signed release APK
+        env:
+          KHOMS_KEYSTORE_PASSWORD: ${{ secrets.KHOMS_KEYSTORE_PASSWORD }}
+          KHOMS_KEY_PASSWORD: ${{ secrets.KHOMS_KEY_PASSWORD }}
+          KHOMS_KEY_ALIAS: ${{ secrets.KHOMS_KEY_ALIAS }}
+        run: gradle --no-daemon -I "$RUNNER_TEMP/khoms-release-signing.init.gradle" -p android clean assembleRelease
+      - name: Check APK package and stable release signature
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/release/app-release.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='ir.khoms.app'"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-      - name: Publish APK after package and signature checks (emulator test is separate)
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+      - name: Publish signed APK after signature check (emulator test is separate)
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.87-pre-emulator
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: khoms-android-release-v2.38.87-pre-emulator
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
-      - name: Install and launch APK in Android emulator
+      - name: Install and launch signed release APK in Android emulator
         timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
@@ -89,7 +125,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
             set -e
-            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb install -r android/app/build/outputs/apk/release/app-release.apk
             adb shell am start -W -n ir.khoms.app/.MainActivity
             sleep 5
             adb shell dumpsys package ir.khoms.app | grep -F 'versionName=2.38.87'
@@ -104,8 +140,8 @@ jobs:
           tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.87.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-debug-v2.38.87
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: khoms-android-release-v2.38.87
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
