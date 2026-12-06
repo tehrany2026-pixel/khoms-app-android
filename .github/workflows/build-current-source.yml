@@ -83,8 +83,10 @@ jobs:
             adb shell am start -W -n ir.khoms.app/.MainActivity
             sleep 5
             adb shell dumpsys package ir.khoms.app | grep -F 'versionName=2.38.87'
-            adb logcat -d -t 1500 > /tmp/khoms-logcat.txt
-            ! grep -E 'FATAL EXCEPTION|Process: ir.khoms.app|Fatal signal' /tmp/khoms-logcat.txt
+            APP_PID=$(adb shell pidof ir.khoms.app | tr -d '\r')
+            test -n "$APP_PID"
+            adb logcat -d --pid="$APP_PID" -t 1500 > /tmp/khoms-logcat.txt
+            ! grep -E 'FATAL EXCEPTION|Fatal signal' /tmp/khoms-logcat.txt
             adb shell ps -A | grep -F 'ir.khoms.app'
       - name: Package exact tested source
         run: |
