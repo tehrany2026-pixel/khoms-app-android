@@ -30,15 +30,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p .source-audit-v2.38.87
-          cp app/src/main/assets/index.html .source-audit-v2.38.87/index.html
-          cp package.json .source-audit-v2.38.87/package.json
-          cp scripts/validate-source.cjs .source-audit-v2.38.87/validate-source.cjs
-          cp app/build.gradle .source-audit-v2.38.87/app-build.gradle
-          cp android/app/build.gradle .source-audit-v2.38.87/android-app-build.gradle
+          mkdir -p /tmp/khoms-source-audit
+          cp app/src/main/assets/index.html /tmp/khoms-source-audit/index.html
+          cp package.json /tmp/khoms-source-audit/package.json
+          cp scripts/validate-source.cjs /tmp/khoms-source-audit/validate-source.cjs
+          cp app/build.gradle /tmp/khoms-source-audit/app-build.gradle
+          cp android/app/build.gradle /tmp/khoms-source-audit/android-app-build.gradle
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B source-audit-v2.38.87
+          git checkout --orphan source-audit-v2.38.87
+          git clean -fdx
+          mkdir -p .source-audit-v2.38.87
+          cp /tmp/khoms-source-audit/* .source-audit-v2.38.87/
           git add .source-audit-v2.38.87
           git commit -m "audit: export patched v2.38.87 source snapshot"
           git push --force origin source-audit-v2.38.87
