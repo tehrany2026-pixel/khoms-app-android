@@ -43,6 +43,8 @@ jobs:
             app/src/main/assets/index.html
             package.json
             scripts/validate-source.cjs
+            engines/khamenei.js
+            engines/tests/khamenei.test.cjs
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/setup-java@v4
@@ -56,6 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           npm run verify
+          node engines/tests/khamenei.test.cjs
           count=0
           for test_file in .github/scripts/test-*.cjs; do
             test -f "$test_file"
@@ -211,6 +214,8 @@ jobs:
           foreach ($patch in $patches) { node $patch.FullName; if ($LASTEXITCODE -ne 0) { throw "Patch failed: $($patch.Name)" } }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
+          node engines/tests/khamenei.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Khamenei engine tests failed' }
           $tests = Get-ChildItem '.github/scripts/test-*.cjs' | Sort-Object Name
           foreach ($test in $tests) { node $test.FullName; if ($LASTEXITCODE -ne 0) { throw "Test failed: $($test.Name)" } }
           if ($tests.Count -lt 60) { throw "Expected at least 60 regression tests; found $($tests.Count)" }
