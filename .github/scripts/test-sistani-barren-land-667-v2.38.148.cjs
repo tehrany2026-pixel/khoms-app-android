@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'barren_land_tahjir_667',land_667_acquired:'free',land_667_work_type:'none',land_667_annual_need_same_year:'no'};
+let x=c.decide('property_asset',base);assert.equal(x.status,'excluded');assert(x.reason.includes('۶۶۷'));
+x=c.decide('property_asset',{...base,land_667_acquired:'paid',land_667_payment_source:'current_income',land_667_paid_this_year:'yes',land_667_payment_amount:50});assert.equal(x.status,'taxable');assert.equal(x.base,50);
+x=c.decide('property_asset',{...base,land_667_acquired:'paid',land_667_payment_source:'current_income',land_667_paid_this_year:'yes',land_667_payment_amount:50,land_667_annual_need_same_year:'yes'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,land_667_work_type:'tahjir',land_667_right_current_value:100});assert.equal(x.status,'taxable');assert.equal(x.base,100);
+x=c.decide('property_asset',{...base,land_667_acquired:'paid',land_667_payment_source:'taxed',land_667_payment_amount:30,land_667_work_type:'tahjir',land_667_right_current_value:100});assert.equal(x.status,'taxable');assert.equal(x.base,70);
+x=c.decide('property_asset',{...base,land_667_acquired:'paid',land_667_payment_source:'current_income',land_667_payment_khums_paid:'yes',land_667_payment_amount:30,land_667_work_type:'ihya',land_667_right_current_value:100});assert.equal(x.status,'taxable');assert.equal(x.base,70);
+x=c.decide('property_asset',{...base,land_667_work_type:'ihya',land_667_annual_need_same_year:'yes'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,land_667_acquired:'paid',land_667_payment_source:'current_income',land_667_payment_khums_paid:'',land_667_payment_amount:30,land_667_work_type:'tahjir',land_667_right_current_value:100});assert.equal(x.status,'review');
+for(const k of ['land_667_acquired','land_667_payment_source','land_667_paid_this_year','land_667_payment_khums_paid','land_667_work_type','land_667_annual_need_same_year','land_667_payment_amount','land_667_right_current_value'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_land_667_acquired','m_land_667_payment_source','m_land_667_paid_this_year','m_land_667_payment_khums_paid','m_land_667_work_type','m_land_667_annual_need_same_year','m_land_667_payment_amount','m_land_667_right_current_value'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۶۷'));console.log('Sistani barren land issue 667: PASS (24 assertions)');
