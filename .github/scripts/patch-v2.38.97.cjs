@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs');
+const path='app/src/main/assets/index.html';
+let html=fs.readFileSync(path,'utf8');
+const oldMature="var tm=String(time||'').match(/^(\\d{2}):(\\d{2})$/);if(tm)return now.minutes>=Number(tm[1])*60+Number(tm[2]);return !exactTimeRequired;";
+const newMature="var tm=String(time||'').match(/^(\\d{2}):(\\d{2})$/);if(tm){var hh=Number(tm[1]),mm=Number(tm[2]);if(hh>23||mm>59)return false;return now.minutes>=hh*60+mm;}return !exactTimeRequired;";
+if(html.split(oldMature).length!==2)throw new Error('Clock validation helper anchor mismatch');
+html=html.replace(oldMature,newMature);
+const oldKnown="timeKnown=/^(\\d{2}):(\\d{2})$/.test(String(it.incomeOwnedTime||''))";
+const newKnown="timeParts=String(it.incomeOwnedTime||'').match(/^(\\d{2}):(\\d{2})$/),timeKnown=!!timeParts&&Number(timeParts[1])<=23&&Number(timeParts[2])<=59";
+if(html.split(oldKnown).length!==2)throw new Error('Non-employed clock validity anchor mismatch');
+html=html.replace(oldKnown,newKnown);
+fs.writeFileSync(path,html);
+console.log('Invalid clock values can no longer mature an income period.');
