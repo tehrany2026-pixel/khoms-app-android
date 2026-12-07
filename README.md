@@ -4,13 +4,13 @@
 **Android versionCode:** 150  
 **Sistani rule-audit version:** 2.38.104
 
-Latest successful full validation and installable builds: pending the v2.38.104 CI run after merge.
+Latest successful full validation and installable builds: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47765026376
 
 ## Verified build
 - Signed Android release APK; signature verification passed.
 - Previous signed release upgraded, latest APK installed, and app launched successfully in the Android emulator.
 - Windows installer and portable application builds succeeded.
-- Local validation: source verification and all 78 regression test files passed. Signed Android and Windows CI builds are pending.
+- CI validation: source verification and all 78 regression test files passed; signed APK signature check and Android upgrade/install/launch smoke test passed; Windows installer and portable EXE built successfully.
 
 ## Latest verified changes
 - Sistani fiscal foundation now persists 17 answers and revalidates approval whenever the selected fiscal profile or calendar changes.
@@ -22,7 +22,7 @@ Latest successful full validation and installable builds: pending the v2.38.104 
 - The previous fiscal-foundation persistence bug was fixed; all 17 keys are verified as unique, nonempty strings.
 
 ## Important limitations
-The Sistani calculation engine remains **partially verified**, not fully complete. Special cases such as changing the khums year, change of khums year, death before year-end, and khums/zakat overlap (issues 578–579, 581 and 583) remain conservatively routed to human review until their full calculations and payment reconciliation are implemented and tested.
+The Sistani calculation engine remains **partially verified**, not fully complete. Special cases such as changing the khums year, death before year-end, and khums/zakat overlap (issues 578–579, 581 and 583) remain conservatively routed to human review until their full calculations and payment reconciliation are implemented and tested.
 
 Other marja profiles are not yet independently verified as complete automatic engines. Khamenei has isolated unit tests, but that does not mean the profile is fully integrated or approved. Other marja folders must remain safely blocked where their calculation rules are incomplete.
 
