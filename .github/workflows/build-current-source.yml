@@ -84,7 +84,6 @@ jobs:
           node .github/scripts/patch-v2.38.158.cjs
           node .github/scripts/patch-v2.38.159.cjs
           node .github/scripts/patch-v2.38.160.cjs
-          node .github/scripts/patch-v2.38.160.cjs
           node .github/scripts/patch-v2.38.161.cjs
           node .github/scripts/patch-v2.38.162.cjs
       - name: Export patched source for independent engine implementation audit
@@ -308,7 +307,6 @@ jobs:
           node .github/scripts/patch-v2.38.157.cjs
           node .github/scripts/patch-v2.38.158.cjs
           node .github/scripts/patch-v2.38.159.cjs
-          node .github/scripts/patch-v2.38.160.cjs
           node .github/scripts/patch-v2.38.160.cjs
           node .github/scripts/patch-v2.38.161.cjs
           node .github/scripts/patch-v2.38.162.cjs
