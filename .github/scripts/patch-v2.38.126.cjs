@@ -63,6 +63,5 @@ once('package.json','"version": "2.38.125"','"version": "2.38.126"');
 let v=read('scripts/validate-source.cjs').replaceAll("versionCode 171; versionName '2.38.125'","versionCode 172; versionName '2.38.126'").replaceAll("'2.38.125'","'2.38.126'").replaceAll('Khoms 2.38.125 source validation','Khoms 2.38.126 source validation');write('scripts/validate-source.cjs',v);
 once('scripts/validate-source.cjs',"issue: '584-585, 622-623'","issue: '584-585, 622-623, 634'");
 once('.github/scripts/smoke-test-android.sh','versionName=2.38.125','versionName=2.38.126');
-const smokeVersionTest='.github/scripts/test-smoke-version-v2.38.124.cjs';if(fs.existsSync(smokeVersionTest))write(smokeVersionTest,read(smokeVersionTest).replaceAll('2.38.125','2.38.126').replaceAll('2.38.124','2.38.125').replaceAll('versionCode 171','versionCode 172'));
 for(const p of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-release-version-')&&x.endsWith('.cjs'))){const f='.github/scripts/'+p;write(f,read(f).replaceAll('2.38.125','2.38.126').replaceAll('versionCode 171','versionCode 172'));}
 console.log('Applied v2.38.126 gift issue 634 extension.');
