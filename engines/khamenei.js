@@ -81,6 +81,8 @@ function shares(input) {
     return review('share_source', 'منشأ سهام و اینکه به عنوان سود واگذار شده یا نه مشخص شود.');
   const needGate = capitalNeedGate(input); if (needGate) return needGate;
   const purpose = input.purpose;
+  if (input.hasDividendIncome === true && input.dividendIncludedInIncomeLedger !== true)
+    return review('share_dividend_ledger', 'سود نقدی سهام باید جداگانه در دفتر درآمد سال ثبت شود؛ این تابع فقط اصل سهام و افزایش قیمت را بررسی می‌کند.');
   if (!['price_growth', 'preserve_value', 'annual_dividend'].includes(purpose))
     return review('share_purpose', 'هدف نگهداری سهام (رشد قیمت، حفظ ارزش یا سود سالانه) مشخص شود.');
   if (input.firstYearAfterPurchase === true) {
@@ -95,7 +97,7 @@ function shares(input) {
     return taxable('shares_annual_growth', Math.max(0, growth - inflation), 'خمس افزایش واقعی سالانه پس از کسر تورم.');
   }
   if (input.sold !== true)
-    return { status: 'excluded', code: 'shares_not_sold', khumsBase: 0, khums: 0, note: 'برای سهام با هدف حفظ ارزش یا دریافت سود سالانه، افزایش قیمت تا زمان فروش مشمول محاسبه سالانه نیست.' };
+    return { status: 'excluded', code: 'shares_not_sold', khumsBase: 0, khums: 0, note: 'برای سهام با هدف حفظ ارزش یا دریافت سود سالانه، افزایش قیمت تا زمان فروش مشمول محاسبه سالانه نیست؛ سود نقدی سهام، در صورت دریافت، باید جداگانه در دفتر درآمد سال ثبت شود.' };
   const sale = amount(input.saleProceeds), cost = amount(input.originalTaxedCost), inflation = amount(input.inflationAdjustment);
   if (sale === null || cost === null || inflation === null)
     return review('shares_sale_basis', 'مبلغ فروش، اصل سرمایه مخمّس و تعدیل تورم باید مشخص شوند.');
