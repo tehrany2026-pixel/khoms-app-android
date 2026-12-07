@@ -45,6 +45,15 @@ legacyTest=legacyTest.replace(oldMaturity,[
 legacyTest=legacyTest.replace('PASS (12 checks)','PASS (14 checks)');
 write(legacyTestPath,legacyTest);
 
+const familyTestPath='.github/scripts/test-sistani-family-fund-718-v2.38.165.cjs';
+let familyTest=read(familyTestPath);
+familyTest=familyTest.replaceAll(",family_loan_current_claim_year_matured:'no'","").replaceAll(",family_loan_current_claim_year_matured:'yes'","");
+familyTest=familyTest.replace("assert.equal(x.base,1800000);","assert.equal(x.base,1200000);");
+familyTest=familyTest.replaceAll(",'family_loan_current_claim_year_matured'","");
+familyTest=familyTest.replaceAll(",'m_family_loan_current_claim_year_matured'","");
+familyTest=familyTest.replace("assert(h.includes('مسئله ۷۱۸'));console.log('Sistani family revolving-fund issue 718: PASS (31 assertions)');","assert(h.includes('مسئله ۷۱۸'));assert(!h.includes('m_family_loan_current_claim_year_matured'));console.log('Sistani family revolving-fund issue 718: PASS (30 assertions)');");
+write(familyTestPath,familyTest);
+
 const validationNote = [
   '',
   '',
