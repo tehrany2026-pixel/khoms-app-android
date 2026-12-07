@@ -28,6 +28,14 @@ for(const p of fs.readdirSync('.github/scripts').filter(x=>/^test-release-versio
  const full='.github/scripts/'+p;
  write(full,read(full).replaceAll("2.38.111","2.38.112").replaceAll("versionCode 157","versionCode 158"));
 }
+const workflow='.github/workflows/build-current-source.yml';
+if(fs.existsSync(workflow)){
+ let w=read(workflow);
+ w=w.replaceAll('khoms-android-release-v2.38.111','khoms-android-release-v2.38.112')
+    .replaceAll('khoms-tested-source-v2.38.111','khoms-tested-source-v2.38.112')
+    .replaceAll('khoms-patched-source-v2.38.111.tar.gz','khoms-patched-source-v2.38.112.tar.gz');
+ write(workflow,w);
+}
 for(const p of ['README.md','BUILD_STATUS.md','PROJECT_CHECKPOINT_FA.md']){
  if(fs.existsSync(p))write(p,read(p).replaceAll('2.38.111','2.38.112').replaceAll('versionCode 157','versionCode 158'));
 }
