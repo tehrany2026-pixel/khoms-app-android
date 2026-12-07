@@ -13,8 +13,8 @@ const optionOld=":f[0]==='employment_status'?[['employed','شاغل'],['non_empl
 const optionNew=":f[0]==='employment_status'?[['employed','شاغل در ابتدای سال'],['non_employed','غیرشاغل در ابتدای سال'],['unclear','تشخیص روشن نیست']]:f[0]==='job_return_intent'?[['not_applicable','شغل در میانه سال قطع نشده'],['yes','بله، قصد بازگشت دارم'],['no','خیر، قصد بازگشت ندارم'],['unsure','مطمئن نیستم']]:[['no','خیر'],['yes','بله'],['unsure','مطمئن نیستم']]";
 if(html.split(optionOld).length!==2)throw new Error('Foundation options anchor mismatch');
 html=html.replace(optionOld,optionNew);
-const noteAnchor="}).join('')+'<div class=\\\"field\\\"><label for=\\\"ffa_note\\\"";
-const noteReplacement="}).join('')+'<p class=\\\"muted\\\">طبق مسئله ۵۷۶، اگر در میانه سال بازنشسته شوید یا شغل را رها کنید و قصد بازگشت نداشته باشید، احکام سال شغلی جاری تا پایان همان سال ادامه دارد؛ پس از آن، در صورت ادامه بیکاری، درآمدهای جدید می‌توانند سال مستقل داشته باشند.</p><div class=\\\"field\\\"><label for=\\\"ffa_note\\\"";
+const noteAnchor="}).join('')+'<div class=\"field\"><label for=\"ffa_note\"";
+const noteReplacement="}).join('')+'<p class=\"muted\">طبق مسئله ۵۷۶، اگر در میانه سال بازنشسته شوید یا شغل را رها کنید و قصد بازگشت نداشته باشید، احکام سال شغلی جاری تا پایان همان سال ادامه دارد؛ پس از آن، در صورت ادامه بیکاری، درآمدهای جدید می‌توانند سال مستقل داشته باشند.</p><div class=\"field\"><label for=\"ffa_note\"";
 if(html.split(noteAnchor).length!==2)throw new Error('Issue 576 user guidance insertion anchor mismatch');
 html=html.replace(noteAnchor,noteReplacement);
 const helperAnchor=" if(a.employment_status==='unclear')reasons.push('تشخیص شاغل بودن روشن نیست؛ مسئله ۵۶۴');\n";
