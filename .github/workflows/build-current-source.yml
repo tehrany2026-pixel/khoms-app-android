@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.120 after aligning the issue-604 registry patch.
+# Release validation trigger for v2.38.120 after fixing the issue-607 to 610 regression test generator.
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
