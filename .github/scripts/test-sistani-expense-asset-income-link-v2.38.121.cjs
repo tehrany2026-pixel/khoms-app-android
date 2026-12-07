@@ -1,0 +1,26 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+function extractFrom(source,name){const marker='function '+name+'(';const start=source.indexOf(marker);assert(start>=0,'missing '+name);const brace=source.indexOf('{',start);let depth=0,quote='',escape=false;for(let i=brace;i<source.length;i++){const c=source[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c===quote)quote='';continue;}if(c==='"'||c==="'"||c.charCodeAt(0)===96){quote=c;continue;}if(c==='{')depth++;else if(c==='}'&&--depth===0)return source.slice(start,i+1);}throw Error('unclosed '+name);}
+const ledgerSource=extractFrom(html,'khomsBuildIncomeLedger');
+const context={decisionFor:(t,m)=>m&&m.forceReview?{status:'review',reason:'review'}:m&&m.exempt?{status:'excluded',reason:'مؤونه'}:{status:'taxable',base:Number(m&&m.year_end_value)}};
+vm.createContext(context);vm.runInContext(extractFrom(ledgerSource,'khomsAuditLinkedExpenseAssets'),context);vm.runInContext(extractFrom(ledgerSource,'khomsCalculatePeriodRemaining'),context);
+const income={id:'i1',incomeOwnedDateISO:'2026-01-01'},period={key:'p1',startISO:'2026-01-01',dueISO:'2027-01-01',incomeItems:[income],incomeTotal:10000,deductionTotal:500,debtDeductionTotal:0};
+const base={type:'expense_asset',amount:1000,linkedIncomeId:'i1',incomeOwnedDateISO:'2026-06-01',meta:{bought_with_current_year_income:true,remaining_at_year_end:true,used_as_expense:false,expense_asset_use_purpose:'ordinary',year_end_value:1200}};
+let unresolved=[],r=context.khomsAuditLinkedExpenseAssets([{...base,id:'taxable'}],[income],[period],unresolved);
+assert.equal(r.handled.taxable,true);assert.equal(r.adjustments[0].netAdjustment,200);assert.equal(unresolved.length,0);
+context.khomsCalculatePeriodRemaining(period);assert.equal(period.remaining,9700);
+const p2={key:'p2',startISO:'2026-01-01',dueISO:'2027-01-01',incomeItems:[income],incomeTotal:10000,deductionTotal:500};unresolved=[];
+r=context.khomsAuditLinkedExpenseAssets([{...base,id:'exempt',meta:{...base.meta,exempt:true,expense_asset_use_purpose:'family_no_transfer'}}],[income],[p2],unresolved);
+assert.equal(r.handled.exempt,true);assert.equal(r.adjustments[0].exempted,true);assert.equal(r.adjustments[0].yearEndValue,0);context.khomsCalculatePeriodRemaining(p2);assert.equal(p2.remaining,8500);
+const p3={key:'p3',startISO:'2026-01-01',dueISO:'2027-01-01',incomeItems:[income],incomeTotal:10000,deductionTotal:500};unresolved=[];
+r=context.khomsAuditLinkedExpenseAssets([{...base,id:'unlinked',linkedIncomeId:''}],[income],[p3],unresolved);assert.equal(r.handled.unlinked,undefined);assert.equal(unresolved.length,1);
+const p4={key:'p4',startISO:'2026-01-01',dueISO:'2027-01-01',incomeItems:[income],incomeTotal:10000,deductionTotal:500};unresolved=[];
+r=context.khomsAuditLinkedExpenseAssets([{...base,id:'overspend',amount:9600}],[income],[p4],unresolved);assert.equal(r.handled.overspend,undefined);assert.match(unresolved[0].reason,/بیشتر است/);
+const p5={key:'p5',startISO:'2026-01-01',dueISO:'2027-01-01',incomeItems:[income],incomeTotal:10000,deductionTotal:500};unresolved=[];
+r=context.khomsAuditLinkedExpenseAssets([{...base,id:'outside',incomeOwnedDateISO:'2025-12-31'}],[income],[p5],unresolved);assert.equal(r.handled.outside,undefined);assert.match(unresolved[0].reason,/تاریخ خرید/);
+assert.ok(html.includes("linkedIncomeId:(type==='expense'||type==='business_expense'||type==='expense_asset')"));
+assert.ok(html.includes("if(x.type==='expense_asset'&&hasIncomeItems)"));
+assert.ok(html.includes('expense_asset_use_purpose'));
+assert.ok(html.includes('assetPurchaseYearEndValueTotal'));
+console.log('Sistani asset/income link integration: PASS (16 assertions)');
