@@ -10,9 +10,11 @@ once(html,"با وجود کالا یا بدل آن، ارزش پایان سال 
 once(html,"'gift_use_doubt':'m_gift_use_doubt','gift_item_or_substitute_exists':'m_gift_item_or_substitute_exists','gift_exception_605_612_614':'m_gift_exception_605_612_614'","'gift_use_doubt':'m_gift_use_doubt','gift_exception_605_612_614':'m_gift_exception_605_612_614'");
 const testPath='.github/scripts/test-sistani-issue602-use-doubt-v2.38.118.cjs';
 let test=read(testPath);
-once(test,"assert.equal(gift.decide({...g,gift_item_or_substitute_exists:'no'}).status,'review');","assert.equal(gift.decide({...g,gift_item_or_substitute_exists:'no'}).status,'taxable');");
-once(test,"'m_gift_use_doubt','m_gift_item_or_substitute_exists','m_gift_exception_605_612_614'","'m_gift_use_doubt','m_gift_exception_605_612_614'");
-once(test,"console.log('Sistani issue 602 doubt-in-use guard: PASS (18 assertions)');","console.log('Sistani issue 602 doubt-in-use guard: PASS (18 assertions; no item-existence condition)');");
+for(const [a,b] of [
+["assert.equal(gift.decide({...g,gift_item_or_substitute_exists:'no'}).status,'review');","assert.equal(gift.decide({...g,gift_item_or_substitute_exists:'no'}).status,'taxable');"],
+["'m_gift_use_doubt','m_gift_item_or_substitute_exists','m_gift_exception_605_612_614'","'m_gift_use_doubt','m_gift_exception_605_612_614'"],
+["console.log('Sistani issue 602 doubt-in-use guard: PASS (18 assertions)');","console.log('Sistani issue 602 doubt-in-use guard: PASS (18 assertions; no item-existence condition)');"]
+]){const n=test.split(a).length-1;if(n!==1)throw new Error('Expected one test replacement, found '+n);test=test.replace(a,b);}
 write(testPath,test);
 for(const p of ['app/build.gradle','android/app/build.gradle'])once(p,"versionCode 164; versionName '2.38.118'","versionCode 165; versionName '2.38.119'");
 once('package.json','"version": "2.38.118"','"version": "2.38.119"');
