@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 const a=html.indexOf("family_loan: { title:");
 assert.ok(a>=0,'Sistani family loan rule exists');
-const b=html.indexOf("},",a);
+const b=html.indexOf("    purchase_unpaid_khums:",a);
 const rule=html.slice(a,b>0?b:a+5000);
 assert.ok(rule.includes('var base=prior;'),'only prior-year contributions are immediately taxable');
 assert.ok(!rule.includes('matured==='),'current-year maturity must not increase issue 718 base');
