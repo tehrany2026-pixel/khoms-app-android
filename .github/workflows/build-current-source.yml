@@ -350,8 +350,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 ) { throw 'Windows update metadata has no installer path' }
+          if ($Matches[1].Trim() -ne 'khoms-desktop-setup-2.38.167.exe') { throw "Unexpected Windows installer name in latest.yml: $($Matches[1])" }
           $installer = Join-Path 'dist' $Matches[1].Trim()
           if (!(Test-Path $installer)) { throw "Windows update metadata points to missing file: $installer" }
+          if (!(Test-Path 'dist/khoms-desktop-portable-2.38.167.exe')) { throw 'Windows portable executable is missing' }
           if ($latest -notmatch '(?m)^sha512:\s*(.+)
         with:
           name: khoms-windows-v2.38.167
