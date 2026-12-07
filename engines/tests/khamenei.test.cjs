@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { calculateKhamenei, circulatingCapital, fixedCapital, shares, deductibleDebt } = require('../../engines/khamenei');
+const { calculateKhamenei, circulatingCapital, fixedCapital, shares, deductibleDebt, giftOrInheritance, insuranceReceipt } = require('../../engines/khamenei');
 
 let r = calculateKhamenei({
   incomes: [{ amount: 1000000, periodValid: true }],
@@ -43,11 +43,31 @@ assert.equal(r.khumsBase, 1000000);
 
 r = deductibleDebt({ amount: 500000, kind: 'living_expense', createdAfterFirstIncome: true, createdInCurrentYear: true });
 assert.equal(r.status, 'deductible');
-r = deductibleDebt({ amount: 500000, kind: 'living_expense', createdAfterFirstIncome: false, createdInCurrentYear: true, paidWithinFiveDaysAfterYearEnd: false });
-assert.equal(r.status, 'review');
+r = deductibleDebt({ amount: 500000, kind: 'living_expense', createdAfterFirstIncome: false, createdInCurrentYear: true, paidWithinFiveDaysAfterYearEnd: true });
+assert.equal(r.status, 'review'); // the five-day rule is only for a prior-year living expense
+r = deductibleDebt({ amount: 500000, kind: 'living_expense', priorYearLivingExpense: true, paidWithinFiveDaysAfterYearEnd: true });
+assert.equal(r.status, 'deductible');
 r = deductibleDebt({ amount: 500000, kind: 'business_expense', sameYearIncome: true, expenseCreatesNoAsset: true });
 assert.equal(r.deduction, 500000);
 
 r = calculateKhamenei({ incomes: [{ amount: 1, periodValid: false }], expenses: [] });
+assert.equal(r.status, 'review');
+r = giftOrInheritance({ kind: 'gift' });
+assert.equal(r.status, 'excluded');
+r = giftOrInheritance({ kind: 'inheritance', heldForTrade: true, appreciationExists: true });
+assert.equal(r.status, 'review');
+r = giftOrInheritance({ kind: 'gift', shamTransferForKhumsEvasion: true });
+assert.equal(r.status, 'review');
+
+r = insuranceReceipt({ kind: 'contractual_compensation', amount: 900000 });
+assert.equal(r.status, 'excluded');
+r = insuranceReceipt({ kind: 'medical_expense_reimbursement', amount: 200000, originalExpensePaidFromCurrentYearIncome: true, remainsAtYearEnd: true });
+assert.equal(r.khums, 40000);
+r = insuranceReceipt({ kind: 'medical_expense_reimbursement', amount: 200000, originalExpensePaidFromCurrentYearIncome: true, remainsAtYearEnd: false });
+assert.equal(r.status, 'excluded');
+r = insuranceReceipt({ kind: 'other', amount: 200000 });
+assert.equal(r.status, 'review');
+
+r = calculateKhamenei({ incomes: [], expenses: [], debts: {} });
 assert.equal(r.status, 'review');
 console.log('Khamenei isolated engine unit tests: PASS');
