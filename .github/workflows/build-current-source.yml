@@ -185,7 +185,7 @@ jobs:
       - name: Download latest tested v2.38.112 source
         uses: actions/download-artifact@v4
         with:
-          name: khoms-tested-source-v2.38.116
+          name: khoms-tested-source-v2.38.112
           repository: ${{ github.repository }}
           run-id: 47776610185
           github-token: ${{ github.token }}
