@@ -35,6 +35,7 @@ write(validator,v);
 for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){
  const p='.github/scripts/'+name;let t=read(p);
  t=t.replaceAll('2\\.38\\.169','2\\.38\\.170').replaceAll('2.38.169','2.38.170').replaceAll('versionCode 215','versionCode 216');
+ t=t.replaceAll('2026-12-07-sistani-fiscal-ledger-2.38.103','2026-12-07-sistani-fiscal-ledger-2.38.170');
  write(p,t);
 }
 replaceOnce('.github/scripts/smoke-test-android.sh','versionName=2.38.169','versionName=2.38.170');
