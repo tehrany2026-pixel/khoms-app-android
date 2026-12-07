@@ -25,5 +25,5 @@ assert.equal(decide({...current,kafan_year_end_value:''}).status,'review');
 assert.equal(decide({...current,kafan_purchase_source:''}).status,'review');
 for(const key of ['kafan_purchase_source','kafan_used_for_deceased','kafan_used_as_ihram_or_prayer','kafan_after_use_status','kafan_social_status','kafan_year_end_value'])assert.ok(html.includes("'"+key+"':'m_"+key+"'"),'mapped '+key);
 assert.ok(html.includes('m_kafan_purchase_source'));assert.ok(html.includes('m_kafan_used_for_deceased'));
-assert.ok(html.includes('issue: \\'611, 634\\'')||html.includes("issue: '611, 634'"));
+assert.ok(html.includes("issue: '611, 634'"));
 console.log('Sistani kafan issues 611/634: PASS (24 assertions)');
