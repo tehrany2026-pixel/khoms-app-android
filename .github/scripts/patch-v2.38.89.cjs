@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs');
+const path='app/src/main/assets/index.html';
+let html=fs.readFileSync(path,'utf8');
+const start=html.indexOf('function khomsParseCalendarDate(value, calendar)');
+const end=html.indexOf('\nfunction khomsValidateCalendarDate',start);
+if(start<0||end<0)throw new Error('Calendar parser boundaries not found');
+let section=html.slice(start,end);
+const before='for(var delta=-430;delta<=430;delta++) {';
+if(section.split(before).length!==2)throw new Error('Expected exactly one parser search window');
+section=section.replace(before,'for(var delta=-500;delta<=500;delta++) {');
+html=html.slice(0,start)+section+html.slice(end);
+fs.writeFileSync(path,html);
+console.log('Expanded calendar parser search window to cover late-year Persian dates.');
