@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'other_trade_capital_benchmark_669',benchmark_669_business_capital:'yes',benchmark_669_unit:'currency',benchmark_669_initial_conversion:'yes',benchmark_669_initial_khums_paid:'yes',benchmark_669_opening_units:20000,benchmark_669_closing_units:25000,benchmark_669_current_unit_price:10000};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,50000000);assert(x.reason.includes('۶۶۹'));
+x=c.decide('property_asset',{...base,benchmark_669_closing_units:20000});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,benchmark_669_initial_conversion:'no',benchmark_669_initial_khums_paid:'no',benchmark_669_current_capital_fiat:150000000});assert.equal(x.status,'taxable');assert.equal(x.base,150000000);
+x=c.decide('property_asset',{...base,benchmark_669_business_capital:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,benchmark_669_unit:'other'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,benchmark_669_closing_units:19000});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,benchmark_669_current_unit_price:0});assert.equal(x.status,'review');
+for(const k of ['benchmark_669_business_capital','benchmark_669_unit','benchmark_669_initial_conversion','benchmark_669_initial_khums_paid','benchmark_669_opening_units','benchmark_669_closing_units','benchmark_669_current_unit_price','benchmark_669_current_capital_fiat'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_benchmark_669_business_capital','m_benchmark_669_unit','m_benchmark_669_initial_conversion','m_benchmark_669_initial_khums_paid','m_benchmark_669_opening_units','m_benchmark_669_closing_units','m_benchmark_669_current_unit_price','m_benchmark_669_current_capital_fiat'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۶۹'));console.log('Sistani gold/currency benchmark issue 669: PASS (22 assertions)');
