@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'cross_business_setoff_701_702',cross_701_case_type:'unified_businesses',cross_701_accounts_unified:'yes',cross_701_same_year_profit:100,cross_701_same_year_loss:40};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,60);assert(x.reason.includes('۷۰۱'));
+x=c.decide('property_asset',{...base,cross_701_accounts_unified:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,cross_701_same_year_loss:120});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,cross_701_case_type:'salary_funds_business_expenses',cross_702_separate_khums_years:'yes',cross_702_salary_khums_paid:'yes',cross_702_salary_spent_on_business:50,cross_702_business_income:100});assert.equal(x.status,'taxable');assert.equal(x.base,50);assert(x.reason.includes('۷۰۲'));
+x=c.decide('property_asset',{...base,cross_701_case_type:'salary_funds_business_expenses',cross_702_separate_khums_years:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,cross_701_case_type:'salary_funds_business_expenses',cross_702_separate_khums_years:'yes',cross_702_salary_khums_paid:'no'});assert.equal(x.status,'review');
+for(const k of ['cross_701_case_type','cross_701_accounts_unified','cross_701_same_year_profit','cross_701_same_year_loss','cross_702_separate_khums_years','cross_702_salary_khums_paid','cross_702_salary_spent_on_business','cross_702_business_income'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_cross_701_case_type','m_cross_701_accounts_unified','m_cross_701_same_year_profit','m_cross_701_same_year_loss','m_cross_702_separate_khums_years','m_cross_702_salary_khums_paid','m_cross_702_salary_spent_on_business','m_cross_702_business_income'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسائل ۷۰۱ و ۷۰۲'));console.log('Sistani cross-business setoff issues 701-702: PASS (18 assertions)');
