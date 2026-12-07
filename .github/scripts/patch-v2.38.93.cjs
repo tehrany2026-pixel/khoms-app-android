@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs');
+const path='app/src/main/assets/index.html';
+let html=fs.readFileSync(path,'utf8');
+const old="  function day(iso){var m=String(iso||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);if(!m)return null;var t=Date.UTC(+m[1],+m[2]-1,+m[3],12);return Number.isFinite(t)?Math.floor(t/86400000):null;}\n";
+const replacement="  function day(iso){var m=String(iso||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);if(!m)return null;var y=+m[1],mo=+m[2],d=+m[3];if(y<1||mo<1||mo>12||d<1||d>31)return null;var t=Date.UTC(y,mo-1,d,12),dt=new Date(t);if(!Number.isFinite(t)||dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;return Math.floor(t/86400000);}\n";
+if(html.split(old).length!==2)throw new Error('Income ledger ISO day parser anchor mismatch');
+html=html.replace(old,replacement);
+fs.writeFileSync(path,html);
+console.log('Income ledger now rejects impossible normalized ISO dates instead of accepting Date.UTC rollover.');
