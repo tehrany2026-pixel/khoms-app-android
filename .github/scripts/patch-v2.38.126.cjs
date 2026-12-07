@@ -16,6 +16,16 @@ once(html,'<select id="m_gift_credit_purchase_remaining"><option value="">مشخ
 // Persist the four new answers with the rest of the item metadata.
 once(html,"'gift_remaining_status':'m_gift_remaining_status','gift_spent_as_mouna':'m_gift_spent_as_mouna'","'gift_remaining_status':'m_gift_remaining_status','gift_use_kind':'m_gift_use_kind','gift_need_end_status':'m_gift_need_end_status','gift_credit_use_kind':'m_gift_credit_use_kind','gift_credit_need_end_status':'m_gift_credit_need_end_status','gift_spent_as_mouna':'m_gift_spent_as_mouna'");
 // Record issue 634 in the gift rule registry.
+// Keep pre-existing gift regression cases explicit about cash/other gifts.
+const giftTest='.github/scripts/test-gift-584-585-v2.38.43.cjs';
+let giftTestSource=read(giftTest);
+const oldGiftTaxable="r=d({gift_receipt_status:'yes',gift_remaining_status:'yes',amount:1000});";
+const newGiftTaxable="r=d({gift_receipt_status:'yes',gift_remaining_status:'yes',gift_use_kind:'cash_or_other',amount:1000});";
+if(giftTestSource.includes(oldGiftTaxable))giftTestSource=giftTestSource.replace(oldGiftTaxable,newGiftTaxable);else if(!giftTestSource.includes(newGiftTaxable))throw new Error('Unrecognized gift taxable regression fixture');
+const oldGiftValue="r=d({gift_receipt_status:'yes',gift_remaining_status:'yes',amount:0,market_value:9000});";
+const newGiftValue="r=d({gift_receipt_status:'yes',gift_remaining_status:'yes',gift_use_kind:'cash_or_other',amount:0,market_value:9000});";
+if(giftTestSource.includes(oldGiftValue))giftTestSource=giftTestSource.replace(oldGiftValue,newGiftValue);else if(!giftTestSource.includes(newGiftValue))throw new Error('Unrecognized gift value regression fixture');
+write(giftTest,giftTestSource);
 replaceCount(html,"issue: '584-585, 622-623'","issue: '584-585, 622-623, 634'",2);
 once(html,"issue: '584-585, 622-623, 634', when: 'gift', active: true","issue: '584-585, 622-623, 634', related_source: 'https://www.sistani.org/persian/book/26576/6191/', when: 'gift', active: true");
 // Clarify the source and coverage in the audit note.
