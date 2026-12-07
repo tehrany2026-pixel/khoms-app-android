@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.122 with the audited kafan issue-611/634 path.
+# Release validation trigger for v2.38.122 after correcting the kafan form selector.
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
