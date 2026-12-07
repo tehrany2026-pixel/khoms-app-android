@@ -1,4 +1,5 @@
 'use strict';
+// v2.38.162 selector-anchor correction: append after the issue 161 debt menu entry.
 const fs=require('node:fs'),p='app/src/main/assets/index.html';
 const r=f=>fs.readFileSync(f,'utf8'),w=(f,s)=>fs.writeFileSync(f,s);
 function once(f,a,b){let s=r(f),n=s.split(a).length-1;if(n!==1)throw Error(f+' expected one match, got '+n);w(f,s.replace(a,b));}
