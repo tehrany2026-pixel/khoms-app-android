@@ -146,11 +146,24 @@ jobs:
             adb shell dumpsys package ir.khoms.app | grep -F 'versionName=2.38.86'
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             adb shell am start -W -n ir.khoms.app/.MainActivity
-            sleep 5
             adb shell dumpsys package ir.khoms.app | grep -F 'versionName=2.38.87'
-            APP_PID=$(adb shell pidof ir.khoms.app | tr -d '\r')
-            test -n "$APP_PID"
-            adb logcat -d --pid="$APP_PID" -t 1500 > /tmp/khoms-logcat.txt
+            APP_PID=''
+            for attempt in $(seq 1 30); do
+              APP_PID=$(adb shell pidof ir.khoms.app | tr -d '\r' | tr -d ' ')
+              if [ -z "$APP_PID" ]; then
+                APP_PID=$(adb shell ps -A | awk '$NF=="ir.khoms.app" {print $2; exit}' | tr -d '\r')
+              fi
+              if [ -n "$APP_PID" ]; then break; fi
+              sleep 2
+            done
+            if [ -z "$APP_PID" ]; then
+              adb logcat -d -t 2500 > /tmp/khoms-logcat.txt
+              cat /tmp/khoms-logcat.txt | tail -n 250
+              echo "Application process did not stay alive after launch" >&2
+              exit 1
+            fi
+            sleep 5
+            adb logcat -d --pid="$APP_PID" -t 2500 > /tmp/khoms-logcat.txt
             ! grep -E 'FATAL EXCEPTION|Fatal signal' /tmp/khoms-logcat.txt
             adb shell ps -A | grep -F 'ir.khoms.app'
       - name: Package exact tested source
