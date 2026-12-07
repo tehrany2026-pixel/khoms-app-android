@@ -81,8 +81,6 @@ function familyLoan718(m = {}) {
       return review('مبلغ دریافتی را به طلب سال‌های قبل، طلب سال جاری و قرض واقعی تفکیک کنید؛ مجموع باید برابر کل دریافتی باشد.');
     if (m.source === 'taxed') return excluded('اقساط از مال مخمّس پرداخت شده و قرض واقعی صندوق نیز درآمد نیست.');
     if (m.source !== 'current_income') return review('منشأ اقساط پرداختی به صندوق مشخص نیست.');
-    if (current > 0 && !yesNo(m.currentYearMatured))
-      return review('مشخص کنید سال خمسی بر اقساط پرداختی در سال جاری گذشته است یا خیر.');
     // Issue 718 explicitly distinguishes old-year claims from current-year
     // contributions: only the portion on which the khums year has passed is
     // immediately taxable. Current-year contributions remain current-year
