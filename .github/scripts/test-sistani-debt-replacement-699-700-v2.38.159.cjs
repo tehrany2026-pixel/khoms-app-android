@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'debt_replacement_699_700',debt_699_case_type:'pay_debt_with_taxed_money',debt_699_annual_need_debt:'yes',debt_699_employed:'yes',debt_699_current_year_income:200,debt_699_taxed_money_paid:100,debt_699_previously_deducted:'no'};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,100);assert(x.reason.includes('۶۹۹'));
+x=c.decide('property_asset',{...base,debt_699_employed:'no',debt_699_income_present_at_payment:'yes'});assert.equal(x.status,'taxable');assert.equal(x.base,100);
+x=c.decide('property_asset',{...base,debt_699_employed:'no',debt_699_income_present_at_payment:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,debt_699_previously_deducted:'yes'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,debt_699_annual_need_debt:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,debt_699_case_type:'spend_prior_debt_exempted_income',debt_700_previous_debt_unpaid:'yes',debt_700_prior_exempt_income_spent:100,debt_699_current_year_income:150});assert.equal(x.status,'taxable');assert.equal(x.base,50);
+x=c.decide('property_asset',{...base,debt_699_case_type:'spend_prior_debt_exempted_income',debt_700_previous_debt_unpaid:'no'});assert.equal(x.status,'review');
+for(const k of ['debt_699_case_type','debt_699_annual_need_debt','debt_699_employed','debt_699_income_present_at_payment','debt_699_current_year_income','debt_699_taxed_money_paid','debt_699_previously_deducted','debt_700_prior_exempt_income_spent','debt_700_previous_debt_unpaid'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_debt_699_case_type','m_debt_699_annual_need_debt','m_debt_699_employed','m_debt_699_income_present_at_payment','m_debt_699_current_year_income','m_debt_699_taxed_money_paid','m_debt_699_previously_deducted','m_debt_700_prior_exempt_income_spent','m_debt_700_previous_debt_unpaid'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسائل ۶۹۹ و ۷۰۰'));console.log('Sistani debt replacement issues 699-700: PASS (22 assertions)');
