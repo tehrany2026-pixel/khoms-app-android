@@ -117,6 +117,8 @@ jobs:
           set -euo pipefail
           npm run verify
           node engines/tests/khamenei.test.cjs
+          node engines/tests/sistani-special-717-718.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Sistani 717-718 engine tests failed' }
           count=0
           for test_file in .github/scripts/test-*.cjs; do
             test -f "$test_file"
@@ -326,6 +328,8 @@ jobs:
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
           node engines/tests/khamenei.test.cjs
+          node engines/tests/sistani-special-717-718.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Sistani 717-718 engine tests failed' }
           if ($LASTEXITCODE -ne 0) { throw 'Khamenei engine tests failed' }
           $tests = Get-ChildItem '.github/scripts/test-*.cjs' | Sort-Object Name
           foreach ($test in $tests) { node $test.FullName; if ($LASTEXITCODE -ne 0) { throw "Test failed: $($test.Name)" } }
