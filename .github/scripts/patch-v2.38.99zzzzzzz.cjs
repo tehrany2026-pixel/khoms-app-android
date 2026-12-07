@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs');
+const path='app/src/main/assets/index.html';
+let html=fs.readFileSync(path,'utf8');
+const helperEnd=" return reasons;\n}\nfunction saveFiscalFoundationReview(){";
+const helperAddition=" return reasons;\n}\nfunction khomsFiscalFoundationCurrentReview(y){\n var a=y&&y.fiscalFoundationAudit;if(!a||a.complete!==true)return {required:true,reasons:[]};\n var current=khomsFiscalFoundationReviewReasons(a,y.fiscalProfile,y.calendar);var stored=Array.isArray(a.reviewReasons)?a.reviewReasons:[];var reasons=Array.from(new Set(stored.concat(current)));if(a.reviewRequired===true&&!reasons.length)reasons.push('بررسی پایه سال خمسی نیازمند بازبینی مجدد است.');\n return {required:a.reviewRequired===true||current.length>0,reasons:reasons};\n}\nfunction saveFiscalFoundationReview(){";
+if(html.split(helperEnd).length!==2)throw new Error('Current foundation review helper insertion anchor mismatch');
+html=html.replace(helperEnd,helperAddition);
+const old="    var foundationAudit=y&&y.fiscalFoundationAudit;\n    if(!foundationAudit||foundationAudit.complete!==true){unresolvedReviews.push({itemId:'',type:'fiscal_foundation_560_583',reason:'بررسی وضعیت پایه سال خمسی (مسائل ۵۶۰ تا ۵۸۳) تکمیل نشده است؛ نتیجه فقط مقدماتی است.'});warnings.push('پیش از اتکا به نتیجه، بررسی وضعیت مالک، شاغل بودن، تغییرات سال، فوت، پرداخت زودهنگام و هم‌زمانی زکات را تکمیل کنید.');}\n    else if(foundationAudit.reviewRequired){unresolvedReviews.push({itemId:'',type:'fiscal_foundation_560_583',reason:foundationAudit.reviewReasons.join('؛ ')});warnings.push('در بررسی وضعیت سال خمسی موارد ویژه ثبت شده است و باید پیش از پرداخت توسط کارشناس/دفتر مرجع بررسی شود: '+foundationAudit.reviewReasons.join('؛ '));}\n";
+const replacement="    var foundationAudit=y&&y.fiscalFoundationAudit;var foundationReview=khomsFiscalFoundationCurrentReview(y);\n    if(!foundationAudit||foundationAudit.complete!==true){unresolvedReviews.push({itemId:'',type:'fiscal_foundation_560_583',reason:'بررسی وضعیت پایه سال خمسی (مسائل ۵۶۰ تا ۵۸۳) تکمیل نشده است؛ نتیجه فقط مقدماتی است.'});warnings.push('پیش از اتکا به نتیجه، بررسی وضعیت مالک، شاغل بودن، تغییرات سال، فوت، پرداخت زودهنگام و هم‌زمانی زکات را تکمیل کنید.');}\n    else if(foundationReview.required){unresolvedReviews.push({itemId:'',type:'fiscal_foundation_560_583',reason:foundationReview.reasons.join('؛ ')});warnings.push('در بررسی وضعیت سال خمسی موارد ویژه ثبت شده است و باید پیش از پرداخت توسط کارشناس/دفتر مرجع بررسی شود: '+foundationReview.reasons.join('؛ '));}\n";
+if(html.split(old).length!==2)throw new Error('calcYear foundation revalidation anchor mismatch');
+html=html.replace(old,replacement);
+const oldVersion="version: '2026-12-07-sistani-fiscal-ledger-2.38.102'";
+const newVersion="version: '2026-12-07-sistani-fiscal-ledger-2.38.103'";
+if(html.split(oldVersion).length!==2)throw new Error('Sistani rule version 2.38.102 anchor mismatch');
+html=html.replace(oldVersion,newVersion);
+fs.writeFileSync(path,html);
+console.log('Fiscal foundation answers are revalidated against current year profile and calendar at every calculation.');
