@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'multi_year_sale_rent_672_674',multi_672_type:'orchard',multi_672_property_taxed:'yes',multi_672_period:'contract_year',multi_672_contract_amount:1000,multi_672_contract_year_spent:400,multi_672_total_value_decrease:100};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,500);assert(x.reason.includes('۶۷۲'));
+x=c.decide('property_asset',{...base,multi_672_type:'rental_property'});assert.equal(x.status,'taxable');assert.equal(x.base,500);
+x=c.decide('property_asset',{...base,multi_672_period:'later_year',multi_672_yearly_decrease_release:100,multi_672_actual_depreciation:80,multi_672_release_spent:10});assert.equal(x.status,'taxable');assert.equal(x.base,10);
+x=c.decide('property_asset',{...base,multi_672_period:'later_year',multi_672_yearly_decrease_release:100,multi_672_actual_depreciation:100,multi_672_release_spent:0});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,multi_672_period:'later_year',multi_672_yearly_decrease_release:100,multi_672_actual_depreciation:80,multi_672_release_spent:20});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,multi_672_property_taxed:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,multi_672_total_value_decrease:700});assert.equal(x.status,'review');
+for(const k of ['multi_672_type','multi_672_property_taxed','multi_672_period','multi_672_contract_amount','multi_672_contract_year_spent','multi_672_total_value_decrease','multi_672_yearly_decrease_release','multi_672_actual_depreciation','multi_672_release_spent'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_multi_672_type','m_multi_672_property_taxed','m_multi_672_period','m_multi_672_contract_amount','m_multi_672_contract_year_spent','m_multi_672_total_value_decrease','m_multi_672_yearly_decrease_release','m_multi_672_actual_depreciation','m_multi_672_release_spent'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسائل ۶۷۲ تا ۶۷۴'));console.log('Sistani multi-year sale/rent issues 672-674: PASS (24 assertions)');
