@@ -1,0 +1,10 @@
+'use strict';
+const assert = require('node:assert/strict');
+const e = require('../sistani-selected');
+assert.equal(e.goodwill642({financial_value:'yes',sold_this_year:'no',acquired_from_current_year_income:'no',money_year_passed:'yes',purchase_price:100}).base,100);
+assert.equal(e.goodwill642({financial_value:'yes',sold_this_year:'no',acquired_from_current_year_income:'yes',year_end_value:200}).status,'review');
+assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:3,family_count:1,designated:'no',animals:[{id:'a',value:10},{id:'b',value:30},{id:'c',value:50}]}).base,80);
+assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:2,family_count:1,designated:'yes',family_ids:['a'],animals:[{id:'a',value:20},{id:'b',value:40}]}).base,40);
+assert.equal(e.tradeAppreciation645({trade_goods:'yes',capital_status:'taxed_or_exempt',sale_possible:'yes',gold_or_currency:'no',inflation_only:'no',year_end:'yes',current_value:150,cost_basis:100}).base,50);
+assert.equal(e.tradeAppreciation645({trade_goods:'no'}).status,'review');
+console.log('Sistani selected issues 642-645: PASS (6 assertions)');
