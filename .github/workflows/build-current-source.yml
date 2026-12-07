@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.123 after Sistani asset purchase date validation.
+# Release validation trigger for v2.38.124 after Sistani asset purchase date validation.
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
@@ -47,7 +47,7 @@ jobs:
           node .github/scripts/patch-v2.38.120.cjs
           node .github/scripts/patch-v2.38.121.cjs
           node .github/scripts/patch-v2.38.122.cjs
-          node .github/scripts/patch-v2.38.123.cjs
+          node .github/scripts/patch-v2.38.124.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -138,7 +138,7 @@ jobs:
       - name: Publish signed APK after signature check (emulator test is separate)
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.123-pre-emulator
+          name: khoms-android-release-v2.38.124-pre-emulator
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
@@ -171,17 +171,17 @@ jobs:
       - name: Package exact tested source
         run: |
           mkdir -p audit-source
-          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.123.tar.gz .
+          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.124.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.123
+          name: khoms-android-release-v2.38.124
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-tested-source-v2.38.123
-          path: audit-source/khoms-patched-source-v2.38.123.tar.gz
+          name: khoms-tested-source-v2.38.124
+          path: audit-source/khoms-patched-source-v2.38.124.tar.gz
           if-no-files-found: error
           retention-days: 30
   windows:
@@ -230,8 +230,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.121 source patch failed' }
           node .github/scripts/patch-v2.38.122.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.122 source patch failed' }
-          node .github/scripts/patch-v2.38.123.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.123 source patch failed' }
+          node .github/scripts/patch-v2.38.124.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.124 source patch failed' }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
           node engines/tests/khamenei.test.cjs
@@ -245,7 +245,7 @@ jobs:
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.123
+          name: khoms-windows-v2.38.124
           path: dist/*
           if-no-files-found: error
           retention-days: 30
