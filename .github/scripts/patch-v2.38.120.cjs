@@ -32,8 +32,7 @@ const test=[
 "assert.equal(d({...base,expense_asset_use_purpose:'mixed_use',expense_asset_mixed_personal_significant:'yes',expense_asset_mixed_business_vehicle:'no',expense_asset_mixed_shan:'no'}).base,5000);",
 "assert.equal(d({...base,expense_asset_use_purpose:'mixed_use',expense_asset_mixed_personal_significant:''}).status,'review');",
 "assert.equal(d({...base,expense_asset_use_purpose:'mixed_use',expense_asset_mixed_personal_significant:'yes',expense_asset_mixed_business_vehicle:'yes',expense_asset_mixed_excess_value:6000}).status,'review');",
-"assert.equal(d({...base,expense_asset_use_purpose:'mixed_use',bought_with_current_year_income:false,expense_asset_mixed_personal_significant:'no'}).status,'review');
-"for(const id of ['m_expense_asset_use_purpose','m_expense_asset_family_use_shan','m_expense_asset_mixed_personal_significant','m_expense_asset_mixed_business_vehicle','m_expense_asset_mixed_excess_value','m_expense_asset_mixed_shan'])assert.ok(html.includes(id));",
+"assert.equal(d({...base,expense_asset_use_purpose:'mixed_use',bought_with_current_year_income:false,expense_asset_mixed_personal_significant:'no'}).status,'review');",for(const id of ['m_expense_asset_use_purpose','m_expense_asset_family_use_shan','m_expense_asset_mixed_personal_significant','m_expense_asset_mixed_business_vehicle','m_expense_asset_mixed_excess_value','m_expense_asset_mixed_shan'])assert.ok(html.includes(id));",
 "assert.ok(html.includes(\"issue: '602, 604-610'\"));",
 "console.log('Sistani issues 607, 609 and 610 asset-use rules: PASS (17 assertions)');"
 ].join('\n');
