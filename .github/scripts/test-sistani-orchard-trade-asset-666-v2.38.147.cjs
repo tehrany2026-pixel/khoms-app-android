@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'orchard_as_trade_asset_666',orchard_666_source:'current_income',orchard_666_remaining:'yes',orchard_666_purchase_cost:100,orchard_666_current_value:150,orchard_666_annual_growth_surplus:20,orchard_666_sale_possible:'yes',orchard_666_inflation:'no',orchard_666_real_profit_confirmed:'yes'};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,170);assert(x.reason.includes('۶۶۶'));
+x=c.decide('property_asset',{...base,orchard_666_source:'taxed'});assert.equal(x.status,'taxable');assert.equal(x.base,70);
+x=c.decide('property_asset',{...base,orchard_666_source:'taxed',orchard_666_sale_possible:'no'});assert.equal(x.status,'taxable');assert.equal(x.base,20);
+x=c.decide('property_asset',{...base,orchard_666_source:'taxed',orchard_666_inflation:'yes',orchard_666_inflation_factor:1.2,orchard_666_adjusted_basis:120,orchard_666_real_profit_confirmed:'yes'});assert.equal(x.status,'taxable');assert.equal(x.base,50);
+x=c.decide('property_asset',{...base,orchard_666_source:'debt'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,orchard_666_remaining:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,orchard_666_sale_possible:''});assert.equal(x.status,'review');
+for(const k of ['orchard_666_source','orchard_666_remaining','orchard_666_purchase_cost','orchard_666_current_value','orchard_666_annual_growth_surplus','orchard_666_sale_possible','orchard_666_inflation','orchard_666_inflation_factor','orchard_666_adjusted_basis','orchard_666_real_profit_confirmed'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_orchard_666_source','m_orchard_666_remaining','m_orchard_666_purchase_cost','m_orchard_666_current_value','m_orchard_666_annual_growth_surplus','m_orchard_666_sale_possible','m_orchard_666_inflation','m_orchard_666_inflation_factor','m_orchard_666_adjusted_basis','m_orchard_666_real_profit_confirmed'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۶۶'));console.log('Sistani orchard trade asset issue 666: PASS (24 assertions)');
