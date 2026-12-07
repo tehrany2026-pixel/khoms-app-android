@@ -1,0 +1,72 @@
+'use strict';
+
+// Isolated conservative rules for selected Sistani issues 642-645.
+// NOT connected to the production calculator. Cross-referenced rules return review.
+const review = reason => ({ status: 'review', reason });
+const excluded = reason => ({ status: 'excluded', base: 0, reason });
+const taxable = (base, reason, extra = {}) => ({ status: 'taxable', base, reason, ...extra });
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const money = v => Number.isFinite(Number(v)) && Number(v) >= 0;
+
+function goodwill642(m = {}) {
+  if (!['yes','no'].includes(m.financial_value) || !['yes','no'].includes(m.sold_this_year))
+    return review('ارزش مالی سرقفلی و وضعیت فروش آن مشخص نشده است.');
+  if (m.financial_value === 'no') return excluded('حق فاقد ارزش مالی، موضوع این قاعده نیست.');
+  if (m.sold_this_year === 'yes') {
+    if (!money(m.sale_proceeds)) return review('مبلغ دریافتی فروش ثبت نشده است.');
+    return review('درآمد فروش باید در دفتر درآمد همان سال و با لحاظ بهای تحصیل و احکام مرتبط ثبت شود؛ این ماژول به‌تنهایی مبلغ خمس را تعیین نمی‌کند.');
+  }
+  if (!['yes','no'].includes(m.acquired_from_current_year_income))
+    return review('منبع پرداخت سرقفلی مشخص نیست.');
+  if (m.acquired_from_current_year_income === 'yes') {
+    if (!money(m.year_end_value)) return review('ارزش سرقفلی در پایان سال ثبت نشده است.');
+    return review('سرقفلیِ تحصیل‌شده از درآمد سال به احکام سرمایه/ابزار کسب ارجاع دارد؛ تا تکمیل و تطبیق آن قواعد، مبلغ قطعی صادر نمی‌شود.');
+  }
+  if (m.money_year_passed === 'yes' && money(m.purchase_price))
+    return taxable(Number(m.purchase_price), 'در فرض خرید با پولی که سال بر آن گذشته، قیمت خرید مبنای اولیه است؛ افزایش قیمت جداگانه بررسی می‌شود.', { issue: 642, appreciationIncluded: false });
+  return review('وضعیت سال‌گذشتن بر پول یا قیمت خرید روشن نیست.');
+}
+
+function livestock643_644(m = {}) {
+  const total = Number(m.total_count), family = Number(m.family_count);
+  if (!['resale','products'].includes(m.purpose)) return review('هدف نگهداری دام مشخص نیست.');
+  if (!Number.isInteger(total) || total < 0 || !Number.isInteger(family) || family < 0 || family > total)
+    return review('تعداد کل دام و تعداد مورد نیاز خانواده معتبر نیست.');
+  if (m.purchase_source !== 'current_income')
+    return review('منبع خرید غیر از درآمد سال جاری است؛ احکام سرمایه مخمّس/در حکم مخمّس باید جداگانه اعمال شود.');
+  if (m.purpose === 'resale')
+    return review('دامِ نگهداری‌شده برای فروش خود حیوان/گوشت، در حکم سرمایه کسب است؛ ارزش و فروعات سرمایه باید در موتور جامع اعمال شود.');
+  if (!['yes','no'].includes(m.designated)) return review('مشخص کنید دام‌های مصرف خانوادگی معین‌اند یا خیر.');
+  if (family === 0) {
+    if (!money(m.total_value)) return review('ارزش کل دام در پایان سال ثبت نشده است.');
+    return taxable(Number(m.total_value), 'دام‌های نگهداری‌شده برای تولید فرآورده‌های کسبی در حکم ابزار کسب‌اند.', { issue: 643, exempt_count: 0 });
+  }
+  if (!Array.isArray(m.animals) || m.animals.length !== total || m.animals.some(a => !a || !has(a,'id') || !money(a.value)))
+    return review('ارزش تک‌تک دام‌ها برای تفکیک نیاز خانوادگی ثبت نشده است.');
+  let exempt;
+  if (m.designated === 'yes') {
+    const ids = new Set(m.family_ids || []);
+    if (ids.size !== family || m.animals.filter(a => ids.has(a.id)).length !== family)
+      return review('فهرست دام‌های معین خانوادگی با تعداد اعلام‌شده سازگار نیست.');
+    exempt = ids;
+  } else {
+    exempt = new Set([...m.animals].sort((a,b) => Number(a.value)-Number(b.value)).slice(0,family).map(a=>a.id));
+  }
+  const base = m.animals.filter(a=>!exempt.has(a.id)).reduce((s,a)=>s+Number(a.value),0);
+  return taxable(base, 'به تعداد نیاز خانوادگی از گله استثنا شد؛ در فرض نامعین بودن دام‌ها، کم‌ارزش‌ترین دام‌ها کنار گذاشته شدند.', { issue: 644, exempt_count: family, precautionApplied: m.designated === 'no' });
+}
+
+function tradeAppreciation645(m = {}) {
+  if (m.trade_goods !== 'yes') return review('این قاعده فقط درباره مال‌التجاره است؛ مال غیرتجاری به مسئله 646 ارجاع دارد.');
+  if (m.capital_status !== 'taxed_or_exempt') return review('مال باید مخمّس یا در حکم مخمّس باشد؛ سایر منابع مالی مسیر جدا دارند.');
+  if (m.sale_possible === 'no') return excluded('امکان معامله و دریافت قیمت احراز نشده است.');
+  if (m.sale_possible !== 'yes') return review('امکان معامله و دریافت قیمت مشخص نیست.');
+  if (m.gold_or_currency === 'yes' || m.inflation_only === 'yes') return review('طلا/ارز یا افزایش صرفاً تورمی، استثنا و احکام ارجاعی مستقل دارد.');
+  if (m.gold_or_currency !== 'no' || m.inflation_only !== 'no') return review('نوع دارایی و منشأ افزایش قیمت احراز نشده است.');
+  if (m.year_end !== 'yes') return review('پایان سال خمسی احراز نشده است.');
+  if (!money(m.current_value) || !money(m.cost_basis)) return review('ارزش فعلی و بهای مبنا باید ثبت شود.');
+  const gain = Number(m.current_value)-Number(m.cost_basis);
+  return gain > 0 ? taxable(gain, 'افزایش قیمت مال‌التجاره مخمّس/در حکم مخمّس با امکان معامله، طبق مسئله 645.', { issue: 645 }) : excluded('افزایش قیمت مثبت وجود ندارد.');
+}
+
+module.exports = { goodwill642, livestock643_644, tradeAppreciation645 };
