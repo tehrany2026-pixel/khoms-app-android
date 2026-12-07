@@ -14,4 +14,6 @@ for(const [k,id] of [['claim_cash_value','m_claim_cash'],['claim_is_income','m_c
 for(const id of ['m_claim_cash','m_claim_income','m_claim_collectible','m_claim_method','m_claim_matured_income_lent_to_shia'])assert(h.includes('id=\\"'+id+'\\"'),'UI '+id);
 assert(h.includes('طلب درآمدی که در سر سال با مطالبه قابل وصول است'));assert(h.includes('مسئله ۷۱۶'));
 assert(h.includes("typeof v==='boolean'&&['claim_is_income','claim_collectible_now','claim_matured_income_lent_to_shia'"),'legacy claim booleans must migrate to yes/no');
+assert(h.includes("claim_is_income: ((_6 = document.getElementById('m_claim_income')) === null || _6 === void 0 ? void 0 : _6.value) || ''"),'claim income selector must persist its selected value');
+assert(h.includes("claim_collectible_now: ((_7 = document.getElementById('m_claim_collectible')) === null || _7 === void 0 ? void 0 : _7.value) || ''"),'claim collectibility selector must persist its selected value');
 console.log('Sistani receivables issues 715-716: PASS (21 assertions)');
