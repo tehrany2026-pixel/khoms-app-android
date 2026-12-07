@@ -42,7 +42,7 @@ validator=validator.replaceAll("versionCode 214; versionName '2.38.168'","versio
  .replaceAll('versionCode 214','versionCode 215').replaceAll('نسخه ۲٫۳۸٫۱۶۸','نسخه ۲٫۳۸٫۱۶۹');
 write('scripts/validate-source.cjs',validator);
 replaceOnce('.github/scripts/smoke-test-android.sh','versionName=2.38.168','versionName=2.38.169');
-for(const file of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){
+for(const file of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs')&&x!=='test-release-version-v2.38.169.cjs')){
  const p='.github/scripts/'+file;let s=read(p);
  s=s.replaceAll('نسخه ۲٫۳۸٫۱۶۸','نسخه ۲٫۳۸٫۱۶۹').replaceAll('versionName=2.38.168','versionName=2.38.169')
   .replaceAll('2\\.38\\.168','2\\.38\\.169').replaceAll('2.38.168','2.38.169').replaceAll('versionCode 214','versionCode 215');
