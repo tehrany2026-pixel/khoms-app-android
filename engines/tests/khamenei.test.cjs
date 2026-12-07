@@ -11,7 +11,7 @@ assert.equal(r.status, 'calculated');
 assert.equal(r.khumsBase, 600000);
 assert.equal(r.khums, 120000);
 
-r = circulatingCapital({ fundedByIncome: true, marketableValueAtYearEnd: 2000000, hasBuyer: true, firstYearAfterPurchase: true });
+r = circulatingCapital({ livingNeedAfterKhums: 'sufficient', fundedByIncome: true, marketableValueAtYearEnd: 2000000, hasBuyer: true, firstYearAfterPurchase: true });
 assert.equal(r.khums, 400000);
 r = circulatingCapital({ fundedByIncome: true, marketableValueAtYearEnd: 2500000, hasBuyer: true, firstYearAfterPurchase: false, growthSincePriorYear: 500000, inflationAdjustment: 300000 });
 assert.equal(r.khumsBase, 200000);
