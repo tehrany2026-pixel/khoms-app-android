@@ -16,4 +16,6 @@ for(const f of ['app/build.gradle','android/app/build.gradle'])once(f,"versionCo
 once('package.json','"version": "2.38.128"','"version": "2.38.129"');
 let v=r('scripts/validate-source.cjs').replaceAll("versionCode 174; versionName '2.38.128'","versionCode 175; versionName '2.38.129'").replaceAll("'2.38.128'","'2.38.129'").replaceAll('Khoms 2.38.128 source validation','Khoms 2.38.129 source validation');w('scripts/validate-source.cjs',v);
 once('.github/scripts/smoke-test-android.sh','versionName=2.38.128','versionName=2.38.129');
+for(const f of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-release-version-')&&x.endsWith('.cjs'))){const q='.github/scripts/'+f;w(q,r(q).replaceAll('2.38.128','2.38.129').replaceAll('versionCode 174','versionCode 175'));}
+const smoke='.github/scripts/test-smoke-version-v2.38.124.cjs';w(smoke,r(smoke).replaceAll('2.38.128','2.38.129').replaceAll('versionCode 174','versionCode 175'));
 console.log('Applied Sistani issue 646 patch.');
