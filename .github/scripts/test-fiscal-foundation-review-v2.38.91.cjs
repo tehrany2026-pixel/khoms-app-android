@@ -31,7 +31,7 @@ assert.equal(c.khomsFiscalFoundationReviewReasons(a,'non_employed').length,0,'no
 a={...base,doubt_year_arrival:'yes',doubt_culpability:'no'};
 assert.equal(c.khomsFiscalFoundationReviewReasons(a,'employed').length,0,'non-negligent doubt under issue 580 does not automatically block');
 a={...base,doubt_year_arrival:'yes',doubt_culpability:'yes'};
-assert(c.khomsFiscalFoundationReviewReasons(a,'employed').some(x=>x.includes('580')),'negligent doubt must remain for reconciliation/review');
+assert(c.khomsFiscalFoundationReviewReasons(a,'employed').some(x=>x.includes('۵۸۰')),'negligent doubt must remain for reconciliation/review');
 a={...base,job_ended_midyear:'yes'};
 assert(c.khomsFiscalFoundationReviewReasons(a,'employed').some(x=>x.includes('576')),'mid-year retirement/ending work remains reviewed');
 a={...base,owner_capacity:'minor'};
