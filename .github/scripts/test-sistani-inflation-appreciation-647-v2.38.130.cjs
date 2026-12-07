@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);
+const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'inflation_appreciation_647',inflation_647_eligible:'yes',inflation_647_asset_kind:'trade',inflation_647_base_value:100,inflation_647_current_value:350,inflation_647_factor:3,inflation_647_inflation_adjusted_basis:300,inflation_647_real_profit_confirmed:'yes',inflation_647_real_gain_unspent:50};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,50);assert(x.reason.includes('۶۴۷'));
+x=c.decide('property_asset',{...base,inflation_647_current_value:300,inflation_647_real_profit_confirmed:'no'});assert.equal(x.status,'review','pure inflation must retain obligatory precaution');
+x=c.decide('property_asset',{...base,inflation_647_real_profit_confirmed:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,inflation_647_eligible:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,inflation_647_real_gain_unspent:0});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,inflation_647_real_gain_unspent:60});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,inflation_647_factor:2});assert.equal(x.status,'review','inflation factor must reconcile with adjusted basis');
+for(const k of ['inflation_647_eligible','inflation_647_asset_kind','inflation_647_base_value','inflation_647_current_value','inflation_647_factor','inflation_647_inflation_adjusted_basis','inflation_647_real_profit_confirmed','inflation_647_real_gain_unspent'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_inflation_647_eligible','m_inflation_647_asset_kind','m_inflation_647_base_value','m_inflation_647_current_value','m_inflation_647_factor','m_inflation_647_inflation_adjusted_basis','m_inflation_647_real_profit_confirmed','m_inflation_647_real_gain_unspent'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۴۷'));
+console.log('Sistani inflation appreciation issue 647: PASS (24 assertions)');
