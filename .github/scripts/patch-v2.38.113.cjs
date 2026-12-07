@@ -41,3 +41,5 @@ write('.github/scripts/test-sistani-issue587-blood-sale-v2.38.113.cjs',test);
 const audit='MARJA_RULES_SISTANI_560_562_583_585_FA.md';
 write(audit,read(audit)+'\n\n## تکمیل مسئله ۵۸۷ در نسخه ۲٫۳۸٫۱۱۳\n- فروش خونِ قابل جایگزینی و بدون نقص عرفی بدن: مبلغ دریافتی در صورت باقی‌ماندن تا پایان سال و عدم مصرف در مؤونه، مشمول خمس است.\n- فروش عضو مانند کلیه که نبود آن عرفاً موجب نقص بدن است: متن رسمی ثبوت خمس را محل اشکال می‌داند؛ برنامه حکم قطعی صادر نمی‌کند و مورد را برای رعایت احتیاط/استفتا ارجاع می‌دهد.\n- مبلغ نامعتبر، عدم احراز دریافت یا اطلاعات ناقص، هرگز پایه صفر یا نتیجه قطعی تولید نمی‌کند.\nمنبع رسمی: https://www.sistani.org/persian/book/26576/6153/\n');
 console.log('Applied v2.38.113 issue 587 guarded rule.');
+
+// Re-run the release validation workflow after source-artifact path correction.
