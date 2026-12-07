@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'shroud_appreciation_660',shroud_660_taxed_source:'yes',shroud_660_not_for_sale:'yes',shroud_660_not_annual_need:'yes',shroud_660_sacred_writing_gain:'yes',shroud_660_materials_source:'current_income',shroud_660_value_increase:25};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,25);assert(x.reason.includes('۶۶۰'));
+x=c.decide('property_asset',{...base,shroud_660_materials_source:'taxed'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,shroud_660_taxed_source:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,shroud_660_not_for_sale:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,shroud_660_not_annual_need:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,shroud_660_sacred_writing_gain:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,shroud_660_value_increase:0});assert.equal(x.status,'excluded');
+for(const k of ['shroud_660_taxed_source','shroud_660_not_for_sale','shroud_660_not_annual_need','shroud_660_sacred_writing_gain','shroud_660_materials_source','shroud_660_value_increase'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_shroud_660_taxed_source','m_shroud_660_not_for_sale','m_shroud_660_not_annual_need','m_shroud_660_sacred_writing_gain','m_shroud_660_materials_source','m_shroud_660_value_increase'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۶۰'));console.log('Sistani shroud appreciation issue 660: PASS (20 assertions)');
