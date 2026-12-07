@@ -58,8 +58,12 @@ const runtimeTestPath='.github/scripts/test-marja-all-item-types-runtime-v2.38.8
 let runtimeTest=read(runtimeTestPath);
 const oldLoop='let total=0;\nfor(const profile of profiles){';
 const newLoop="const testProfiles=profiles.filter(p=>['sistani','khamenei','other'].includes(p.id));\nassert.equal(testProfiles.length,3,'representative Sistani, Khamenei and manual profiles exist');\nlet total=0;\nfor(const profile of testProfiles){";
-if(!runtimeTest.includes(oldLoop))throw new Error('Marja runtime regression loop not found');
-runtimeTest=runtimeTest.replace(oldLoop,newLoop).replace('(${profiles.length} folders × ${types.length} types = ${total} saved items; rollback)','(${testProfiles.length} representative folders × ${types.length} types = ${total} saved items; rollback)');
+if(runtimeTest.includes(oldLoop)) {
+ runtimeTest=runtimeTest.replace(oldLoop,newLoop);
+} else if(!runtimeTest.includes("const testProfiles=profiles.filter(p=>['sistani','khamenei','other'].includes(p.id));") || !runtimeTest.includes('for(const profile of testProfiles){')) {
+ throw new Error('Marja runtime regression loop is neither original nor already patched');
+}
+runtimeTest=runtimeTest.replace('(\${profiles.length} folders × \${types.length} types = \${total} saved items; rollback)','(\${testProfiles.length} representative folders × \${types.length} types = \${total} saved items; rollback)');
 write(runtimeTestPath,runtimeTest);
 
 const validationNote = [
