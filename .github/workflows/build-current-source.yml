@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.129 final issue 646 regression and signed build
+# Release validation trigger for v2.38.129 final issue 646 patch-chain correction
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
