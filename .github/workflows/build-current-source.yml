@@ -34,6 +34,17 @@ jobs:
             echo "Applying $patch"
             node "$patch"
           done
+      - name: Export patched source for independent engine implementation audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: khoms-engine-audit-source
+          path: |
+            app/src/main/assets/index.html
+            package.json
+            scripts/validate-source.cjs
+          if-no-files-found: warn
+          retention-days: 7
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
