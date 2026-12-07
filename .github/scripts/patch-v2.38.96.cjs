@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs');
+const path='app/src/main/assets/index.html';
+let html=fs.readFileSync(path,'utf8');
+const old="version: '2026-11-29-sistani-fiscal-ledger-2.38.59'";
+const replacement="version: '2026-12-07-sistani-fiscal-ledger-2.38.96'";
+if(html.split(old).length!==2)throw new Error('Sistani rule version anchor mismatch');
+html=html.replace(old,replacement);
+fs.writeFileSync(path,html);
+console.log('Sistani calculation result audit version updated to 2026-12-07-sistani-fiscal-ledger-2.38.96.');
