@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+function extract(name){const marker='function '+name+'(';const start=html.indexOf(marker);assert(start>=0,'missing '+name);const brace=html.indexOf('{',start);let depth=0,quote='',escape=false;for(let i=brace;i<html.length;i++){const c=html[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c===quote)quote='';continue;}if(c==='"'||c==="'"||c==='\x60'){quote=c;continue;}if(c==='{')depth++;else if(c==='}'&&--depth===0)return html.slice(start,i+1);}throw new Error('unclosed '+name);}
+const c={Date,Intl,Number,String,Math,Object,Array};vm.createContext(c);
+for(const n of ['khomsCalendarParts','khomsCalendarPartsFromISO','khomsCalendarAnniversary','khomsParseCalendarDate','khomsBuildIncomeLedger'])vm.runInContext(extract(n),c);
+const now=new Date(),prior=new Date(Date.UTC(now.getFullYear()-1,now.getMonth(),now.getDate(),12));
+const iso=prior.getUTCFullYear()+'-'+String(prior.getUTCMonth()+1).padStart(2,'0')+'-'+String(prior.getUTCDate()).padStart(2,'0');
+const y={fiscalProfile:'non_employed',calendar:'میلادی'};
+const make=time=>c.khomsBuildIncomeLedger(y,[{id:'row',type:'income',amount:1000000,incomeOwnedDateISO:iso,incomeOwnedTime:time}]);
+const unknown=make('');
+assert.equal(unknown.periods[0].matured,false);
+assert(unknown.unresolved.some(x=>x.reason.includes('۵۷۵')));
+const valid=make('00:00');
+assert.equal(valid.periods[0].matured,true);
+const invalid=make('99:99');
+assert.equal(invalid.periods[0].matured,false,'invalid hour/minute must never mature a period');
+assert(invalid.unresolved.some(x=>x.reason.includes('۵۷۵')),'invalid clock time must be treated as missing and block same-day conclusion');
+console.log('Sistani exact-time validation regression: PASS (missing, valid and impossible clock values)');
