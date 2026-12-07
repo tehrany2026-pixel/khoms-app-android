@@ -17,7 +17,7 @@ for(const p of ['android/app/build.gradle','app/build.gradle']){let s=fs.readFil
 let v=fs.readFileSync('scripts/validate-source.cjs','utf8').replaceAll("versionCode 150; versionName '2.38.104'","versionCode 151; versionName '2.38.105'").replaceAll("'2.38.104'","'2.38.105'").replaceAll('2.38.104','2.38.105');fs.writeFileSync('scripts/validate-source.cjs',v);
 let sh=fs.readFileSync('.github/scripts/smoke-test-android.sh','utf8');fs.writeFileSync('.github/scripts/smoke-test-android.sh',once(sh,'versionName=2.38.104','versionName=2.38.105','smoke test'));
 let old=fs.readFileSync('.github/scripts/test-release-version-v2.38.104.cjs','utf8').replaceAll('2.38.104','2.38.105').replaceAll('versionCode 150','versionCode 151').replace("assert(fs.readFileSync('.github/workflows/build-current-source.yml','utf8').includes('run-id: 47738906369'));\n",'');fs.writeFileSync('.github/scripts/test-release-version-v2.38.104.cjs',old);
-const regression=String.raw\`'use strict';
+const regression=String.raw`'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 function extract(name){const marker='function '+name+'(';const start=html.indexOf(marker);assert(start>=0);const brace=html.indexOf('{',start);let depth=0,q='',e=false;for(let i=brace;i<html.length;i++){const c=html[i];if(q){if(e)e=false;else if(c==='\\\\')e=true;else if(c===q)q='';continue;}if(c==='"'||c==="'"||c==='\x60'){q=c;continue;}if(c==='{')depth++;else if(c==='}'&&--depth===0)return html.slice(start,i+1);}throw Error('unclosed function');}
@@ -27,7 +27,7 @@ let r=c.khomsFiscalFoundationReviewReasons({...b,fiscal_year_changed:'yes'},'emp
 r=c.khomsFiscalFoundationReviewReasons({...b,deceased_before_year_end:'yes'},'employed');assert(r.some(x=>x.includes('مسئله ۵۸۱')));assert(r.some(x=>x.includes('هزینه‌های پس از وفات')));assert(r.some(x=>x.includes('وصیت')));
 r=c.khomsFiscalFoundationReviewReasons({...b,zakat_overlap:'yes'},'employed');assert(r.some(x=>x.includes('مسئله ۵۸۳')));assert(r.some(x=>x.includes('نصاب')));
 console.log('Sistani issues 578-579, 581 and 583 guardrail regression: PASS');
-\`;
+`;
 fs.writeFileSync('.github/scripts/test-sistani-578-579-581-583-guardrails-v2.38.105.cjs',regression);
 const release="'use strict';\nconst fs=require('node:fs'),assert=require('node:assert/strict');\nassert.equal(JSON.parse(fs.readFileSync('package.json','utf8')).version,'2.38.105');\nfor(const p of ['android/app/build.gradle','app/build.gradle'])assert(fs.readFileSync(p,'utf8').includes(\"versionCode 151; versionName '2.38.105'\"));\nconsole.log('Release version 2.38.105: PASS');\n";
 fs.writeFileSync('.github/scripts/test-release-version-v2.38.105.cjs',release);
