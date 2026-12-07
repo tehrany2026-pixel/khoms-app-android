@@ -327,9 +327,9 @@ jobs:
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
           node engines/tests/khamenei.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Khamenei engine tests failed' }
           node engines/tests/sistani-special-717-718.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Sistani 717-718 engine tests failed' }
-          if ($LASTEXITCODE -ne 0) { throw 'Khamenei engine tests failed' }
           $tests = Get-ChildItem '.github/scripts/test-*.cjs' | Sort-Object Name
           foreach ($test in $tests) { node $test.FullName; if ($LASTEXITCODE -ne 0) { throw "Test failed: $($test.Name)" } }
           if ($tests.Count -lt 60) { throw "Expected at least 60 regression tests; found $($tests.Count)" }
