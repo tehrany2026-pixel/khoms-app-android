@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'apartment_land_appreciation_654',apartment_654_taxed_funds:'yes',apartment_654_construction_funds:'yes',apartment_654_plan:'yes',apartment_654_no_early_sale:'yes',apartment_654_completed:'yes',apartment_654_units_sold:'yes',apartment_654_land_purchase_value:100,apartment_654_land_value_at_sale:150,apartment_654_inflation:'no',apartment_654_gain_unspent:50};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,50);assert(x.reason.includes('۶۵۴'));
+x=c.decide('property_asset',{...base,apartment_654_completed:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,apartment_654_units_sold:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,apartment_654_construction_funds:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,apartment_654_no_early_sale:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,apartment_654_inflation:'yes',apartment_654_inflation_factor:1.2,apartment_654_adjusted_land_basis:120,apartment_654_real_profit_confirmed:'yes',apartment_654_gain_unspent:30});assert.equal(x.status,'taxable');assert.equal(x.base,30);
+x=c.decide('property_asset',{...base,apartment_654_gain_unspent:60});assert.equal(x.status,'review');
+for(const k of ['apartment_654_taxed_funds','apartment_654_construction_funds','apartment_654_plan','apartment_654_no_early_sale','apartment_654_completed','apartment_654_units_sold','apartment_654_land_purchase_value','apartment_654_land_value_at_sale','apartment_654_inflation','apartment_654_inflation_factor','apartment_654_adjusted_land_basis','apartment_654_real_profit_confirmed','apartment_654_gain_unspent'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_apartment_654_taxed_funds','m_apartment_654_construction_funds','m_apartment_654_plan','m_apartment_654_no_early_sale','m_apartment_654_completed','m_apartment_654_units_sold','m_apartment_654_land_purchase_value','m_apartment_654_land_value_at_sale','m_apartment_654_inflation','m_apartment_654_inflation_factor','m_apartment_654_adjusted_land_basis','m_apartment_654_real_profit_confirmed','m_apartment_654_gain_unspent'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۵۴'));console.log('Sistani apartment-land appreciation issue 654: PASS (24 assertions)');
