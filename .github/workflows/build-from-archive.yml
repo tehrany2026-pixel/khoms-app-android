@@ -25,72 +25,11 @@ jobs:
           cp -a extracted-source/khoms_app/. .
       - name: Apply reviewed compatibility patches
         run: |
-          node .github/scripts/patch-v2.38.22.cjs
-          node .github/scripts/patch-v2.38.23.cjs
-          node .github/scripts/patch-v2.38.24.cjs
-          node .github/scripts/patch-v2.38.25.cjs
-          node .github/scripts/patch-v2.38.26.cjs
-          node .github/scripts/patch-v2.38.27.cjs
-          node .github/scripts/patch-v2.38.28.cjs
-          node .github/scripts/patch-v2.38.29.cjs
-          node .github/scripts/patch-v2.38.30.cjs
-          node .github/scripts/patch-v2.38.31.cjs
-          node .github/scripts/patch-v2.38.32.cjs
-          node .github/scripts/patch-v2.38.33.cjs
-          node .github/scripts/patch-v2.38.34.cjs
-          node .github/scripts/patch-v2.38.35.cjs
-          node .github/scripts/patch-v2.38.36.cjs
-          node .github/scripts/patch-v2.38.37.cjs
-          node .github/scripts/patch-v2.38.38.cjs
-          node .github/scripts/patch-v2.38.39.cjs
-          node .github/scripts/patch-v2.38.40.cjs
-          node .github/scripts/patch-v2.38.41.cjs
-          node .github/scripts/patch-v2.38.42.cjs
-          node .github/scripts/patch-v2.38.43.cjs
-          node .github/scripts/patch-v2.38.44.cjs
-          node .github/scripts/patch-v2.38.45.cjs
-          node .github/scripts/patch-v2.38.46.cjs
-          node .github/scripts/patch-v2.38.47.cjs
-          node .github/scripts/patch-v2.38.48.cjs
-          node .github/scripts/patch-v2.38.49.cjs
-          node .github/scripts/patch-v2.38.50.cjs
-          node .github/scripts/patch-v2.38.51.cjs
-          node .github/scripts/patch-v2.38.52.cjs
-          node .github/scripts/patch-v2.38.53.cjs
-          node .github/scripts/patch-v2.38.54.cjs
-          node .github/scripts/patch-v2.38.55.cjs
-          node .github/scripts/patch-v2.38.56.cjs
-          node .github/scripts/patch-v2.38.57.cjs
-          node .github/scripts/patch-v2.38.58.cjs
-          node .github/scripts/patch-v2.38.59.cjs
-          node .github/scripts/patch-v2.38.60.cjs
-          node .github/scripts/patch-v2.38.61.cjs
-          node .github/scripts/patch-v2.38.62.cjs
-          node .github/scripts/patch-v2.38.63.cjs
-          node .github/scripts/patch-v2.38.64.cjs
-          node .github/scripts/patch-v2.38.65.cjs
-          node .github/scripts/patch-v2.38.66.cjs
-          node .github/scripts/patch-v2.38.67.cjs
-          node .github/scripts/patch-v2.38.68.cjs
-          node .github/scripts/patch-v2.38.69.cjs
-          node .github/scripts/patch-v2.38.70.cjs
-          node .github/scripts/patch-v2.38.71.cjs
-          node .github/scripts/patch-v2.38.72.cjs
-          node .github/scripts/patch-v2.38.73.cjs
-          node .github/scripts/patch-v2.38.74.cjs
-          node .github/scripts/patch-v2.38.75.cjs
-          node .github/scripts/patch-v2.38.76.cjs
-          node .github/scripts/patch-v2.38.77.cjs
-          node .github/scripts/patch-v2.38.78.cjs
-          node .github/scripts/patch-v2.38.79.cjs
-          node .github/scripts/patch-v2.38.80.cjs
-          node .github/scripts/patch-v2.38.81.cjs
-          node .github/scripts/patch-v2.38.82.cjs
-          node .github/scripts/patch-v2.38.83.cjs
-          node .github/scripts/patch-v2.38.84.cjs
-          node .github/scripts/patch-v2.38.85.cjs
-          node .github/scripts/patch-v2.38.86.cjs
-          node .github/scripts/patch-v2.38.87.cjs
+          set -euo pipefail
+          for patch in .github/scripts/patch-v2.38.*.cjs; do
+            case "$patch" in .github/scripts/patch-v2.38.21.cjs) continue ;; esac
+            node "$patch"
+          done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -194,6 +133,30 @@ jobs:
         run: node .github/scripts/test-rule-source-dialog-v2.38.76.cjs
       - name: Test fiscal foundation issues 560 to 583
         run: node .github/scripts/test-fiscal-foundation-560-583-v2.38.77.cjs
+      - name: Test Persian leap-year date parsing
+        run: node .github/scripts/test-calendar-persian-leap-v2.38.89.cjs
+      - name: Test Sistani income amount validation
+        run: node .github/scripts/test-income-amount-validation-v2.38.90.cjs
+      - name: Test fiscal foundation review routing
+        run: node .github/scripts/test-fiscal-foundation-review-v2.38.91.cjs
+      - name: Test multiple-business employment consistency
+        run: node .github/scripts/test-multiple-business-employment-v2.38.92.cjs
+      - name: Test strict income ISO date validation
+        run: node .github/scripts/test-income-iso-date-validation-v2.38.93.cjs
+      - name: Test seasonal income classification
+        run: node .github/scripts/test-seasonal-income-classification-v2.38.94.cjs
+      - name: Test non-employed exact anniversary time
+        run: node .github/scripts/test-nonemployed-anniversary-time-v2.38.95.cjs
+      - name: Test Sistani rule version audit
+        run: node .github/scripts/test-sistani-rule-version-v2.38.96.cjs
+      - name: Test clock value validation
+        run: node .github/scripts/test-clock-range-v2.38.97.cjs
+      - name: Test employed and shared business start times
+        run: node .github/scripts/test-employed-start-time-v2.38.99.cjs
+      - name: Test Sistani issue 576 mid-year retirement
+        run: node .github/scripts/test-midyear-retirement-v2.38.101.cjs
+      - name: Test Sistani issue 577 lunar calendar confirmation
+        run: node .github/scripts/test-lunar-calendar-confirmation-v2.38.102.cjs
       - name: Test requested marja profile isolation
         run: node .github/scripts/test-requested-marja-profiles-v2.38.78.cjs
       - name: Test marja folder separation and item persistence
@@ -338,72 +301,11 @@ jobs:
           Get-ChildItem -LiteralPath $src -Force | Copy-Item -Destination (Get-Location) -Recurse -Force
       - name: Apply reviewed compatibility patches
         run: |
-          node .github/scripts/patch-v2.38.22.cjs
-          node .github/scripts/patch-v2.38.23.cjs
-          node .github/scripts/patch-v2.38.24.cjs
-          node .github/scripts/patch-v2.38.25.cjs
-          node .github/scripts/patch-v2.38.26.cjs
-          node .github/scripts/patch-v2.38.27.cjs
-          node .github/scripts/patch-v2.38.28.cjs
-          node .github/scripts/patch-v2.38.29.cjs
-          node .github/scripts/patch-v2.38.30.cjs
-          node .github/scripts/patch-v2.38.31.cjs
-          node .github/scripts/patch-v2.38.32.cjs
-          node .github/scripts/patch-v2.38.33.cjs
-          node .github/scripts/patch-v2.38.34.cjs
-          node .github/scripts/patch-v2.38.35.cjs
-          node .github/scripts/patch-v2.38.36.cjs
-          node .github/scripts/patch-v2.38.37.cjs
-          node .github/scripts/patch-v2.38.38.cjs
-          node .github/scripts/patch-v2.38.39.cjs
-          node .github/scripts/patch-v2.38.40.cjs
-          node .github/scripts/patch-v2.38.41.cjs
-          node .github/scripts/patch-v2.38.42.cjs
-          node .github/scripts/patch-v2.38.43.cjs
-          node .github/scripts/patch-v2.38.44.cjs
-          node .github/scripts/patch-v2.38.45.cjs
-          node .github/scripts/patch-v2.38.46.cjs
-          node .github/scripts/patch-v2.38.47.cjs
-          node .github/scripts/patch-v2.38.48.cjs
-          node .github/scripts/patch-v2.38.49.cjs
-          node .github/scripts/patch-v2.38.50.cjs
-          node .github/scripts/patch-v2.38.51.cjs
-          node .github/scripts/patch-v2.38.52.cjs
-          node .github/scripts/patch-v2.38.53.cjs
-          node .github/scripts/patch-v2.38.54.cjs
-          node .github/scripts/patch-v2.38.55.cjs
-          node .github/scripts/patch-v2.38.56.cjs
-          node .github/scripts/patch-v2.38.57.cjs
-          node .github/scripts/patch-v2.38.58.cjs
-          node .github/scripts/patch-v2.38.59.cjs
-          node .github/scripts/patch-v2.38.60.cjs
-          node .github/scripts/patch-v2.38.61.cjs
-          node .github/scripts/patch-v2.38.62.cjs
-          node .github/scripts/patch-v2.38.63.cjs
-          node .github/scripts/patch-v2.38.64.cjs
-          node .github/scripts/patch-v2.38.65.cjs
-          node .github/scripts/patch-v2.38.66.cjs
-          node .github/scripts/patch-v2.38.67.cjs
-          node .github/scripts/patch-v2.38.68.cjs
-          node .github/scripts/patch-v2.38.69.cjs
-          node .github/scripts/patch-v2.38.70.cjs
-          node .github/scripts/patch-v2.38.71.cjs
-          node .github/scripts/patch-v2.38.72.cjs
-          node .github/scripts/patch-v2.38.73.cjs
-          node .github/scripts/patch-v2.38.74.cjs
-          node .github/scripts/patch-v2.38.75.cjs
-          node .github/scripts/patch-v2.38.76.cjs
-          node .github/scripts/patch-v2.38.77.cjs
-          node .github/scripts/patch-v2.38.78.cjs
-          node .github/scripts/patch-v2.38.79.cjs
-          node .github/scripts/patch-v2.38.80.cjs
-          node .github/scripts/patch-v2.38.81.cjs
-          node .github/scripts/patch-v2.38.82.cjs
-          node .github/scripts/patch-v2.38.83.cjs
-          node .github/scripts/patch-v2.38.84.cjs
-          node .github/scripts/patch-v2.38.85.cjs
-          node .github/scripts/patch-v2.38.86.cjs
-          node .github/scripts/patch-v2.38.87.cjs
+          $patches = Get-ChildItem '.github/scripts/patch-v2.38.*.cjs' | Where-Object { $_.Name -ne 'patch-v2.38.21.cjs' } | Sort-Object Name
+          foreach ($patch in $patches) {
+            node $patch.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Patch failed: $($patch.Name)" }
+          }
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
