@@ -45,7 +45,7 @@ replaceOnce('.github/scripts/smoke-test-android.sh','versionName=2.38.168','vers
 for(const file of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){
  const p='.github/scripts/'+file;let s=read(p);
  s=s.replaceAll('نسخه ۲٫۳۸٫۱۶۸','نسخه ۲٫۳۸٫۱۶۹').replaceAll('versionName=2.38.168','versionName=2.38.169')
-  .replaceAll('2.38.168','2.38.169').replaceAll('versionCode 214','versionCode 215');
+  .replaceAll('2\\.38\\.168','2\\.38\\.169').replaceAll('2.38.168','2.38.169').replaceAll('versionCode 214','versionCode 215');
  write(p,s);
 }
 console.log('v2.38.169: corrected Sistani 718 UI rule and synchronized release metadata');
