@@ -18,6 +18,10 @@ once(html,"'gift_remaining_status':'m_gift_remaining_status','gift_spent_as_moun
 // Record issue 634 in the gift rule registry.
 // Keep pre-existing gift regression cases explicit about cash/other gifts.
 // Legacy gift records do not identify whether the remaining item was cash or a household asset.
+// Missing-amount guard tests must identify a cash/other gift so they reach the amount validation branch.
+const giftAmountTest='.github/scripts/test-gift-missing-amount-guard-v2.38.112.cjs';
+once(giftAmountTest,"gift_credit_purchase_remaining:'yes'}","gift_credit_purchase_remaining:'yes',gift_credit_use_kind:'cash_or_other'}");
+once(giftAmountTest,"gift_credit_purchase_remaining:'yes',amount}","gift_credit_purchase_remaining:'yes',gift_credit_use_kind:'cash_or_other',amount}");
 const migrationTest='.github/scripts/test-gift-migration-v2.38.44.cjs';
 let migrationSource=read(migrationTest);
 const oldLegacy="r=ctx.decisionFor('gift',{received_and_owned:true,remaining_at_year_end:true,amount:2500});assert.equal(r.status,'taxable');assert.equal(r.base,2500,'legacy received and remaining gift migrates');";
