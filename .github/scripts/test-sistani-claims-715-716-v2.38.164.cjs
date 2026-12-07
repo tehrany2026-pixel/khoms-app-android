@@ -13,4 +13,5 @@ x=c.decide('claim',{amount:'',claim_income:'yes',claim_collectible:'yes'});asser
 for(const k of ['claim_cash_value','claim_is_income','claim_collectible_now','claim_method','claim_matured_income_lent_to_shia'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
 for(const id of ['m_claim_cash','m_claim_income','m_claim_collectible','m_claim_method','m_claim_matured_income_lent_to_shia'])assert(h.includes('id=\\"'+id+'\\"'),'UI '+id);
 assert(h.includes('طلب درآمدی که در سر سال با مطالبه قابل وصول است'));assert(h.includes('مسئله ۷۱۶'));
+assert(h.includes("typeof v==='boolean'&&['claim_is_income','claim_collectible_now','claim_matured_income_lent_to_shia'"),'legacy claim booleans must migrate to yes/no');
 console.log('Sistani receivables issues 715-716: PASS (21 assertions)');
