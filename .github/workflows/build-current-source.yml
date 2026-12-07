@@ -86,6 +86,7 @@ jobs:
           node .github/scripts/patch-v2.38.160.cjs
           node .github/scripts/patch-v2.38.161.cjs
           node .github/scripts/patch-v2.38.162.cjs
+          node .github/scripts/patch-v2.38.163.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -310,6 +311,7 @@ jobs:
           node .github/scripts/patch-v2.38.160.cjs
           node .github/scripts/patch-v2.38.161.cjs
           node .github/scripts/patch-v2.38.162.cjs
+          node .github/scripts/patch-v2.38.163.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.126 source patch failed' }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
