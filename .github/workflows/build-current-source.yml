@@ -28,10 +28,10 @@ jobs:
           path: latest-source
       - name: Restore tested v2.38.112 source
         run: |
-  set -euo pipefail
-  SOURCE_ARCHIVE=$(find latest-source -name 'khoms-patched-source-v2.38.104.tar.gz' -print -quit)
-  test -n "$SOURCE_ARCHIVE"
-  tar -xzf "$SOURCE_ARCHIVE" -C .
+          set -euo pipefail
+          SOURCE_ARCHIVE=$(find latest-source -name 'khoms-patched-source-v2.38.104.tar.gz' -print -quit)
+          test -n "$SOURCE_ARCHIVE"
+          tar -xzf "$SOURCE_ARCHIVE" -C .
       - name: Apply v2.38.113 source patch
         run: |
           set -euo pipefail
@@ -181,7 +181,7 @@ jobs:
       - name: Download latest tested v2.38.112 source
         uses: actions/download-artifact@v4
         with:
-          name: khoms-tested-source-v2.38.112
+          name: khoms-tested-source-v2.38.113
           repository: ${{ github.repository }}
           run-id: 47776610185
           github-token: ${{ github.token }}
@@ -189,9 +189,9 @@ jobs:
       - name: Restore tested v2.38.112 source
         shell: pwsh
         run: |
-  $archive = Get-ChildItem -Path 'latest-source' -Filter 'khoms-patched-source-v2.38.104.tar.gz' -Recurse | Select-Object -First 1
-  if (!$archive) { throw 'Tested v2.38.112 source archive is missing' }
-  tar -xzf $archive.FullName -C .
+          $archive = Get-ChildItem -Path 'latest-source' -Filter 'khoms-patched-source-v2.38.104.tar.gz' -Recurse | Select-Object -First 1
+          if (!$archive) { throw 'Tested v2.38.112 source archive is missing' }
+          tar -xzf $archive.FullName -C .
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
