@@ -32,4 +32,10 @@ v=v.replaceAll(oldAndroid,"versionCode 216; versionName '2.38.170'");
 if((v.split("'2.38.169'").length-1)!==1)throw new Error('Expected one package version assertion in source validator');
 v=v.replace("'2.38.169'","'2.38.170'").replace('Khoms 2.38.169 source validation: PASS','Khoms 2.38.170 source validation: PASS');
 write(validator,v);
+for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){
+ const p='.github/scripts/'+name;let t=read(p);
+ t=t.replaceAll('2\\.38\\.169','2\\.38\\.170').replaceAll('2.38.169','2.38.170').replaceAll('versionCode 215','versionCode 216');
+ write(p,t);
+}
+replaceOnce('.github/scripts/smoke-test-android.sh','versionName=2.38.169','versionName=2.38.170');
 console.log('v2.38.170 source patch: PASS');
