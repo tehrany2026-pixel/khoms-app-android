@@ -23,6 +23,7 @@ once(html,"'gift_remaining_status':'m_gift_remaining_status','gift_spent_as_moun
 const giftTransferTest='.github/scripts/test-gift-transfer-622-623-v2.38.50.cjs';
 replaceCount(giftTransferTest,"gift_receipt_status:'yes',gift_remaining_status:'yes',amount:3000","gift_receipt_status:'yes',gift_remaining_status:'yes',gift_use_kind:'cash_or_other',amount:3000",2);
 once(giftTransferTest,"gift_credit_purchase_remaining:'yes',amount:3000","gift_credit_purchase_remaining:'yes',gift_credit_use_kind:'cash_or_other',amount:3000");
+once(giftTransferTest,'assert.ok(html.includes("issue: \'584-585, 622-623\'")&&html.includes(\'giftTransferReviewFieldsHtml()\'));','assert.ok(html.includes("issue: \'584-585, 622-623, 634\'")&&html.includes(\'giftTransferReviewFieldsHtml()\'));');
 const giftAmountTest='.github/scripts/test-gift-missing-amount-guard-v2.38.112.cjs';
 once(giftAmountTest,"gift_credit_purchase_remaining:'yes'}","gift_credit_purchase_remaining:'yes',gift_credit_use_kind:'cash_or_other'}");
 once(giftAmountTest,"gift_credit_purchase_remaining:'yes',amount}","gift_credit_purchase_remaining:'yes',gift_credit_use_kind:'cash_or_other',amount}");
