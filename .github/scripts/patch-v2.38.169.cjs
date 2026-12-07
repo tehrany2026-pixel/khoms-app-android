@@ -1,0 +1,46 @@
+'use strict';
+const fs=require('node:fs');
+const read=p=>fs.readFileSync(p,'utf8');
+const write=(p,s)=>fs.writeFileSync(p,s);
+function replaceOnce(p,a,b){const s=read(p),n=s.split(a).length-1;if(n!==1)throw new Error(p+': expected one anchor, found '+n+' for '+a.slice(0,100));write(p,s.replace(a,b));}
+
+const htmlPath='app/src/main/assets/index.html';
+let html=read(htmlPath);
+const oldDecl=",matured=m.family_loan_current_claim_year_matured";
+if(!html.includes(oldDecl))throw new Error('Issue 718 maturity variable not found');
+html=html.replace(oldDecl,'');
+const oldGate=" if(current>0&&matured!=='yes'&&matured!=='no')return {status:'review',reason:'مشخص کنید سال خمسی بر اقساط پرداختی در سال جاری نیز گذشته است یا خیر.'}; var base=prior+(matured==='yes'?current:0);";
+const newGate=" var base=prior;";
+if(!html.includes(oldGate))throw new Error('Issue 718 current-year maturity gate not found');
+html=html.replace(oldGate,newGate);
+html=html.replace("reason:'طبق مسئله ۷۱۸، بخش طلبی که سال خمسی بر آن گذشته فوراً خمس دارد؛ اقساط سال جاری فقط در صورت گذشت سال خمسی مشمول می‌شود و بخش قرض واقعی صندوق درآمد نیست.'",
+"reason:'طبق مسئله ۷۱۸، فقط طلب اقساط سال‌های قبل که سال خمسی بر آن گذشته فوراً خمس دارد؛ اقساط سال جاری درآمد همین سال است و بخش باقی‌مانده قرض واقعی صندوق محسوب می‌شود.'");
+html=html.replace("reason:'در مبلغ دریافتی، طلبی که سال خمسی بر آن گذشته وجود ندارد؛ بخش قرض صندوق و اقساط سال جاری که هنوز سال آن نگذشته، فعلاً خمس ندارد.'",
+"reason:'در مبلغ دریافتی، طلب اقساط سال‌های قبل وجود ندارد؛ اقساط سال جاری درآمد همین سال و بخش باقی‌مانده قرض واقعی صندوق است.'");
+const obsoleteField='<div class="field"><label>آیا سال خمسی بر اقساط سال جاری نیز گذشته است؟</label><select id="m_family_loan_current_claim_year_matured"><option value="">مشخص نیست</option><option value="yes">بله</option><option value="no">خیر</option></select></div>';
+if(!html.includes(obsoleteField))throw new Error('Obsolete issue 718 UI field not found');
+html=html.replace(obsoleteField,'');
+const obsoleteMap="'family_loan_current_claim_year_matured':'m_family_loan_current_claim_year_matured',";
+if(!html.includes(obsoleteMap))throw new Error('Obsolete issue 718 input mapping not found');
+html=html.replace(obsoleteMap,'');
+write(htmlPath,html);
+
+replaceOnce(htmlPath,'نسخه ۲٫۳۸٫۱۶۸ · ثبت و ممیزی پرونده‌های خمس','نسخه ۲٫۳۸٫۱۶۹ · ثبت و ممیزی پرونده‌های خمس');
+for(const p of ['app/build.gradle','android/app/build.gradle'])
+ replaceOnce(p,"versionCode 214; versionName '2.38.168'","versionCode 215; versionName '2.38.169'");
+const pkg=JSON.parse(read('package.json'));
+if(pkg.version!=='2.38.168')throw new Error('package.json is not v2.38.168');
+pkg.version='2.38.169';write('package.json',JSON.stringify(pkg,null,2)+'\n');
+let validator=read('scripts/validate-source.cjs');
+validator=validator.replaceAll("versionCode 214; versionName '2.38.168'","versionCode 215; versionName '2.38.169'")
+ .replaceAll("'2.38.168'","'2.38.169'").replaceAll('2.38.168','2.38.169')
+ .replaceAll('versionCode 214','versionCode 215').replaceAll('نسخه ۲٫۳۸٫۱۶۸','نسخه ۲٫۳۸٫۱۶۹');
+write('scripts/validate-source.cjs',validator);
+replaceOnce('.github/scripts/smoke-test-android.sh','versionName=2.38.168','versionName=2.38.169');
+for(const file of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){
+ const p='.github/scripts/'+file;let s=read(p);
+ s=s.replaceAll('نسخه ۲٫۳۸٫۱۶۸','نسخه ۲٫۳۸٫۱۶۹').replaceAll('versionName=2.38.168','versionName=2.38.169')
+  .replaceAll('2.38.168','2.38.169').replaceAll('versionCode 214','versionCode 215');
+ write(p,s);
+}
+console.log('v2.38.169: corrected Sistani 718 UI rule and synchronized release metadata');
