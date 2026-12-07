@@ -14,5 +14,5 @@ x=c.decide('property_asset',{...base,property_transfer_source:'gift',gift_khums_
 x=c.decide('property_asset',{...base,property_transfer_source:'gift',gift_khums_paid_from:'other',property_sold_646:'no'});assert.equal(x.status,'excluded');
 for(const k of ['property_taxed_or_deemed_646','property_nontrade_646','property_annual_need_646','property_transfer_source','gift_khums_paid_from','property_sold_646','property_acquisition_basis_646','property_sale_value_646','property_gain_unspent_646'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
 for(const id of ['m_property_taxed_or_deemed_646','m_property_nontrade_646','m_property_annual_need_646','m_property_transfer_source','m_gift_khums_paid_from','m_property_sold_646','m_property_acquisition_basis_646','m_property_sale_value_646','m_property_gain_unspent_646'])assert(h.includes('id="'+id+'"'),'UI '+id);
-assert(h.includes("issue: '636-637, 642-646, 652-657'"));
+assert(h.includes('مسئله ۶۴۶'));
 console.log('Sistani non-trade appreciation issue 646: PASS (24 assertions)');
