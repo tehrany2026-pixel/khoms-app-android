@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'gifted_need_house_sale_652',gift_house_652_source:'house_gift',gift_house_652_need:'yes',gift_house_652_used_in_year:'yes',gift_house_652_sold:'yes'};
+let x=c.decide('property_asset',base);assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,gift_house_652_source:'cash_gift',gift_house_652_purchase_value:100,gift_house_652_sale_value:150,gift_house_652_inflation:'no',gift_house_652_gain_unspent:50});assert.equal(x.status,'taxable');assert.equal(x.base,50);
+x=c.decide('property_asset',{...base,gift_house_652_source:'cash_gift',gift_house_652_sold:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,gift_house_652_need:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,gift_house_652_used_in_year:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,gift_house_652_source:'cash_gift',gift_house_652_purchase_value:100,gift_house_652_sale_value:150,gift_house_652_inflation:'yes',gift_house_652_inflation_factor:1.2,gift_house_652_adjusted_basis:120,gift_house_652_real_profit_confirmed:'yes',gift_house_652_gain_unspent:30});assert.equal(x.status,'taxable');assert.equal(x.base,30);
+x=c.decide('property_asset',{...base,gift_house_652_source:'cash_gift',gift_house_652_purchase_value:100,gift_house_652_sale_value:150,gift_house_652_inflation:'yes',gift_house_652_inflation_factor:1.2,gift_house_652_adjusted_basis:120,gift_house_652_real_profit_confirmed:'no'});assert.equal(x.status,'review');
+for(const k of ['gift_house_652_source','gift_house_652_need','gift_house_652_used_in_year','gift_house_652_sold','gift_house_652_purchase_value','gift_house_652_sale_value','gift_house_652_inflation','gift_house_652_inflation_factor','gift_house_652_adjusted_basis','gift_house_652_real_profit_confirmed','gift_house_652_gain_unspent'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_gift_house_652_source','m_gift_house_652_need','m_gift_house_652_used_in_year','m_gift_house_652_sold','m_gift_house_652_purchase_value','m_gift_house_652_sale_value','m_gift_house_652_inflation','m_gift_house_652_inflation_factor','m_gift_house_652_adjusted_basis','m_gift_house_652_real_profit_confirmed','m_gift_house_652_gain_unspent'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۵۲'));console.log('Sistani gifted residence sale issue 652: PASS (24 assertions)');
