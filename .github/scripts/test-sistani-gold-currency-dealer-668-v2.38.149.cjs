@@ -4,6 +4,7 @@ const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('va
 assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
 const base={property_mode:'gold_currency_dealer_668',dealer_668_asset_type:'gold',dealer_668_is_business_capital:'yes',dealer_668_method:'fiat',dealer_668_opening_fiat_value:500,dealer_668_closing_fiat_value:700,dealer_668_fiat_profit_unspent:100};
 let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,100);assert(x.reason.includes('۶۶۸'));
+x=c.decide('property_asset',{...base,dealer_668_closing_fiat_value:400});assert.equal(x.status,'review');
 x=c.decide('property_asset',{...base,dealer_668_method:'quantity',dealer_668_initial_capital_khums_paid:'yes',dealer_668_fungible_count_valid:'yes',dealer_668_opening_quantity:50,dealer_668_closing_quantity:50,dealer_668_current_unit_price:10});assert.equal(x.status,'excluded');
 x=c.decide('property_asset',{...base,dealer_668_method:'quantity',dealer_668_initial_capital_khums_paid:'yes',dealer_668_fungible_count_valid:'yes',dealer_668_opening_quantity:50,dealer_668_closing_quantity:55,dealer_668_current_unit_price:10});assert.equal(x.status,'taxable');assert.equal(x.base,50);
 x=c.decide('property_asset',{...base,dealer_668_method:'quantity',dealer_668_initial_capital_khums_paid:'yes',dealer_668_fungible_count_valid:'yes',dealer_668_opening_quantity:55,dealer_668_closing_quantity:50,dealer_668_current_unit_price:10});assert.equal(x.status,'review');
