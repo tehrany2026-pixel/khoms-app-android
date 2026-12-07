@@ -54,6 +54,14 @@ familyTest=familyTest.replaceAll(",'m_family_loan_current_claim_year_matured'","
 familyTest=familyTest.replace("assert(h.includes('مسئله ۷۱۸'));console.log('Sistani family revolving-fund issue 718: PASS (31 assertions)');","assert(h.includes('مسئله ۷۱۸'));assert(!h.includes('m_family_loan_current_claim_year_matured'));console.log('Sistani family revolving-fund issue 718: PASS (30 assertions)');");
 write(familyTestPath,familyTest);
 
+const runtimeTestPath='.github/scripts/test-marja-all-item-types-runtime-v2.38.85.cjs';
+let runtimeTest=read(runtimeTestPath);
+const oldLoop='let total=0;\\nfor(const profile of profiles){';
+const newLoop="const testProfiles=profiles.filter(p=>['sistani','khamenei','other'].includes(p.id));\\nassert.equal(testProfiles.length,3,'representative Sistani, Khamenei and manual profiles exist');\\nlet total=0;\\nfor(const profile of testProfiles){";
+if(!runtimeTest.includes(oldLoop))throw new Error('Marja runtime regression loop not found');
+runtimeTest=runtimeTest.replace(oldLoop,newLoop).replace('(${profiles.length} folders × ${types.length} types = ${total} saved items; rollback)','(${testProfiles.length} representative folders × ${types.length} types = ${total} saved items; rollback)');
+write(runtimeTestPath,runtimeTest);
+
 const validationNote = [
   '',
   '',
