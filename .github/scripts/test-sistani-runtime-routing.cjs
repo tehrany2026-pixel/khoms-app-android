@@ -8,7 +8,7 @@ function extract(start,end){const a=html.indexOf(start);assert(a>=0,'missing sou
 const rulesSource=extract('var DECISION_RULES = {','\n};')+'\n};';
 const decisionSource=extract('function decisionFor(type, meta, amount)','\n// Independent marja profiles');
 const context={Object,Number,Math,String,Array,Set};
-vm.runInNewContext(rulesSource+'\n'+decisionSource+'\nthis.decide=decisionFor;',context);
+vm.runInNewContext(rulesSource+'\n'+decisionSource+'\nthis.decide=decisionFor;this.decisionTypes=Object.keys(DECISION_RULES);',context);
 const decide=(type,meta,amount)=>context.decide(type,meta,amount);
 const independent=require(path.join(process.cwd(),'engines/sistani-special-717-718.js'));
 function parity(name,ui,ref,status,base){
@@ -72,4 +72,11 @@ for(const profile of profileCtx.MARJA_PROFILES){
  assert.equal(year.status,'preserved',profile.id+' must preserve previous status');
  assert.equal(alerts.length,1,profile.id+' must explain blocked calculation');
 }
+const registryStart=html.indexOf('var RULES = {');
+const registryEnd=html.indexOf('\nfunction ruleFor',registryStart);
+assert(registryStart>=0&&registryEnd>registryStart,'Sistani source-rule registry must exist');
+const registryContext={SOURCES:{annual:'annual',business:'business',debt:'debt',general:'general',income:'income'}};
+vm.runInNewContext(html.slice(registryStart,registryEnd)+'\nthis.registeredTypes=RULES.sistani.rules.map(x=>x.when);',registryContext);
+const unregistered=context.decisionTypes.filter(type=>type!=='income'&&type!=='expense'&&!registryContext.registeredTypes.includes(type));
+assert.deepEqual(unregistered,[],'Every Sistani decision rule must have a matching source-registry entry; missing: '+unregistered.join(', '));
 console.log('Sistani production calculator integration and 717-718 parity: PASS (10 scenario checks, end-to-end calculator, persistence and marja isolation)');
