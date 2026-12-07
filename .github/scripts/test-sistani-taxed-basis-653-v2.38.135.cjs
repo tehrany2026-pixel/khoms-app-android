@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'taxed_basis_appreciation_653',taxed_basis_653_paid:'yes',taxed_basis_653_original_purchase:80,taxed_basis_653_taxed_value:100,taxed_basis_653_current_value:130,taxed_basis_653_appreciation_eligible:'yes',taxed_basis_653_gain_unspent:30};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,30);assert(x.reason.includes('۶۵۳'));
+x=c.decide('property_asset',{...base,taxed_basis_653_current_value:100});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,taxed_basis_653_current_value:90});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,taxed_basis_653_appreciation_eligible:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,taxed_basis_653_paid:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,taxed_basis_653_gain_unspent:31});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,taxed_basis_653_taxed_value:70});assert.equal(x.status,'review');
+for(const k of ['taxed_basis_653_paid','taxed_basis_653_original_purchase','taxed_basis_653_taxed_value','taxed_basis_653_current_value','taxed_basis_653_appreciation_eligible','taxed_basis_653_gain_unspent'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_taxed_basis_653_paid','m_taxed_basis_653_original_purchase','m_taxed_basis_653_taxed_value','m_taxed_basis_653_current_value','m_taxed_basis_653_appreciation_eligible','m_taxed_basis_653_gain_unspent'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۵۳'));console.log('Sistani taxed basis issue 653: PASS (20 assertions)');
