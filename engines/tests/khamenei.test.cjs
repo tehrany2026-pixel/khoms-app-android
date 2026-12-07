@@ -38,6 +38,8 @@ r = shares({ fundedByIncome: true, livingNeedAfterKhums: 'sufficient', purpose: 
 assert.equal(r.khumsBase, 300000);
 r = shares({ fundedByIncome: true, livingNeedAfterKhums: 'sufficient', purpose: 'preserve_value', firstYearAfterPurchase: false, sold: false });
 assert.equal(r.status, 'excluded');
+r = shares({ fundedByIncome: true, livingNeedAfterKhums: 'sufficient', purpose: 'annual_dividend', hasDividendIncome: true, dividendIncludedInIncomeLedger: false, firstYearAfterPurchase: false, sold: false });
+assert.equal(r.status, 'review');
 r = shares({ fundedByIncome: true, livingNeedAfterKhums: 'sufficient', purpose: 'annual_dividend', firstYearAfterPurchase: false, sold: true, saleProceeds: 5000000, originalTaxedCost: 3500000, inflationAdjustment: 500000 });
 assert.equal(r.khumsBase, 1000000);
 
