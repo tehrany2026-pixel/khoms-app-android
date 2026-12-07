@@ -17,9 +17,14 @@ html=html.replace("reason:'طبق مسئله ۷۱۸، بخش طلبی که سا�
 "reason:'طبق مسئله ۷۱۸، فقط طلب اقساط سال‌های قبل که سال خمسی بر آن گذشته فوراً خمس دارد؛ اقساط سال جاری درآمد همین سال است و بخش باقی‌مانده قرض واقعی صندوق محسوب می‌شود.'");
 html=html.replace("reason:'در مبلغ دریافتی، طلبی که سال خمسی بر آن گذشته وجود ندارد؛ بخش قرض صندوق و اقساط سال جاری که هنوز سال آن نگذشته، فعلاً خمس ندارد.'",
 "reason:'در مبلغ دریافتی، طلب اقساط سال‌های قبل وجود ندارد؛ اقساط سال جاری درآمد همین سال و بخش باقی‌مانده قرض واقعی صندوق است.'");
-const obsoleteField='<div class="field"><label>آیا سال خمسی بر اقساط سال جاری نیز گذشته است؟</label><select id="m_family_loan_current_claim_year_matured"><option value="">مشخص نیست</option><option value="yes">بله</option><option value="no">خیر</option></select></div>';
-if(!html.includes(obsoleteField))throw new Error('Obsolete issue 718 UI field not found');
-html=html.replace(obsoleteField,'');
+const fieldLabel='آیا سال خمسی بر اقساط سال جاری نیز گذشته است؟';
+const labelIndex=html.indexOf(fieldLabel);
+const fieldStart=labelIndex<0?-1:html.lastIndexOf('<div class=\\\"field\\\">',labelIndex);
+const selectEnd=labelIndex<0?-1:html.indexOf('</select>',labelIndex);
+const fieldEnd=selectEnd<0?-1:html.indexOf('</div>',selectEnd)+6;
+if(fieldStart<0||selectEnd<0||fieldEnd<=fieldStart||!html.slice(fieldStart,fieldEnd).includes('m_family_loan_current_claim_year_matured'))
+ throw new Error('Obsolete issue 718 UI field boundaries not found');
+html=html.slice(0,fieldStart)+html.slice(fieldEnd);
 const obsoleteMap="'family_loan_current_claim_year_matured':'m_family_loan_current_claim_year_matured',";
 if(!html.includes(obsoleteMap))throw new Error('Obsolete issue 718 input mapping not found');
 html=html.replace(obsoleteMap,'');
