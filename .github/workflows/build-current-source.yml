@@ -118,6 +118,7 @@ jobs:
           npm run verify
           node engines/tests/khamenei.test.cjs
           node engines/tests/sistani-special-717-718.test.cjs
+          node engines/tests/sistani-selected.test.cjs
           count=0
           for test_file in .github/scripts/test-*.cjs; do
             test -f "$test_file"
@@ -330,6 +331,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Khamenei engine tests failed' }
           node engines/tests/sistani-special-717-718.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Sistani 717-718 engine tests failed' }
+          node engines/tests/sistani-selected.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Sistani selected 642-645 engine tests failed' }
           $tests = Get-ChildItem '.github/scripts/test-*.cjs' | Sort-Object Name
           foreach ($test in $tests) { node $test.FullName; if ($LASTEXITCODE -ne 0) { throw "Test failed: $($test.Name)" } }
           if ($tests.Count -lt 60) { throw "Expected at least 60 regression tests; found $($tests.Count)" }
