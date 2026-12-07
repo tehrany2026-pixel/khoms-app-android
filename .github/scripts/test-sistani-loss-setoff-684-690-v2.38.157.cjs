@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'business_loss_setoff_684_690',loss_684_case_type:'trade_loss',loss_684_employed:'yes',loss_684_same_year_confirmed:'yes',loss_684_same_year_income:20,loss_684_loss_amount:10};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,10);assert(x.reason.includes('۶۸۴'));
+x=c.decide('property_asset',{...base,loss_684_loss_amount:30});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,loss_684_employed:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,loss_684_same_year_confirmed:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,loss_684_case_type:'business_asset_damage',loss_684_asset_taxed:'yes',loss_684_business_asset:'yes',loss_684_business_related:'yes',loss_684_same_year_income:30,loss_684_loss_amount:10});assert.equal(x.status,'taxable');assert.equal(x.base,20);
+x=c.decide('property_asset',{...base,loss_684_case_type:'business_asset_damage',loss_684_asset_taxed:'no',loss_684_business_asset:'yes',loss_684_business_related:'yes'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,loss_684_case_type:'personal_asset'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,loss_684_case_type:'compensation',loss_684_asset_taxed:'yes',loss_687_compensation_for_taxed_asset:'yes'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,loss_684_case_type:'lost_income',loss_684_loss_amount:50});assert.equal(x.status,'excluded');
+for(const k of ['loss_684_case_type','loss_684_employed','loss_684_asset_taxed','loss_684_business_asset','loss_684_business_related','loss_684_same_year_confirmed','loss_684_same_year_income','loss_684_loss_amount','loss_687_compensation_for_taxed_asset'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_loss_684_case_type','m_loss_684_employed','m_loss_684_asset_taxed','m_loss_684_business_asset','m_loss_684_business_related','m_loss_684_same_year_confirmed','m_loss_684_same_year_income','m_loss_684_loss_amount','m_loss_687_compensation_for_taxed_asset'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسائل ۶۸۴ تا ۶۹۰'));console.log('Sistani loss setoff issues 684-690: PASS (24 assertions)');
