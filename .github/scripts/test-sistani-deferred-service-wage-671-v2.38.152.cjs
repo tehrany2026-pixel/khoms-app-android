@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'deferred_service_wages_671',wage_671_work_performed:'yes',wage_671_total_contract_wage:100,wage_671_current_year_work_wage:40,wage_671_current_year_unspent:30};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,30);assert(x.reason.includes('۶۷۱'));
+x=c.decide('property_asset',{...base,wage_671_work_performed:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,wage_671_current_year_unspent:0});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,wage_671_current_year_work_wage:120});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,wage_671_current_year_unspent:50});assert.equal(x.status,'review');
+for(const k of ['wage_671_work_performed','wage_671_total_contract_wage','wage_671_current_year_work_wage','wage_671_current_year_unspent'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_wage_671_work_performed','m_wage_671_total_contract_wage','m_wage_671_current_year_work_wage','m_wage_671_current_year_unspent'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۷۱'));console.log('Sistani deferred service wage issue 671: PASS (14 assertions)');
