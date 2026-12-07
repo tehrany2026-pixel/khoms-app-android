@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'shop_renovation_appreciation_657',shop_657_taxed_asset:'yes',shop_657_not_for_sale:'yes',shop_657_improvement_caused_gain:'yes',shop_657_renovation_appreciation:40,shop_657_improvement_funding:'current_income'};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,40);
+x=c.decide('property_asset',{...base,shop_657_improvement_funding:'taxed'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,shop_657_improvement_funding:'credit',shop_657_debt_unpaid_at_year_end:'yes',shop_657_debt_paid_next_year:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,shop_657_improvement_funding:'credit',shop_657_debt_unpaid_at_year_end:'yes',shop_657_debt_paid_next_year:'yes',shop_657_debt_payment_source:'taxed'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,shop_657_improvement_funding:'credit',shop_657_debt_unpaid_at_year_end:'yes',shop_657_debt_paid_next_year:'yes',shop_657_debt_payment_source:'current_income'});assert.equal(x.status,'taxable');assert.equal(x.base,40);
+x=c.decide('property_asset',{...base,shop_657_improvement_funding:'credit',shop_657_debt_unpaid_at_year_end:'no',shop_657_debt_paid_next_year:'yes',shop_657_debt_payment_source:'current_income'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,shop_657_taxed_asset:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,shop_657_not_for_sale:'no'});assert.equal(x.status,'review');
+for(const k of ['shop_657_taxed_asset','shop_657_not_for_sale','shop_657_improvement_caused_gain','shop_657_renovation_appreciation','shop_657_improvement_funding','shop_657_debt_unpaid_at_year_end','shop_657_debt_paid_next_year','shop_657_debt_payment_source'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_shop_657_taxed_asset','m_shop_657_not_for_sale','m_shop_657_improvement_caused_gain','m_shop_657_renovation_appreciation','m_shop_657_improvement_funding','m_shop_657_debt_unpaid_at_year_end','m_shop_657_debt_paid_next_year','m_shop_657_debt_payment_source'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۵۷'));console.log('Sistani shop renovation issue 657: PASS (24 assertions)');
