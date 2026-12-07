@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.162 Sistani issues 709-711 deferred debt and repayment coverage
+# Release validation trigger for v2.38.162 rerun with corrected cross-business selector patch
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
