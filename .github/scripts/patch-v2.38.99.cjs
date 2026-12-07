@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs');
+const path='app/src/main/assets/index.html';
+let html=fs.readFileSync(path,'utf8');
+const anchor="  function current(){var d=new Date();return {day:Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/86400000),minutes:d.getHours()*60+d.getMinutes()};}\n";
+if(html.split(anchor).length!==2)throw new Error('Income ledger current-time helper anchor mismatch');
+html=html.replace(anchor,anchor+"  function validClock(value){var m=String(value||'').match(/^(\\d{2}):(\\d{2})$/);return !!m&&Number(m[1])<=23&&Number(m[2])<=59;}\n");
+const oldGroup="if(!startISO||!startTime||!['yes','no'].includes(different)||!['yes','no'].includes(books)||!['yes','no'].includes(significant))";
+const newGroup="if(!startISO||!validClock(startTime)||!['yes','no'].includes(different)||!['yes','no'].includes(books)||!['yes','no'].includes(significant))";
+if(html.split(oldGroup).length!==2)throw new Error('Multi-business start-time validation anchor mismatch');
+html=html.replace(oldGroup,newGroup);
+const oldEmployed="if(!y.startISO||!y.workStartTime){addUnresolved(null,'برای فرد شاغل، تاریخ و ساعت واقعی شروع کسب‌وکار لازم است (مسائل ۵۶۳ و ۵۷۱).');}";
+const newEmployed="if(!y.startISO||!validClock(y.workStartTime)){addUnresolved(null,'برای فرد شاغل، تاریخ و ساعت معتبر شروع کسب‌وکار لازم است (مسائل ۵۶۳ و ۵۷۱).');}";
+if(html.split(oldEmployed).length!==2)throw new Error('Employed start-time validation anchor mismatch');
+html=html.replace(oldEmployed,newEmployed);
+fs.writeFileSync(path,html);
+console.log('Employed and multi-business fiscal periods now reject impossible start-time values.');
