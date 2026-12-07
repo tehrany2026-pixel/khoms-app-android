@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'commercial_timber_trees_663',tree_663_purchase_source:'current_income',tree_663_wood_trade_purpose:'yes',tree_663_period:'first',tree_663_sapling_purchase_cost:100,tree_663_annual_growth_value:20};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,120);assert(x.reason.includes('۶۶۳'));
+x=c.decide('property_asset',{...base,tree_663_period:'later',tree_663_initial_khums_paid:'yes'});assert.equal(x.status,'taxable');assert.equal(x.base,20);
+x=c.decide('property_asset',{...base,tree_663_period:'later',tree_663_initial_khums_paid:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,tree_663_purchase_source:'taxed'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,tree_663_wood_trade_purpose:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,tree_663_period:'later',tree_663_initial_khums_paid:'yes',tree_663_annual_growth_value:0});assert.equal(x.status,'excluded');
+for(const k of ['tree_663_purchase_source','tree_663_wood_trade_purpose','tree_663_period','tree_663_sapling_purchase_cost','tree_663_annual_growth_value','tree_663_initial_khums_paid'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_tree_663_purchase_source','m_tree_663_wood_trade_purpose','m_tree_663_period','m_tree_663_sapling_purchase_cost','m_tree_663_annual_growth_value','m_tree_663_initial_khums_paid'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۶۳'));console.log('Sistani commercial timber trees issue 663: PASS (18 assertions)');
