@@ -10,7 +10,7 @@ x=c.decide('claim',{amount:100,claim_income:'no',claim_collectible:'no',claim_ma
 x=c.decide('claim',{amount:100,claim_income:'yes'});assert.equal(x.status,'review');
 x=c.decide('claim',{amount:100,claim_income:'yes',claim_collectible:'no',claim_method:'cash',claim_cash:''});assert.equal(x.status,'review');
 x=c.decide('claim',{amount:'',claim_income:'yes',claim_collectible:'yes'});assert.equal(x.status,'review');
-for(const k of ['claim_cash_value','claim_is_income','claim_collectible_now','claim_method','claim_matured_income_lent_to_shia'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const [k,id] of [['claim_cash_value','m_claim_cash'],['claim_is_income','m_claim_income'],['claim_collectible_now','m_claim_collectible'],['claim_method','m_claim_method'],['claim_matured_income_lent_to_shia','m_claim_matured_income_lent_to_shia']])assert(h.includes("'"+k+"':'"+id+"'"),'persist '+k);
 for(const id of ['m_claim_cash','m_claim_income','m_claim_collectible','m_claim_method','m_claim_matured_income_lent_to_shia'])assert(h.includes('id=\\"'+id+'\\"'),'UI '+id);
 assert(h.includes('طلب درآمدی که در سر سال با مطالبه قابل وصول است'));assert(h.includes('مسئله ۷۱۶'));
 assert(h.includes("typeof v==='boolean'&&['claim_is_income','claim_collectible_now','claim_matured_income_lent_to_shia'"),'legacy claim booleans must migrate to yes/no');
