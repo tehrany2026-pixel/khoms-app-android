@@ -14,6 +14,16 @@ maybeOnce(specialTest,"r=c.decide('کفن',{kafan_social_status:'no',remaining_a
 maybeOnce(specialTest,"r=c.decide('کفن',{kafan_social_status:'no',remaining_at_year_end:true},100);assert.equal(r.status,'review');","r=c.decide('کفن',{kafan_purchase_source:'current_income',bought_with_current_year_income:true,kafan_used_for_deceased:'no',kafan_social_status:'no',kafan_used_as_ihram_or_prayer:'no',remaining_at_year_end:true},100);assert.equal(r.status,'review');");
 
 const legacyTest='.github/scripts/test-issue604-611-year-end-value-v2.38.34.cjs';
+const specialTest='.github/scripts/test-special-khums-763-795-v2.38.64.cjs';
+let specialSource=read(specialTest);
+const oldSpecialKafan="r=c.decide('کفن',{kafan_social_status:'yes',remaining_at_year_end:true},100);";
+const newSpecialKafan="const kafanBase={kafan_purchase_source:'current_income',bought_with_current_year_income:true,kafan_used_for_deceased:'no',kafan_used_as_ihram_or_prayer:'no',remaining_at_year_end:true};";
+if(specialSource.includes(oldSpecialKafan)){
+ const begin=specialSource.indexOf(oldSpecialKafan),end=specialSource.indexOf("r=c.decide('mixed_halal_haram',{special_case:'unknown_both'},100);",begin);
+ if(end<0)throw new Error('Special Khums kafan test block end not found');
+ const revised=newSpecialKafan+"\nr=c.decide('کفن',{...kafanBase,kafan_social_status:'yes'},100);assert.equal(r.status,'excluded');\nr=c.decide('کفن',{...kafanBase,kafan_social_status:'no',kafan_year_end_value:200},100);assert.equal(r.status,'taxable');assert.equal(r.base,200);\nr=c.decide('کفن',{...kafanBase,kafan_social_status:'no'},100);assert.equal(r.status,'review');\n";
+ specialSource=specialSource.slice(0,begin)+revised+specialSource.slice(end);write(specialTest,specialSource);
+}else if(!specialSource.includes(newSpecialKafan))throw new Error('Unrecognized special Khums kafan regression fixture');
 let legacySource=read(legacyTest);
 const oldKafanMarker="r=decide('کفن',{kafan_social_status:'yes',remaining_at_year_end:true,kafan_year_end_value:1000});";
 const newKafanMarker="const kafanBase={kafan_purchase_source:'current_income',bought_with_current_year_income:true,kafan_used_for_deceased:'no',kafan_used_as_ihram_or_prayer:'no',remaining_at_year_end:true,kafan_year_end_value:1000};";
