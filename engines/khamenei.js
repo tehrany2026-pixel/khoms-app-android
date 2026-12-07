@@ -12,6 +12,13 @@
 function amount(value) {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
 }
+function capitalNeedGate(input) {
+  if (input && input.livingNeedAfterKhums === 'insufficient')
+    return { status: 'excluded', code: 'capital_livelihood_exception', khumsBase: 0, khums: 0, note: 'طبق استثنای سرمایه، اگر با پرداخت خمس هزینه زندگی متناسب با شأن تأمین نشود، اصل سرمایه مشمول این محاسبه نیست.' };
+  if (!input || input.livingNeedAfterKhums !== 'sufficient')
+    return review('capital_livelihood_uncertain', 'کفایت سرمایه باقی‌مانده پس از پرداخت خمس برای هزینه زندگی متناسب با شأن باید مشخص شود.');
+  return null;
+}
 function review(code, message) {
   return { status: 'review', code, message, khumsBase: null, khums: null };
 }
@@ -27,7 +34,8 @@ function taxable(code, base, note) {
  * 194-200, and relevant inventory questions.
  */
 function circulatingCapital(input) {
-  if (!input || input.fundedByIncome !== true) return review('capital_source', 'منشأ سرمایه در گردش باید درآمد کسبِ مشمول خمس باشد.');
+  if (!input || input.fundedByIncome !== true) return input && input.fundedByIncome === false ? { status: 'excluded', code: 'non_income_capital', khumsBase: 0, khums: 0, note: 'اصل سرمایه از درآمد کسب تأمین نشده و در این شاخه محاسبه نمی‌شود.' } : review('capital_source', 'منشأ سرمایه در گردش باید درآمد کسبِ مشمول خمس باشد.');
+  const needGate = capitalNeedGate(input); if (needGate) return needGate;
   const value = amount(input.marketableValueAtYearEnd);
   if (value === null) return review('marketable_value', 'ارزش قابل فروش سرمایه در گردش در سررسید ثبت نشده است.');
   if (input.hasBuyer !== true) return review('buyer_availability', 'وجود خریدار در سررسید احراز نشده است.');
@@ -44,7 +52,10 @@ function circulatingCapital(input) {
  * after inflation is income of sale year. Official book, lines 182-184, 223-227.
  */
 function fixedCapital(input) {
-  if (!input || input.fundedByIncome !== true) return review('capital_source', 'منشأ سرمایه ثابت باید مشخص شود.');
+  if (!input) return review('capital_source', 'منشأ سرمایه ثابت باید مشخص شود.');
+  if (input.fundedByIncome !== true && input.fundedByIncome !== false) return review('capital_source', 'منشأ سرمایه ثابت باید مشخص شود.');
+  const needGate = capitalNeedGate(input); if (needGate) return needGate;
+  if (input.fundedByIncome === false && input.firstYearAfterPurchase === true) return review('fixed_non_income_basis', 'برای سرمایه ثابت خریداری‌شده با مال غیر درآمدی، ارزش افزوده پس از فروش و کسر تورم بررسی می‌شود؛ ارزش مبنا و وضعیت فروش را تکمیل کنید.');
   if (input.firstYearAfterPurchase === true) {
     const value = amount(input.marketableValueAtYearEnd);
     if (value === null) return review('marketable_value', 'ارزش قابل فروش در نخستین سررسید پس از خرید لازم است.');
@@ -55,7 +66,7 @@ function fixedCapital(input) {
   const cost = amount(input.originalTaxedCost);
   const inflation = amount(input.inflationAdjustment);
   if (sale === null || cost === null || inflation === null) return review('sale_basis', 'مبلغ فروش، اصل سرمایه مخمّس و تعدیل تورم باید مشخص شوند.');
-  return taxable('fixed_sale', Math.max(0, sale - cost - inflation), 'افزایش واقعی در سال فروش پس از کسر اصل سرمایه و تورم.');
+  return taxable('fixed_sale', Math.max(0, sale - cost - inflation), 'افزایش واقعی در سال فروش پس از کسر اصل سرمایه و تورم؛ برای مال غیر درآمدی نیز فقط افزایش واقعی فروش وارد درآمد سال فروش می‌شود.');
 }
 
 /**
