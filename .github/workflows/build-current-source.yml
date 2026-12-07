@@ -154,28 +154,7 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: |
-            set -e
-            test -s previous-release/app-release.apk
-            adb install previous-release/app-release.apk
-            adb shell dumpsys package ir.khoms.app | grep -F 'versionName=2.38.86'
-            adb install -r android/app/build/outputs/apk/release/app-release.apk
-            adb shell am start -W -n ir.khoms.app/.MainActivity
-            adb shell dumpsys package ir.khoms.app | grep -F 'versionName=2.38.87'
-            sleep 10
-            APP_PID=$(adb shell pidof ir.khoms.app | tr -d '\r' | tr -d ' ')
-            if [ -z "$APP_PID" ]; then
-              APP_PID=$(adb shell ps -A | awk '$NF=="ir.khoms.app" {print $2; exit}' | tr -d '\r')
-            fi
-            if [ -z "$APP_PID" ]; then
-              adb logcat -d -t 2500 > /tmp/khoms-logcat.txt
-              tail -n 250 /tmp/khoms-logcat.txt
-              echo "Application process did not stay alive after launch" >&2
-              exit 1
-            fi
-            adb logcat -d --pid="$APP_PID" -t 2500 > /tmp/khoms-logcat.txt
-            ! grep -E 'FATAL EXCEPTION|Fatal signal' /tmp/khoms-logcat.txt
-            adb shell ps -A | grep -F 'ir.khoms.app'
+          script: bash .github/scripts/smoke-test-android.sh
       - name: Package exact tested source
         run: |
           mkdir -p audit-source
