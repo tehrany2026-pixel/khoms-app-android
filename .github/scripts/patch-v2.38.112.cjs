@@ -56,3 +56,5 @@ if(fs.existsSync(audit)){
  write(audit,a+'\n\n## اصلاح تکمیلی نسخه ۲٫۳۸٫۱۱۲\nدر مسیر هدیه و انتقال اعتباری (مسائل ۵۸۴–۵۸۵ و ۶۲۲–۶۲۳)، سه شاخهٔ محاسبه که در نبود مبلغ معتبر می‌توانستند پایهٔ صفر صادر کنند، اکنون به وضعیت بررسی ارجاع می‌شوند. آزمون رگرسیون مستقل برای مبلغ خالی، صفر و مبالغ معتبر افزوده شده است. این اصلاح به‌تنهایی به معنی تکمیل کل فصل خمس نیست.\n');
 }
 console.log('Applied v2.38.112 gift amount guard and release metadata.');
+
+// v2.38.112 source patch: safe to re-run only on a fresh base-source extraction.
