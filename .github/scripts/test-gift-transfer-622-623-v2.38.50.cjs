@@ -3,13 +3,13 @@ const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 const a=html.indexOf("    gift: { title:"),b=html.indexOf("    inheritance: {",a);assert.ok(a>=0&&b>a);
 const rule=vm.runInNewContext('({'+html.slice(a,b).trim().replace(/,$/,'')+'}).gift');
 function d(m){return rule.decide(m);}
-let r=d({gift_role:'recipient',gift_transfer_mode:'cash_goods',gift_receipt_status:'yes',gift_remaining_status:'yes',amount:3000});assert.equal(r.status,'taxable');
+let r=d({gift_role:'recipient',gift_transfer_mode:'cash_goods',gift_receipt_status:'yes',gift_remaining_status:'yes',gift_use_kind:'cash_or_other',amount:3000});assert.equal(r.status,'taxable');
 r=d({gift_role:'recipient',gift_transfer_mode:'credit_transfer',gift_credit_withdrawn:'no',gift_credit_used_for_purchase:'no'});assert.equal(r.status,'excluded');
 r=d({gift_role:'recipient',gift_transfer_mode:'gift_card',gift_credit_withdrawn:'no',gift_credit_used_for_purchase:'no'});assert.equal(r.status,'excluded');
-r=d({gift_role:'recipient',gift_transfer_mode:'credit_transfer',gift_credit_used_for_purchase:'yes',gift_credit_purchase_remaining:'yes',amount:3000});assert.equal(r.status,'taxable');assert.equal(r.base,3000);
+r=d({gift_role:'recipient',gift_transfer_mode:'credit_transfer',gift_credit_used_for_purchase:'yes',gift_credit_purchase_remaining:'yes',gift_credit_use_kind:'cash_or_other',amount:3000});assert.equal(r.status,'taxable');assert.equal(r.base,3000);
 r=d({gift_role:'recipient',gift_transfer_mode:'gift_card',gift_credit_used_for_purchase:'yes',gift_credit_purchase_remaining:'no',gift_credit_purchase_mouna:'yes',amount:3000});assert.equal(r.status,'excluded');
 r=d({gift_role:'recipient',gift_transfer_mode:'gift_card',gift_credit_used_for_purchase:'yes',gift_credit_purchase_remaining:'no',gift_credit_purchase_mouna:'no',amount:3000});assert.equal(r.status,'taxable');
-r=d({gift_role:'recipient',gift_transfer_mode:'credit_transfer',gift_credit_used_for_purchase:'no',gift_credit_withdrawn:'yes',gift_receipt_status:'yes',gift_remaining_status:'yes',amount:3000});assert.equal(r.status,'taxable');
+r=d({gift_role:'recipient',gift_transfer_mode:'credit_transfer',gift_credit_used_for_purchase:'no',gift_credit_withdrawn:'yes',gift_receipt_status:'yes',gift_remaining_status:'yes',gift_use_kind:'cash_or_other',amount:3000});assert.equal(r.status,'taxable');
 r=d({gift_role:'donor',gift_transfer_mode:'credit_transfer',gift_donor_source:'taxed_money'});assert.equal(r.status,'excluded');
 r=d({gift_role:'donor',gift_transfer_mode:'gift_card',gift_donor_source:'current_income',gift_donor_within_shan:'yes',gift_recipient_spent_before_year_end:'yes',gift_donor_permission:'yes'});assert.equal(r.status,'excluded');
 r=d({gift_role:'donor',gift_transfer_mode:'credit_transfer',gift_donor_source:'current_income',gift_donor_within_shan:'yes',gift_recipient_spent_before_year_end:'no',gift_donor_retrievable:'no'});assert.equal(r.status,'excluded');
