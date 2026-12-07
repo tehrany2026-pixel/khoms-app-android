@@ -9,7 +9,7 @@ const test=`
    route another marja through the Sistani rules or calculator. */
 const marjaProfilesStart=html.indexOf('var MARJA_PROFILES = [');
 const marjaProfilesEnd=html.indexOf('\\nfunction marjaProfileFor',marjaProfilesStart);
-const marjaProfileFnStart=marjaProfilesEnd+'\\nfunction '.length;
+const marjaProfileFnStart=marjaProfilesEnd;
 const marjaProfileFnEnd=html.indexOf('\\nfunction marjaOptions',marjaProfileFnStart);
 const ruleFnStart=html.indexOf('function ruleFor(marja, type)');
 const ruleFnEnd=html.indexOf('\\nfunction sourceRegistry',ruleFnStart);
