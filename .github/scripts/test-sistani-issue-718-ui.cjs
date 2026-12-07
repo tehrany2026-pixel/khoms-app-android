@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const a=html.indexOf("family_loan: { title:");
+assert.ok(a>=0,'Sistani family loan rule exists');
+const b=html.indexOf("},",a);
+const rule=html.slice(a,b>0?b:a+5000);
+assert.ok(rule.includes('var base=prior;'),'only prior-year contributions are immediately taxable');
+assert.ok(!rule.includes('matured==='),'current-year maturity must not increase issue 718 base');
+assert.ok(!html.includes('m_family_loan_current_claim_year_matured'),'obsolete maturity UI input removed');
+assert.ok(rule.includes('بخش باقی‌مانده قرض واقعی صندوق'),'loan balance excluded from income');
+assert.ok(rule.includes('اقساط سال جاری درآمد همین سال'),'current-year installments remain current-year income');
+console.log('Sistani issue 718 UI regression: PASS (5 assertions)');
