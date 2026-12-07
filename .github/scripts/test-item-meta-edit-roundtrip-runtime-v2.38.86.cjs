@@ -14,11 +14,11 @@ fields={ym:{value:'آیت‌الله خامنه‌ای'},yt:{value:'۱۴۰۵'},y
 fields={};for(const id of Object.values(meta))fields[id]={type:'text',value:'100',checked:true};
 Object.assign(fields,{it:{value:'gift',scrollIntoView(){}},ia:{value:'1000'},in:{value:'هدیه آزمایشی'},incomeOwnedDate:{value:'۱۴۰۵/۰۱/۰۱'},incomeKind:{value:'business'},incomeBusinessLine:{value:'درآمد آزمایشی'},m_pledge_from_current_income:{type:'checkbox',value:'on',checked:true}});
 ctx.addItem();assert.equal(year.items.length,1,'gift item saved');const item=year.items[0];
-for(const k of ['gift_receipt_status','gift_remaining_status','gift_spent_as_mouna','gift_role','gift_transfer_mode'])assert.equal(item.meta[k],'100',`gift field ${k} saved`);
+for(const k of ['gift_receipt_status','gift_remaining_status','gift_spent_as_mouna','gift_role','gift_transfer_mode','gift_use_kind','gift_need_end_status','gift_credit_use_kind','gift_credit_need_end_status'])assert.equal(item.meta[k],'100',`gift field ${k} saved`);
 assert.equal(item.meta.pledge_from_current_income,true,'checkbox metadata saved as boolean');
 fields={};for(const id of Object.values(meta))fields[id]={type:'text',value:'',checked:false};
 Object.assign(fields,{it:{value:'',scrollIntoView(){}},ia:{value:''},in:{value:''},incomeOwnedDate:{value:''},incomeKind:{value:''},incomeBusinessLine:{value:''},m_pledge_from_current_income:{type:'checkbox',value:'on',checked:false}});
 ctx.startEditItem(item.id);
-for(const k of ['gift_receipt_status','gift_remaining_status','gift_spent_as_mouna','gift_role','gift_transfer_mode'])assert.equal(fields[meta[k]].value,'100',`gift field ${k} restored in edit form`);
+for(const k of ['gift_receipt_status','gift_remaining_status','gift_spent_as_mouna','gift_role','gift_transfer_mode','gift_use_kind','gift_need_end_status','gift_credit_use_kind','gift_credit_need_end_status'])assert.equal(fields[meta[k]].value,'100',`gift field ${k} restored in edit form`);
 assert.equal(fields.m_pledge_from_current_income.checked,true,'checkbox metadata restored in edit form');
 console.log('Item metadata edit round-trip: PASS (gift details and checkbox state persisted and restored)');
