@@ -118,15 +118,60 @@ function deductibleDebt(input) {
   if (input.kind === 'living_expense') {
     if (input.createdAfterFirstIncome === true && input.createdInCurrentYear === true)
       return { status: 'deductible', code: 'current_year_living_debt', deduction: value, note: 'بدهی مؤونه سال جاری پس از اولین درآمد سال قابل کسر است.' };
-    if (input.paidWithinFiveDaysAfterYearEnd === true)
-      return { status: 'deductible', code: 'five_day_payment_window', deduction: value, note: 'بدهی مؤونه با رعایت مهلت پنج روز پس از سررسید پرداخت شده است.' };
+    if (input.priorYearLivingExpense === true && input.paidWithinFiveDaysAfterYearEnd === true)
+      return { status: 'deductible', code: 'five_day_payment_window', deduction: value, note: 'بدهی مؤونه سال قبل با رعایت مهلت پنج روز پس از سررسید پرداخت شده است.' };
     return review('living_debt_timing', 'زمان ایجاد بدهی و پرداخت نسبت به اولین درآمد و سررسید سال باید بررسی شود.');
   }
   return review('debt_kind', 'نوع بدهی در دامنه قواعد خودکار این نسخه نیست.');
 }
 
+/**
+ * Gifts and inheritances: the principal is not treated as annual business
+ * income. A sham transfer intended to evade an already-due khums is not
+ * accepted. Appreciation held for trade is kept in review until the sale
+ * facts and applicable precaution are established.
+ */
+function giftOrInheritance(input) {
+  if (!input || !['gift', 'inheritance'].includes(input.kind))
+    return review('gift_inheritance_kind', 'مشخص کنید مال هدیه است یا ارث.');
+  if (input.shamTransferForKhumsEvasion === true)
+    return review('sham_transfer', 'بخشش صوری برای فرار از خمس، خمس واجب را ساقط نمی‌کند؛ بدهی پیشین باید جداگانه بررسی شود.');
+  if (input.sourceHadUnpaidKhums === true)
+    return review('inherited_prior_liability', 'اگر خمس به خود مال پیش از انتقال تعلق گرفته باشد، وضعیت بدهی قبلی باید روشن شود.');
+  if (input.heldForTrade === true && input.appreciationExists === true)
+    return review('trade_appreciation_precaution', 'افزایش قیمت مال هدیه یا ارث که به قصد تجارت نگهداری شده، پس از فروش نیازمند بررسی احتیاط واجب است.');
+  return { status: 'excluded', code: input.kind === 'gift' ? 'gift_principal' : 'inheritance_principal',
+    khumsBase: 0, khums: 0, note: 'اصل هدیه یا ارث، با رعایت نبودن خمسِ بدهیِ قبلی و نبودن انتقال صوری، در این شاخه درآمد کسب محسوب نمی‌شود.' };
+}
+
+/**
+ * Insurance proceeds: ordinary contractual compensation paid to the insured
+ * is excluded under the cited istifta; reimbursement of a medical expense
+ * originally paid from current-year income is treated as restored income.
+ * Other policy structures are deliberately sent to review.
+ */
+function insuranceReceipt(input) {
+  if (!input || !['contractual_compensation', 'medical_expense_reimbursement', 'other'].includes(input.kind))
+    return review('insurance_kind', 'نوع دریافتی بیمه باید مشخص شود.');
+  const value = amount(input.amount);
+  if (value === null) return review('insurance_amount', 'مبلغ دریافتی بیمه معتبر نیست.');
+  if (input.kind === 'contractual_compensation')
+    return { status: 'excluded', code: 'insurance_compensation', khumsBase: 0, khums: 0,
+      note: 'وجه جبران خسارت پرداختی شرکت بیمه به بیمه‌شده، طبق استفتای مربوط، خمس ندارد.' };
+  if (input.kind === 'medical_expense_reimbursement') {
+    if (input.originalExpensePaidFromCurrentYearIncome !== true)
+      return review('insurance_medical_source', 'باید روشن شود هزینه درمان از درآمد همان سال پرداخت شده است یا خیر.');
+    if (input.remainsAtYearEnd !== true && input.remainsAtYearEnd !== false)
+      return review('insurance_medical_balance', 'ماندن یا مصرف شدن مبلغ تا سر سال باید مشخص شود.');
+    return input.remainsAtYearEnd
+      ? taxable('insurance_medical_reimbursement', value, 'بازپرداخت هزینه‌ای که از درآمد سال پرداخت شده و تا سر سال باقی مانده، درآمدِ مصرف‌نشده محسوب می‌شود.')
+      : { status: 'excluded', code: 'insurance_medical_spent', khumsBase: 0, khums: 0, note: 'مبلغ بازپرداخت‌شده تا سر سال در هزینه‌های زندگی مصرف شده است.' };
+  }
+  return review('insurance_other', 'نوع قرارداد یا دریافتی بیمه در قواعد خودکار این نسخه پوشش داده نشده است.');
+}
+
 function calculateKhamenei(input) {
-  if (!input || !Array.isArray(input.incomes) || !Array.isArray(input.expenses))
+  if (!input || !Array.isArray(input.incomes) || !Array.isArray(input.expenses) || (input.debts !== undefined && !Array.isArray(input.debts)))
     return review('annual_ledger', 'دفتر درآمد و هزینه کامل نیست.');
   let income = 0, expenses = 0;
   for (const row of input.incomes) {
@@ -150,4 +195,4 @@ function calculateKhamenei(input) {
   return taxable('annual_income', base, 'محاسبه دفتر درآمد پس از کسر مؤونه و بدهی‌های واجد شرایط؛ سرمایه و دارایی‌های خاص باید جداگانه محاسبه شوند.');
 }
 
-module.exports = { calculateKhamenei, circulatingCapital, fixedCapital, shares, deductibleDebt };
+module.exports = { calculateKhamenei, circulatingCapital, fixedCapital, shares, deductibleDebt, giftOrInheritance, insuranceReceipt };
