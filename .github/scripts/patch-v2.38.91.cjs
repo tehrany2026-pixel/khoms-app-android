@@ -27,7 +27,7 @@ const helper=`function khomsFiscalFoundationReviewReasons(a, fiscalProfile){
 }
 `;
 html=html.replace(anchor,helper+anchor);
-const start=html.indexOf(' a.complete=true;a.reviewReasons=[];');
+const start=html.indexOf('a.complete=true;a.reviewReasons=[];');
 const endToken='a.reviewRequired=a.reviewReasons.length>0;';
 const end=html.indexOf(endToken,start);
 if(start<0||end<0)throw new Error('Foundation review decision block not found');
