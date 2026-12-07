@@ -1,29 +1,36 @@
-# Khoms App
+# برنامه محاسبه خمس
 
-**Source version:** 2.38.104  
-**Android versionCode:** 150  
-**Sistani rule-audit version:** 2.38.104
+**نسخه سورس:** 2.38.123  
+**نسخه اندروید:** versionCode 169 · minSdk 23 · targetSdk 35  
+**آخرین ساخت کامل موفق:** [GitHub Actions #201](https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47788528102)
 
-Latest successful full validation and installable builds: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47765026376
+## وضعیت ساخت و آزمون
 
-## Verified build
-- Signed Android release APK; signature verification passed.
-- Previous signed release upgraded, latest APK installed, and app launched successfully in the Android emulator.
-- Windows installer and portable application builds succeeded.
-- CI validation: source verification and all 78 regression test files passed; signed APK signature check and Android upgrade/install/launch smoke test passed; Windows installer and portable EXE built successfully.
+- APK انتشار اندروید با کلید انتشار امضا شد و بررسی امضا موفق بود.
+- نصب و اجرای APK روی شبیه‌ساز Android انجام شد؛ ارتقا از نسخه 2.38.87 به 2.38.123 موفق بود و برنامه بدون خطای مهلک اجرا شد.
+- نسخه ویندوز شامل فایل نصب Setup و فایل قابل‌حمل Portable ساخته شد.
+- اعتبارسنجی سورس و ۱۰۲ فایل آزمون رگرسیون موفق شدند.
+- آزمون مستقل موتور آزمایشی آیت‌الله خامنه‌ای نیز موفق است؛ این موتور هنوز به محاسبه قطعی برنامه متصل نشده است.
 
-## Latest verified changes
-- Sistani fiscal foundation now persists 17 answers and revalidates approval whenever the selected fiscal profile or calendar changes.
-- Issues 560–562: guardian responsibility is handled for minor, insane and legally restricted safih owners when the guardian's authority and the selected-marja match are confirmed. Unclear authority or a different marja remains blocked for human review.
-- Cash and installment receipts record the actual guardian as payer when the Sistani audit assigns payment responsibility to a guardian.
-- Issue 577: lunar-calendar confirmation is required before a definitive result.
-- Issue 582: early payment is supported in the income ledger; a user-confirmed balance known to remain unused through year-end is included immediately with a wajib-precaution payment label.
-- Issue 580: a non-negligent doubt about the arrival of the khums year can use the presumption that the year has not elapsed; negligent or unclear cases remain under review.
-- The previous fiscal-foundation persistence bug was fixed; all 17 keys are verified as unique, nonempty strings.
+## اصلاحات نسخه 2.38.123
 
-## Important limitations
-The Sistani calculation engine remains **partially verified**, not fully complete. Special cases such as changing the khums year, death before year-end, and khums/zakat overlap (issues 578–579, 581 and 583) remain conservatively routed to human review until their full calculations and payment reconciliation are implemented and tested.
+- اتصال دارایی خریداری‌شده از درآمد همان سال به دفتر درآمد و کنترل منبع خرید.
+- تکمیل مسیر کفن بر پایه مسائل ۶۱۱ و ۶۳۴؛ پاسخ‌های نامعلوم یا فروض نیازمند بررسی، نتیجه قطعی نمی‌گیرند.
+- کنترل تاریخ خرید دارایی: تاریخ نامعتبر، آینده، خارج از دوره یا خرید در همان روز درآمد به محاسبه خودکار راه داده نمی‌شود؛ ترتیب زمانی نامعلوم به بررسی ارجاع می‌شود.
+- رفع مسیر ثبت کفن و اتصال آن به درآمد، بدون اتکا به متغیر تعریف‌نشده در فرم ثبت قلم.
 
-Other marja profiles are not yet independently verified as complete automatic engines. Khamenei has isolated unit tests, but that does not mean the profile is fully integrated or approved. Other marja folders must remain safely blocked where their calculation rules are incomplete.
+## دامنه فقهی و محدودیت‌ها
 
-Real-device installation and tests on the user's phone and Windows computer remain necessary. Microphone, notifications, printing, backup/restore, and qualified jurisprudential review must still be checked before the product can be called fully approved.
+- موتور آیت‌الله سیستانی شامل ۵۱ قاعده ثبت‌شده و آزمون‌های متعدد است، اما هنوز همه مسائل و فروعات رساله را پوشش نمی‌دهد؛ بنابراین این نسخه را نباید «تأیید نهایی همه احکام خمس» دانست.
+- موتور محاسبه سایر مراجع مستقل و مسدود باقی می‌ماند تا منابع و قواعد هر مرجع جداگانه استخراج و آزموده شود. قواعد یک مرجع به مرجع دیگر تعمیم داده نمی‌شود.
+- آزمون شبیه‌ساز جای آزمون روی گوشی واقعی را نمی‌گیرد. میکروفون، اعلان‌ها، چاپ، پشتیبان‌گیری/بازیابی و نگهداری داده‌ها باید روی دستگاه کاربر نیز آزمایش شوند.
+- تأیید نهایی صحت فقهی نیازمند بازبینی متخصص واجد صلاحیت است.
+
+## خروجی‌های انتشار
+
+در صفحه اجرای [GitHub Actions #201](https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47788528102)، بخش Artifacts:
+- `khoms-android-release-v2.38.123`
+- `khoms-windows-v2.38.123`
+- `khoms-tested-source-v2.38.123`
+
+**ترتیب ادامه پروژه:** ابتدا تکمیل و ممیزی مستقل موتور سیستانی؛ فقط پس از آن، تکمیل جداگانه سایر مراجع.
