@@ -40,7 +40,7 @@ const validationNote = [
   '- Unit coverage includes the official numeric example and a UI regression test.',
   '- Official sources: https://www.sistani.org/persian/book/26576/6388/ ; https://www.sistani.org/persian/book/26576/6389/ ; https://www.sistani.org/persian/book/26576/6390/.',
   ''
-].join('\\n');
+].join('\n');
 for(const p of ['engines/VALIDATION_SCOPE.md','AUDIT_GAPS_FA.md']) {
  const s=read(p);
  if(!s.includes('Sistani issue 718 correction — v2.38.169')&&!s.includes('اصلاح و اتصال مسئله ۷۱۸ در نسخه ۲٫۳۸٫۱۶۹'))
