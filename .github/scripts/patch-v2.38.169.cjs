@@ -30,7 +30,17 @@ if(!html.includes(obsoleteMap))throw new Error('Obsolete issue 718 input mapping
 html=html.replace(obsoleteMap,'');
 write(htmlPath,html);
 
-const validationNote=\`\n\n## Sistani issue 718 correction — v2.38.169\n\n- Official issue 718 example: only prior-year contributions are immediately taxable (1,200,000); current-year contributions (600,000) remain current-year income and 8,200,000 is an actual interest-free loan.\n- Corrected both the isolated engine and production UI; removed the unnecessary current-year maturity question.\n- Unit coverage includes the official numeric example and a UI regression test.\n- Official sources: https://www.sistani.org/persian/book/26576/6388/ ; https://www.sistani.org/persian/book/26576/6389/ ; https://www.sistani.org/persian/book/26576/6390/.\n\`;
+const validationNote = [
+  '',
+  '',
+  '## Sistani issue 718 correction — v2.38.169',
+  '',
+  '- Official issue 718 example: only prior-year contributions are immediately taxable (1,200,000); current-year contributions (600,000) remain current-year income and 8,200,000 is an actual interest-free loan.',
+  '- Corrected both the isolated engine and production UI; removed the unnecessary current-year maturity question.',
+  '- Unit coverage includes the official numeric example and a UI regression test.',
+  '- Official sources: https://www.sistani.org/persian/book/26576/6388/ ; https://www.sistani.org/persian/book/26576/6389/ ; https://www.sistani.org/persian/book/26576/6390/.',
+  ''
+].join('\\n');
 for(const p of ['engines/VALIDATION_SCOPE.md','AUDIT_GAPS_FA.md']) {
  const s=read(p);
  if(!s.includes('Sistani issue 718 correction — v2.38.169')&&!s.includes('اصلاح و اتصال مسئله ۷۱۸ در نسخه ۲٫۳۸٫۱۶۹'))
