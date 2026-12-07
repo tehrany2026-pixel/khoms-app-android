@@ -1,23 +1,28 @@
 # Khoms App
 
-**Source version:** 2.38.77  
-**Android versionCode:** 123
+**Source version:** 2.38.87  
+**Android versionCode:** 133  
+**Sistani rule-audit version:** 2.38.103
 
-Latest successful CI: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47483354321
+Latest successful full validation and installable builds: https://github.com/tehrany2026-pixel/khoms-app-android/actions/runs/47741349449
 
 ## Verified build
-- Signed Android release APK; signature verified with apksigner.
-- Installed and launched on Android 35 emulator; version 2.38.77 confirmed; app process observed; no fatal crash.
-- Windows Setup and Portable builds succeeded.
-- Source validation and all 47 regression tests passed.
+- Signed Android release APK; signature verification passed.
+- Previous signed release upgraded, latest APK installed, and app launched successfully in the Android emulator.
+- Windows installer and portable application builds succeeded.
+- Full source validation and 79 automated PASS checks completed across the Android and Windows jobs.
 
-## v2.38.77 changes
-- Added a Sistani-only saved 12-question fiscal-foundation screening for issues 560–583.
-- Special/uncertain answers and inconsistencies with the saved fiscal-year profile are routed to human review.
-- Unresolved review blocks cash payment and installment creation.
-- This is a conservative screening gate, not full automatic implementation of all issues 560–583.
+## Latest verified changes
+- Sistani fiscal foundation now persists 16 answers and revalidates approval whenever the selected fiscal profile or calendar changes.
+- Issues 560–562: guardian responsibility is handled for minor, insane and legally restricted safih owners when the guardian's authority and the selected-marja match are confirmed. Unclear authority or a different marja remains blocked for human review.
+- Cash and installment receipts record the actual guardian as payer when the Sistani audit assigns payment responsibility to a guardian.
+- Issue 577: lunar-calendar confirmation is required before a definitive result.
+- Issue 580: a non-negligent doubt about the arrival of the khums year can use the presumption that the year has not elapsed; negligent or unclear cases remain under review.
+- The previous fiscal-foundation persistence bug was fixed; all 16 keys are verified as unique, nonempty strings.
 
 ## Important limitations
-The Sistani calculation engine is partial and conservative. Other marja profiles do not have independently verified complete calculation engines. Unresolved or incomplete cases must remain marked for human review and must not be presented as definitive rulings.
+The Sistani calculation engine remains **partially verified**, not fully complete. Special cases such as changing the khums year, death before year-end, early payment, and khums/zakat overlap (issues 578–579 and 581–583) remain conservatively routed to human review until their full calculations and payment reconciliation are implemented and tested.
+
+Other marja profiles are not yet independently verified as complete automatic engines. Khamenei has isolated unit tests, but that does not mean the profile is fully integrated or approved. Other marja folders must remain safely blocked where their calculation rules are incomplete.
 
 Real-device installation and tests on the user's phone and Windows computer remain necessary. Microphone, notifications, printing, backup/restore, and qualified jurisprudential review must still be checked before the product can be called fully approved.
