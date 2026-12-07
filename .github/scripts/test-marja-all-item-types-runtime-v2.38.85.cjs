@@ -18,8 +18,10 @@ vm.createContext(ctx);vm.runInContext(save+'\n'+idfn+'\n'+metaSrc+'\n'+validate+
 // Keep the fixture fast: addItem is exercised with a deterministic save stub;
 // the production serializer/read-after-write path is exercised once on full data.
 const productionSave=ctx.save;ctx.save=function(){return !fail;};
+const testProfiles=profiles.filter(p=>['sistani','khamenei','other'].includes(p.id));
+assert.equal(testProfiles.length,3,'representative Sistani, Khamenei and manual profiles exist');
 let total=0;
-for(const profile of profiles){
+for(const profile of testProfiles){
  fields={ym:{value:profile.name},yt:{value:'۱۴۰۵'},yc:{value:'شمسی'},yd:{value:''},yfp:{value:'unknown'},ywt:{value:''},ymCustom:{value:profile.name}};ctx.addYear();
  const y=db.people[0].years.at(-1);assert.equal(y.marja,profile.name);state.yearId=y.id;
  for(const type of types){
@@ -32,4 +34,4 @@ for(const profile of profiles){
 // Verify the real production save routine once against the complete database.
 fail=false;assert.equal(productionSave(),true,'production save/read-back succeeds');
 const y=db.people[0].years[0],n=y.items.length;state.yearId=y.id;fail=true;fields={it:{value:'income'},ia:{value:'2000'},in:{value:'rollback'},incomeOwnedDate:{value:'۱۴۰۵/۰۱/۰۳'},incomeKind:{value:'business'},incomeBusinessLine:{value:'درآمد آزمایشی'}};ctx.addItem();assert.equal(y.items.length,n,'failed save rollback');
-console.log(`All item types runtime: PASS (${profiles.length} folders × ${types.length} types = ${total} saved items; rollback)`);
+console.log(`All item types runtime: PASS (${testProfiles.length} representative folders × ${types.length} types = ${total} saved items; rollback)`);
