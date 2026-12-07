@@ -21,6 +21,12 @@ once(html,"'gift_remaining_status':'m_gift_remaining_status','gift_spent_as_moun
 // Missing-amount guard tests must identify a cash/other gift so they reach the amount validation branch.
 // Existing gift-transfer tests now state whether the retained gift is cash/other or a household asset.
 // Include the new gift-use answers in item save/edit round-trip coverage.
+// Align the emulator smoke-test assertion with this release.
+const smokeVersionTest='.github/scripts/test-smoke-version-v2.38.124.cjs';
+once(smokeVersionTest,'versionName=2.38.125','versionName=2.38.126');
+once(smokeVersionTest,'versionName=2.38.124','versionName=2.38.125');
+once(smokeVersionTest,"versionCode 171; versionName '2.38.125'","versionCode 172; versionName '2.38.126'");
+once(smokeVersionTest,"pkg.version,'2.38.125'","pkg.version,'2.38.126'");
 const metaRoundTripTest='.github/scripts/test-item-meta-edit-roundtrip-runtime-v2.38.86.cjs';
 replaceCount(metaRoundTripTest,"['gift_receipt_status','gift_remaining_status','gift_spent_as_mouna','gift_role','gift_transfer_mode']","['gift_receipt_status','gift_remaining_status','gift_spent_as_mouna','gift_role','gift_transfer_mode','gift_use_kind','gift_need_end_status','gift_credit_use_kind','gift_credit_need_end_status']",2);
 const giftTransferTest='.github/scripts/test-gift-transfer-622-623-v2.38.50.cjs';
