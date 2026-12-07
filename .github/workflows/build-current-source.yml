@@ -139,9 +139,9 @@ jobs:
       - name: Download previously signed release APK for upgrade test
         uses: actions/download-artifact@v4
         with:
-          name: khoms-android-release-v2.38.86
+          name: khoms-android-release-v2.38.87
           repository: ${{ github.repository }}
-          run-id: 47498459031
+          run-id: 47738906369
           github-token: ${{ github.token }}
           path: previous-release
       - name: Install and launch signed release APK in Android emulator
