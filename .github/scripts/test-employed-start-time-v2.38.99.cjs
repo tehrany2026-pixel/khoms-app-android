@@ -15,4 +15,11 @@ assert(bad.unresolved.some(x=>x.reason.includes('ساعت معتبر')),'invalid
 const good=c.khomsBuildIncomeLedger({fiscalProfile:'employed',calendar:'میلادی',startISO:iso,workStartTime:'00:00'},[income]);
 assert.equal(good.periods.length,1);
 assert.equal(good.periods[0].matured,true);
+const multiA={...income,id:'business-a',incomeBusinessLine:'کسب الف',incomeBusinessStartISO:iso,incomeBusinessStartTime:'00:00',incomeBusinessDifferentType:'no',incomeBusinessSeparateBooks:'no',incomeBusinessSignificant:'yes'};
+const multiB={...income,id:'business-b',incomeBusinessLine:'کسب ب',incomeBusinessStartISO:iso,incomeBusinessStartTime:'00:00',incomeBusinessDifferentType:'no',incomeBusinessSeparateBooks:'no',incomeBusinessSignificant:'yes'};
+const multiBad=c.khomsBuildIncomeLedger({fiscalProfile:'multiple_businesses',calendar:'میلادی',startISO:iso,workStartTime:'99:99'},[multiA,multiB]);
+assert.equal(multiBad.periods.length,0,'shared multiple-business year must reject impossible central start time');
+assert(multiBad.unresolved.length>0,'invalid shared multiple-business clock must block finalization');
+const multiGood=c.khomsBuildIncomeLedger({fiscalProfile:'multiple_businesses',calendar:'میلادی',startISO:iso,workStartTime:'00:00'},[multiA,multiB]);
+assert.equal(multiGood.periods.length,1,'valid shared multiple-business clock should allow the shared period');
 console.log('Employed fiscal start-time validation regression: PASS');
