@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+let x=c.decide('claim',{amount:100,claim_income:'yes',claim_collectible:'yes',claim_cash:70});assert.equal(x.status,'taxable');assert.equal(x.base,100);
+x=c.decide('claim',{amount:100,claim_income:'yes',claim_collectible:'no',claim_method:'defer'});assert.equal(x.status,'deferred_receivable');assert.equal(x.deferred_base,100);
+x=c.decide('claim',{amount:100,claim_income:'yes',claim_collectible:'no',claim_method:'cash',claim_cash:70});assert.equal(x.status,'taxable');assert.equal(x.base,70);
+x=c.decide('claim',{amount:100,claim_income:'no',claim_collectible:'yes'});assert.equal(x.status,'excluded');
+x=c.decide('claim',{amount:100,claim_income:'no',claim_collectible:'no',claim_matured_income_lent_to_shia:'yes'});assert.equal(x.status,'taxable');assert.equal(x.base,100);
+x=c.decide('claim',{amount:100,claim_income:'yes'});assert.equal(x.status,'review');
+x=c.decide('claim',{amount:100,claim_income:'yes',claim_collectible:'no',claim_method:'cash',claim_cash:''});assert.equal(x.status,'review');
+x=c.decide('claim',{amount:'',claim_income:'yes',claim_collectible:'yes'});assert.equal(x.status,'review');
+for(const k of ['claim_cash','claim_income','claim_collectible','claim_method','claim_matured_income_lent_to_shia'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_claim_cash','m_claim_income','m_claim_collectible','m_claim_method','m_claim_matured_income_lent_to_shia'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('طلب درآمدی که در سر سال با مطالبه قابل وصول است'));assert(h.includes('مسئله ۷۱۶'));
+console.log('Sistani receivables issues 715-716: PASS (21 assertions)');
