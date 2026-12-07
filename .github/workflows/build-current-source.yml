@@ -222,6 +222,8 @@ jobs:
           node .github/scripts/patch-v2.38.118.cjs
           node .github/scripts/patch-v2.38.119.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.119 source patch failed' }
+          node .github/scripts/patch-v2.38.120.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.120 source patch failed' }
           node .github/scripts/patch-v2.38.121.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.121 source patch failed' }
           npm run verify
