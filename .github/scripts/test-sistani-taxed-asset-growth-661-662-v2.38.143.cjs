@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'taxed_asset_growth_661_662',growth_661_principal_taxed:'yes',growth_661_principal_not_need:'yes',growth_661_kind:'detached',growth_661_total_value:100,growth_661_used_for_need:40,growth_661_sold:'no',growth_661_year_end_remaining:60};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,60);assert(x.reason.includes('۶۶۱'));
+x=c.decide('property_asset',{...base,growth_661_sold:'yes'});assert.equal(x.status,'taxable');assert.equal(x.base,60);
+x=c.decide('property_asset',{...base,growth_661_year_end_remaining:0});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,growth_661_principal_taxed:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,growth_661_principal_not_need:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,growth_661_kind:'connected',growth_661_connected_wealth:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,growth_661_kind:'connected',growth_661_connected_wealth:'yes'});assert.equal(x.status,'taxable');
+x=c.decide('property_asset',{...base,growth_661_used_for_need:110});assert.equal(x.status,'review');
+for(const k of ['growth_661_principal_taxed','growth_661_principal_not_need','growth_661_kind','growth_661_connected_wealth','growth_661_total_value','growth_661_used_for_need','growth_661_sold','growth_661_year_end_remaining'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_growth_661_principal_taxed','m_growth_661_principal_not_need','m_growth_661_kind','m_growth_661_connected_wealth','m_growth_661_total_value','m_growth_661_used_for_need','m_growth_661_sold','m_growth_661_year_end_remaining'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسائل ۶۶۱ و ۶۶۲'));console.log('Sistani taxed asset growth issues 661-662: PASS (24 assertions)');
