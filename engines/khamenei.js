@@ -1,0 +1,109 @@
+'use strict';
+
+/*
+ * Independent Khamenei khums calculation core.
+ * Source: official "Ahkam Khums", Leader.ir:
+ * https://www.leader.ir/fa/book/215/احکام-خمس
+ * Scope is deliberately limited to the rules encoded below. Unknown or
+ * under-specified facts return review; this module is NOT wired into the
+ * production calculator until its complete source matrix and UI mapping pass.
+ */
+
+function amount(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
+}
+function review(code, message) {
+  return { status: 'review', code, message, khumsBase: null, khums: null };
+}
+function taxable(code, base, note) {
+  const b = Math.max(0, base);
+  return { status: 'calculated', code, khumsBase: b, khums: b * 0.2, note };
+}
+
+/**
+ * Circulating inventory: at the first fiscal year-end after purchase,
+ * assess its marketable value; later year-ends assess only real growth
+ * after inflation, provided there is a buyer. Official book, lines 178-184,
+ * 194-200, and relevant inventory questions.
+ */
+function circulatingCapital(input) {
+  if (!input || input.fundedByIncome !== true) return review('capital_source', 'منشأ سرمایه در گردش باید درآمد کسبِ مشمول خمس باشد.');
+  const value = amount(input.marketableValueAtYearEnd);
+  if (value === null) return review('marketable_value', 'ارزش قابل فروش سرمایه در گردش در سررسید ثبت نشده است.');
+  if (input.hasBuyer !== true) return review('buyer_availability', 'وجود خریدار در سررسید احراز نشده است.');
+  if (input.firstYearAfterPurchase === true) return taxable('circulating_first_year', value, 'خمس ارزش قابل فروش در نخستین سررسید پس از خرید.');
+  const growth = amount(input.growthSincePriorYear);
+  const inflation = amount(input.inflationAdjustment);
+  if (growth === null || inflation === null) return review('growth_inflation', 'افزایش ارزش و مقدار تورم باید جداگانه ثبت شوند.');
+  return taxable('circulating_subsequent_year', Math.max(0, growth - inflation), 'خمس افزایش واقعی پس از کسر تورم.');
+}
+
+/**
+ * Fixed business capital: first year-end after acquisition is assessed;
+ * no recurring annual assessment while retained; on sale, real appreciation
+ * after inflation is income of sale year. Official book, lines 182-184, 223-227.
+ */
+function fixedCapital(input) {
+  if (!input || input.fundedByIncome !== true) return review('capital_source', 'منشأ سرمایه ثابت باید مشخص شود.');
+  if (input.firstYearAfterPurchase === true) {
+    const value = amount(input.marketableValueAtYearEnd);
+    if (value === null) return review('marketable_value', 'ارزش قابل فروش در نخستین سررسید پس از خرید لازم است.');
+    return taxable('fixed_first_year', value, 'خمس ارزش قابل فروش در نخستین سررسید پس از خرید.');
+  }
+  if (input.sold !== true) return { status: 'excluded', code: 'fixed_retained', khumsBase: 0, khums: 0, note: 'سرمایه ثابت پس از سررسید نخست تا زمان فروش دوباره مشمول محاسبه افزایش قیمت نیست.' };
+  const sale = amount(input.saleProceeds);
+  const cost = amount(input.originalTaxedCost);
+  const inflation = amount(input.inflationAdjustment);
+  if (sale === null || cost === null || inflation === null) return review('sale_basis', 'مبلغ فروش، اصل سرمایه مخمّس و تعدیل تورم باید مشخص شوند.');
+  return taxable('fixed_sale', Math.max(0, sale - cost - inflation), 'افزایش واقعی در سال فروش پس از کسر اصل سرمایه و تورم.');
+}
+
+/**
+ * Debts are not generically netted against assets. This function only
+ * handles the official book's stated deduction windows and matching rules.
+ */
+function deductibleDebt(input) {
+  if (!input) return review('debt_data', 'اطلاعات بدهی کامل نیست.');
+  const value = amount(input.amount);
+  if (value === null) return review('debt_amount', 'مبلغ بدهی معتبر نیست.');
+  if (input.kind === 'business_expense') {
+    if (input.sameYearIncome === true && input.expenseCreatesNoAsset === true)
+      return { status: 'deductible', code: 'business_expense_debt', deduction: value, note: 'بدهی هزینه کسبِ مربوط به همان درآمد قابل کسر است.' };
+    return review('business_debt_link', 'ارتباط بدهی با درآمد همان سال و مصرفی بودن هزینه احراز نشده است.');
+  }
+  if (input.kind === 'living_expense') {
+    if (input.createdAfterFirstIncome === true && input.createdInCurrentYear === true)
+      return { status: 'deductible', code: 'current_year_living_debt', deduction: value, note: 'بدهی مؤونه سال جاری پس از اولین درآمد سال قابل کسر است.' };
+    if (input.paidWithinFiveDaysAfterYearEnd === true)
+      return { status: 'deductible', code: 'five_day_payment_window', deduction: value, note: 'بدهی مؤونه با رعایت مهلت پنج روز پس از سررسید پرداخت شده است.' };
+    return review('living_debt_timing', 'زمان ایجاد بدهی و پرداخت نسبت به اولین درآمد و سررسید سال باید بررسی شود.');
+  }
+  return review('debt_kind', 'نوع بدهی در دامنه قواعد خودکار این نسخه نیست.');
+}
+
+function calculateKhamenei(input) {
+  if (!input || !Array.isArray(input.incomes) || !Array.isArray(input.expenses))
+    return review('annual_ledger', 'دفتر درآمد و هزینه کامل نیست.');
+  let income = 0, expenses = 0;
+  for (const row of input.incomes) {
+    const n = amount(row && row.amount);
+    if (n === null || row.periodValid !== true) return review('income_row', 'مبلغ یا تعلق زمانی یکی از درآمدها تأیید نشده است.');
+    income += n;
+  }
+  for (const row of input.expenses) {
+    const n = amount(row && row.amount);
+    if (n === null || row.eligible !== true || row.periodValid !== true)
+      return review('expense_row', 'هزینه باید از نظر مشروعیت، شأن، دوره و ارتباط با درآمد تأیید شود.');
+    expenses += n;
+  }
+  let debtDeductions = 0;
+  for (const debt of input.debts || []) {
+    const d = deductibleDebt(debt);
+    if (d.status === 'review') return d;
+    debtDeductions += d.deduction;
+  }
+  const base = Math.max(0, income - expenses - debtDeductions);
+  return taxable('annual_income', base, 'محاسبه دفتر درآمد پس از کسر مؤونه و بدهی‌های واجد شرایط؛ سرمایه و دارایی‌های خاص باید جداگانه محاسبه شوند.');
+}
+
+module.exports = { calculateKhamenei, circulatingCapital, fixedCapital, deductibleDebt };
