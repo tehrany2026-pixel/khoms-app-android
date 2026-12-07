@@ -1,0 +1,39 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { calculateKhamenei, circulatingCapital, fixedCapital, deductibleDebt } = require('../../engines/khamenei');
+
+let r = calculateKhamenei({
+  incomes: [{ amount: 1000000, periodValid: true }],
+  expenses: [{ amount: 300000, eligible: true, periodValid: true }],
+  debts: [{ amount: 100000, kind: 'living_expense', createdAfterFirstIncome: true, createdInCurrentYear: true }]
+});
+assert.equal(r.status, 'calculated');
+assert.equal(r.khumsBase, 600000);
+assert.equal(r.khums, 120000);
+
+r = circulatingCapital({ fundedByIncome: true, marketableValueAtYearEnd: 2000000, hasBuyer: true, firstYearAfterPurchase: true });
+assert.equal(r.khums, 400000);
+r = circulatingCapital({ fundedByIncome: true, marketableValueAtYearEnd: 2500000, hasBuyer: true, firstYearAfterPurchase: false, growthSincePriorYear: 500000, inflationAdjustment: 300000 });
+assert.equal(r.khumsBase, 200000);
+assert.equal(r.khums, 40000);
+r = circulatingCapital({ fundedByIncome: true, marketableValueAtYearEnd: 2500000, hasBuyer: false, firstYearAfterPurchase: false, growthSincePriorYear: 500000, inflationAdjustment: 300000 });
+assert.equal(r.status, 'review');
+
+r = fixedCapital({ fundedByIncome: true, firstYearAfterPurchase: true, marketableValueAtYearEnd: 5000000 });
+assert.equal(r.khums, 1000000);
+r = fixedCapital({ fundedByIncome: true, firstYearAfterPurchase: false, sold: false });
+assert.equal(r.status, 'excluded');
+r = fixedCapital({ fundedByIncome: true, firstYearAfterPurchase: false, sold: true, saleProceeds: 8000000, originalTaxedCost: 5000000, inflationAdjustment: 1000000 });
+assert.equal(r.khumsBase, 2000000);
+assert.equal(r.khums, 400000);
+
+r = deductibleDebt({ amount: 500000, kind: 'living_expense', createdAfterFirstIncome: true, createdInCurrentYear: true });
+assert.equal(r.status, 'deductible');
+r = deductibleDebt({ amount: 500000, kind: 'living_expense', createdAfterFirstIncome: false, createdInCurrentYear: true, paidWithinFiveDaysAfterYearEnd: false });
+assert.equal(r.status, 'review');
+r = deductibleDebt({ amount: 500000, kind: 'business_expense', sameYearIncome: true, expenseCreatesNoAsset: true });
+assert.equal(r.deduction, 500000);
+
+r = calculateKhamenei({ incomes: [{ amount: 1, periodValid: false }], expenses: [] });
+assert.equal(r.status, 'review');
+console.log('Khamenei isolated engine unit tests: PASS');
