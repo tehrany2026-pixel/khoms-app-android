@@ -39,6 +39,7 @@ x=K.treasure({netValue:1000,thresholdValue:500,legalComplianceConfirmed:true,pre
 x=K.divingJewels({method:'diving',netValueAfterCosts:200,eighteenNokhodGoldValue:100});assert.equal(x.khumsBase,200);
 x=K.divingJewels({method:'tool',netValueAfterCosts:200,eighteenNokhodGoldValue:100});assert.equal(x.status,'review');
 x=K.divingJewels({method:'shore',occupationBusiness:false});assert.equal(x.status,'excluded');
+x=K.divingJewels({method:'',netValueAfterCosts:50,eighteenNokhodGoldValue:100});assert.equal(x.status,'review');
 x=K.divingJewels({method:'shore',occupationBusiness:true,netValueAfterCosts:200});assert.equal(x.khumsBase,200);
 x=K.warSpoils({applicable:true});assert.equal(x.status,'review');
 x=K.dhimmiLand({applicable:true});assert.equal(x.status,'review');
