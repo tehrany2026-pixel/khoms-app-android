@@ -90,6 +90,7 @@ jobs:
           node .github/scripts/patch-v2.38.164.cjs
           node .github/scripts/patch-v2.38.165.cjs
           node .github/scripts/patch-v2.38.166.cjs
+          node .github/scripts/patch-v2.38.167.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -180,7 +181,7 @@ jobs:
       - name: Publish signed APK after signature check (emulator test is separate)
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.166-pre-emulator
+          name: khoms-android-release-v2.38.167-pre-emulator
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
@@ -213,17 +214,17 @@ jobs:
       - name: Package exact tested source
         run: |
           mkdir -p audit-source
-          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.166.tar.gz .
+          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.167.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.166
+          name: khoms-android-release-v2.38.167
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-tested-source-v2.38.166
-          path: audit-source/khoms-patched-source-v2.38.166.tar.gz
+          name: khoms-tested-source-v2.38.167
+          path: audit-source/khoms-patched-source-v2.38.167.tar.gz
           if-no-files-found: error
           retention-days: 30
   windows:
@@ -318,6 +319,7 @@ jobs:
           node .github/scripts/patch-v2.38.164.cjs
           node .github/scripts/patch-v2.38.165.cjs
           node .github/scripts/patch-v2.38.166.cjs
+          node .github/scripts/patch-v2.38.167.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.126 source patch failed' }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
@@ -332,7 +334,7 @@ jobs:
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.166
+          name: khoms-windows-v2.38.167
           path: dist/*
           if-no-files-found: error
           retention-days: 30
