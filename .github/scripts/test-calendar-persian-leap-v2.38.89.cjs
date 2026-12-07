@@ -11,7 +11,7 @@ function extract(name){
  let depth=0,quote='',escape=false;
  for(let i=brace;i<html.length;i++){
   const c=html[i];
-  if(quote){if(escape)escape=false;else if(c==='\\\\')escape=true;else if(c===quote)quote='';continue;}
+  if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c===quote)quote='';continue;}
   if(c==='"'||c==="'"||c==='\x60'){quote=c;continue;}
   if(c==='{')depth++;
   else if(c==='}'&&--depth===0)return html.slice(start,i+1);
