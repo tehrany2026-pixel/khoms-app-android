@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'tenant_prepaid_rent_675',tenant_675_prepaid:'yes',tenant_675_payment_source:'current_income',tenant_675_total_rent:1200,tenant_675_total_months:12,tenant_675_remaining_months:6,tenant_675_remaining_benefit_value:600,tenant_675_hardship_exception:'no'};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,600);assert(x.reason.includes('۶۷۵'));
+x=c.decide('property_asset',{...base,tenant_675_hardship_exception:'yes'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,tenant_675_remaining_months:0});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,tenant_675_prepaid:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,tenant_675_payment_source:'taxed'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,tenant_675_remaining_benefit_value:1300});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,tenant_675_hardship_exception:''});assert.equal(x.status,'review');
+for(const k of ['tenant_675_prepaid','tenant_675_payment_source','tenant_675_total_rent','tenant_675_total_months','tenant_675_remaining_months','tenant_675_remaining_benefit_value','tenant_675_hardship_exception'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_tenant_675_prepaid','m_tenant_675_payment_source','m_tenant_675_total_rent','m_tenant_675_total_months','m_tenant_675_remaining_months','m_tenant_675_remaining_benefit_value','m_tenant_675_hardship_exception'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۷۵'));console.log('Sistani prepaid rent issue 675: PASS (20 assertions)');
