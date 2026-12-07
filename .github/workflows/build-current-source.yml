@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.170 with Sistani source-registry coverage
+# Release validation trigger for v2.38.171 with livestock 643-644 production integration
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
@@ -94,6 +94,7 @@ jobs:
           node .github/scripts/patch-v2.38.168.cjs
           node .github/scripts/patch-v2.38.169.cjs
           node .github/scripts/patch-v2.38.170.cjs
+          node .github/scripts/patch-v2.38.171.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -190,7 +191,7 @@ jobs:
       - name: Publish signed APK after signature check (emulator test is separate)
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.170-pre-emulator
+          name: khoms-android-release-v2.38.171-pre-emulator
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
@@ -223,17 +224,17 @@ jobs:
       - name: Package exact tested source
         run: |
           mkdir -p audit-source
-          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.170.tar.gz .
+          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.171.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.170
+          name: khoms-android-release-v2.38.171
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-tested-source-v2.38.170
-          path: audit-source/khoms-patched-source-v2.38.170.tar.gz
+          name: khoms-tested-source-v2.38.171
+          path: audit-source/khoms-patched-source-v2.38.171.tar.gz
           if-no-files-found: error
           retention-days: 30
   windows:
@@ -333,6 +334,7 @@ jobs:
           node .github/scripts/patch-v2.38.169.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.169 source patch failed' }
           node .github/scripts/patch-v2.38.170.cjs
+          node .github/scripts/patch-v2.38.171.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.170 source patch failed' }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
@@ -353,13 +355,13 @@ jobs:
         shell: pwsh
         run: |
           $latest = Get-Content 'dist/latest.yml' -Raw
-          if ($latest -notmatch '(?m)^version:\s*2\.38\.170\s*$') { throw 'Windows update metadata version mismatch' }
+          if ($latest -notmatch '(?m)^version:\s*2\.38\.171\s*$') { throw 'Windows update metadata version mismatch' }
           if ($latest -notmatch '(?m)^path:\s*(.+)$') { throw 'Windows update metadata has no installer path' }
           $installerName = $Matches[1].Trim()
-          if ($installerName -ne 'khoms-desktop-setup-2.38.170.exe') { throw "Unexpected Windows installer name: $installerName" }
+          if ($installerName -ne 'khoms-desktop-setup-2.38.171.exe') { throw "Unexpected Windows installer name: $installerName" }
           $installer = Join-Path 'dist' $installerName
           if (!(Test-Path $installer)) { throw "Windows update metadata points to missing file: $installer" }
-          if (!(Test-Path 'dist/khoms-desktop-portable-2.38.170.exe')) { throw 'Windows portable executable is missing' }
+          if (!(Test-Path 'dist/khoms-desktop-portable-2.38.171.exe')) { throw 'Windows portable executable is missing' }
           if ($latest -notmatch '(?m)^sha512:\s*(.+)$') { throw 'Windows update metadata has no SHA-512' }
           $expectedSha = $Matches[1].Trim()
           $sha = [System.Security.Cryptography.SHA512]::Create()
@@ -367,7 +369,7 @@ jobs:
           if ($actual -ne $expectedSha) { throw 'Windows installer SHA-512 does not match latest.yml' }
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.170
+          name: khoms-windows-v2.38.171
           path: dist/*
           if-no-files-found: error
           retention-days: 30
