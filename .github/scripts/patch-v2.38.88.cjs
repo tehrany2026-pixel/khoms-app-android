@@ -29,12 +29,13 @@ for(const profile of isolationContext.MARJA_PROFILES){
   assert.equal(isolationContext.ruleFor(profile.name,'income'),null,
     profile.name+' must not inherit Sistani income rules');
   const year={id:'year-1',marja:profile.name,result:{sentinel:true},status:'unchanged',items:[]};
+  const alertMessages=[];
   const calcContext={...isolationContext,db:{people:[{id:'person-1',years:[year]}]},
-    state:{personId:'person-1',yearId:'year-1'},alerts:[],alert(m){this.alerts.push(m);}};
+    state:{personId:'person-1',yearId:'year-1'},alertMessages,alert(m){alertMessages.push(m);}};
   vm.runInNewContext(calcFnSource+'\\ncalcYear();',calcContext);
   assert.equal(year.result.sentinel,true,profile.name+' calculation must not overwrite data when its engine is unverified');
   assert.equal(year.status,'unchanged',profile.name+' calculation must preserve prior status when blocked');
-  assert(calcContext.alerts.length===1&&calcContext.alerts[0].includes('موتور مستقل'),
+  assert(alertMessages.length===1&&alertMessages[0].includes('موتور مستقل'),
     profile.name+' must receive an explicit independent-engine block');
 }
 `;
