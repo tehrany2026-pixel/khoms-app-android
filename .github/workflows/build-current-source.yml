@@ -125,7 +125,7 @@ jobs:
       - name: Publish signed APK after signature check (emulator test is separate)
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.104-pre-emulator
+          name: khoms-android-release-v2.38.107-pre-emulator
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
@@ -161,13 +161,13 @@ jobs:
           tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.104.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.104
+          name: khoms-android-release-v2.38.107
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-tested-source-v2.38.104
+          name: khoms-tested-source-v2.38.107
           path: audit-source/khoms-patched-source-v2.38.104.tar.gz
           if-no-files-found: error
           retention-days: 30
@@ -205,7 +205,7 @@ jobs:
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.104
+          name: khoms-windows-v2.38.107
           path: dist/*
           if-no-files-found: error
           retention-days: 30
