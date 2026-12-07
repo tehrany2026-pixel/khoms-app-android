@@ -90,7 +90,8 @@ jobs:
           node .github/scripts/patch-v2.38.164.cjs
           node .github/scripts/patch-v2.38.165.cjs
           node .github/scripts/patch-v2.38.166.cjs
-          node .github/scripts/patch-v2.38.168.cjs
+          node .github/scripts/patch-v2.38.167.cjs
+          node .github/scripts/patch-v2.38.167.cjs
           node .github/scripts/patch-v2.38.168.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
@@ -320,6 +321,7 @@ jobs:
           node .github/scripts/patch-v2.38.164.cjs
           node .github/scripts/patch-v2.38.165.cjs
           node .github/scripts/patch-v2.38.166.cjs
+          node .github/scripts/patch-v2.38.167.cjs
           node .github/scripts/patch-v2.38.168.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.126 source patch failed' }
           npm run verify
