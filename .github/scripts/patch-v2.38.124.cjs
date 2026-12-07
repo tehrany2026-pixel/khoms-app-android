@@ -7,7 +7,7 @@ function replaceVersion(p){let s=read(p);s=s.replaceAll("versionCode 169; versio
 for(const p of ['app/build.gradle','android/app/build.gradle'])once(p,"versionCode 169; versionName '2.38.123'","versionCode 170; versionName '2.38.124'");
 replaceVersion('package.json');
 replaceVersion('scripts/validate-source.cjs');
-once('.github/scripts/smoke-test-android.sh',"versionName=2.38.103","versionName=2.38.124");
+once('.github/scripts/smoke-test-android.sh',"versionName=2.38.123","versionName=2.38.124");
 for(const p of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-release-version-')&&x.endsWith('.cjs')))replaceVersion('.github/scripts/'+p);
 const smokeTest=`.github/scripts/test-smoke-version-v2.38.124.cjs`;
 const body=`'use strict';
@@ -18,7 +18,7 @@ const gradle=fs.readFileSync('android/app/build.gradle','utf8');
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
 assert.ok(workflow.includes("versionName=2.38.87"));
 assert.ok(workflow.includes("versionName=2.38.124"),'emulator smoke test must assert the current release version');
-assert.ok(!workflow.includes("versionName=2.38.103"),'stale smoke-test version must be removed');
+assert.ok(!workflow.includes("versionName=2.38.123"),'previous smoke-test version must be removed');
 assert.ok(gradle.includes("versionCode 170; versionName '2.38.124'"));
 assert.equal(pkg.version,'2.38.124');
 console.log('Android smoke-test release-version alignment: PASS');
