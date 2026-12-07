@@ -35,5 +35,5 @@ assert(c.khomsFiscalFoundationReviewReasons(a,'employed').some(x=>x.includes('۵
 a={...base,job_ended_midyear:'yes'};
 assert(c.khomsFiscalFoundationReviewReasons(a,'employed').some(x=>x.includes('۵۷۶')),'mid-year retirement/ending work remains reviewed');
 a={...base,owner_capacity:'minor'};
-assert(c.khomsFiscalFoundationReviewReasons(a,'employed').some(x=>x.includes('560')),'minor ownership remains specially reviewed');
+assert(c.khomsFiscalFoundationReviewReasons(a,'employed').some(x=>x.includes('۵۶۰')),'minor ownership remains specially reviewed');
 console.log('Sistani fiscal foundation regression: PASS (issues 564-570 and 580; unresolved special cases stay blocked)');
