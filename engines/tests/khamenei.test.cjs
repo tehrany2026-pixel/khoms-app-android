@@ -11,21 +11,26 @@ assert.equal(r.status, 'calculated');
 assert.equal(r.khumsBase, 600000);
 assert.equal(r.khums, 120000);
 
-r = circulatingCapital({ livingNeedAfterKhums: 'sufficient', fundedByIncome: true, marketableValueAtYearEnd: 2000000, hasBuyer: true, firstYearAfterPurchase: true });
+r = circulatingCapital({ livingNeedAfterKhums: 'sufficient', fundedByIncome: true, livingNeedAfterKhums: 'sufficient', marketableValueAtYearEnd: 2000000, hasBuyer: true, firstYearAfterPurchase: true });
 assert.equal(r.khums, 400000);
-r = circulatingCapital({ fundedByIncome: true, marketableValueAtYearEnd: 2500000, hasBuyer: true, firstYearAfterPurchase: false, growthSincePriorYear: 500000, inflationAdjustment: 300000 });
+r = circulatingCapital({ fundedByIncome: true, livingNeedAfterKhums: 'sufficient', marketableValueAtYearEnd: 2500000, hasBuyer: true, firstYearAfterPurchase: false, growthSincePriorYear: 500000, inflationAdjustment: 300000 });
 assert.equal(r.khumsBase, 200000);
 assert.equal(r.khums, 40000);
-r = circulatingCapital({ fundedByIncome: true, marketableValueAtYearEnd: 2500000, hasBuyer: false, firstYearAfterPurchase: false, growthSincePriorYear: 500000, inflationAdjustment: 300000 });
+r = circulatingCapital({ fundedByIncome: true, livingNeedAfterKhums: 'sufficient', marketableValueAtYearEnd: 2500000, hasBuyer: false, firstYearAfterPurchase: false, growthSincePriorYear: 500000, inflationAdjustment: 300000 });
 assert.equal(r.status, 'review');
 
-r = fixedCapital({ fundedByIncome: true, firstYearAfterPurchase: true, marketableValueAtYearEnd: 5000000 });
+r = fixedCapital({ fundedByIncome: true, livingNeedAfterKhums: 'sufficient', firstYearAfterPurchase: true, marketableValueAtYearEnd: 5000000 });
 assert.equal(r.khums, 1000000);
-r = fixedCapital({ fundedByIncome: true, firstYearAfterPurchase: false, sold: false });
+r = fixedCapital({ fundedByIncome: true, livingNeedAfterKhums: 'sufficient', firstYearAfterPurchase: false, sold: false });
 assert.equal(r.status, 'excluded');
-r = fixedCapital({ fundedByIncome: true, firstYearAfterPurchase: false, sold: true, saleProceeds: 8000000, originalTaxedCost: 5000000, inflationAdjustment: 1000000 });
+r = fixedCapital({ fundedByIncome: true, livingNeedAfterKhums: 'sufficient', firstYearAfterPurchase: false, sold: true, saleProceeds: 8000000, originalTaxedCost: 5000000, inflationAdjustment: 1000000 });
 assert.equal(r.khumsBase, 2000000);
 assert.equal(r.khums, 400000);
+
+r = circulatingCapital({ fundedByIncome: true, livingNeedAfterKhums: 'insufficient', marketableValueAtYearEnd: 1000000, hasBuyer: true, firstYearAfterPurchase: true });
+assert.equal(r.status, 'excluded');
+r = fixedCapital({ fundedByIncome: true, livingNeedAfterKhums: 'unknown', firstYearAfterPurchase: true, marketableValueAtYearEnd: 1000000 });
+assert.equal(r.status, 'review');
 
 r = deductibleDebt({ amount: 500000, kind: 'living_expense', createdAfterFirstIncome: true, createdInCurrentYear: true });
 assert.equal(r.status, 'deductible');
