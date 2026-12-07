@@ -19,7 +19,7 @@ const p4={key:'p4',startISO:'2026-01-01',dueISO:'2027-01-01',incomeItems:[income
 r=context.khomsAuditLinkedExpenseAssets([{...base,id:'overspend',amount:9600}],[income],[p4],unresolved);assert.equal(r.handled.overspend,undefined);assert.match(unresolved[0].reason,/بیشتر است/);
 const p5={key:'p5',startISO:'2026-01-01',dueISO:'2027-01-01',incomeItems:[income],incomeTotal:10000,deductionTotal:500};unresolved=[];
 r=context.khomsAuditLinkedExpenseAssets([{...base,id:'outside',incomeOwnedDateISO:'2025-12-31'}],[income],[p5],unresolved);assert.equal(r.handled.outside,undefined);assert.match(unresolved[0].reason,/تاریخ خرید/);
-assert.ok(html.includes("linkedIncomeId:(type==='expense'||type==='business_expense'||type==='expense_asset'||(type==='کفن'&&document.getElementById('m_kafan_purchase_source').value==='current_income'))"));
+assert.ok(html.includes("linkedIncomeId:(type==='expense'||type==='business_expense'||type==='expense_asset'||(type==='کفن'&&document.getElementById('m_kafan_purchase_source')&&document.getElementById('m_kafan_purchase_source').value==='current_income'))"));
 assert.ok(html.includes("if((x.type==='expense_asset'||(x.type==='کفن'&&x.meta&&x.meta.kafan_purchase_source==='current_income'))&&hasIncomeItems)"));
 assert.ok(html.includes('expense_asset_use_purpose'));
 assert.ok(html.includes('assetPurchaseYearEndValueTotal'));
