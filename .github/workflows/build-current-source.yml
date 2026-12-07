@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.116 after source restore, issue-587 and waqf patch corrections.
+# Release validation trigger for v2.38.117 after shan-expense correction and v2.38.115 selector fix.
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
