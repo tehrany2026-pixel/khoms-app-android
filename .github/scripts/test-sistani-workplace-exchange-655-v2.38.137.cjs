@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'workplace_exchange_655',exchange_655_old_asset_taxed:'yes',exchange_655_new_workplace:'yes',exchange_655_old_asset_value:100,exchange_655_new_asset_value:130,exchange_655_extra_paid:'no',exchange_655_extra_amount:0};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,30);assert(x.reason.includes('۶۵۵'));
+x=c.decide('property_asset',{...base,exchange_655_new_asset_value:100});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,exchange_655_extra_paid:'yes',exchange_655_extra_amount:30,exchange_655_extra_source:'taxed'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,exchange_655_extra_paid:'yes',exchange_655_extra_amount:30,exchange_655_extra_source:'current_income'});assert.equal(x.status,'taxable');assert.equal(x.base,30);
+x=c.decide('property_asset',{...base,exchange_655_old_asset_taxed:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,exchange_655_new_workplace:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,exchange_655_new_asset_value:90});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,exchange_655_extra_paid:'yes',exchange_655_extra_amount:10,exchange_655_extra_source:''});assert.equal(x.status,'review');
+for(const k of ['exchange_655_old_asset_taxed','exchange_655_new_workplace','exchange_655_old_asset_value','exchange_655_new_asset_value','exchange_655_extra_paid','exchange_655_extra_amount','exchange_655_extra_source'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_exchange_655_old_asset_taxed','m_exchange_655_new_workplace','m_exchange_655_old_asset_value','m_exchange_655_new_asset_value','m_exchange_655_extra_paid','m_exchange_655_extra_amount','m_exchange_655_extra_source'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۵۵'));console.log('Sistani workplace exchange issue 655: PASS (22 assertions)');
