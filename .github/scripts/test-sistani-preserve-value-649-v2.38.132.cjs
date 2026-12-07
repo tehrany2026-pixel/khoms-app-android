@@ -1,10 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
-const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('
-function decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
-assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'
-'+h.slice(e,f)+'
-this.decide=decisionFor;',c);
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
 const base={property_mode:'preserve_value_649',preserve_649_taxed_source:'yes',preserve_649_intent:'preserve',preserve_649_sold:'yes',preserve_649_purchase_value:100,preserve_649_sale_value:150,preserve_649_inflation:'no',preserve_649_real_gain_unspent:50};
 let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,50);assert(x.reason.includes('۶۴۹'));
 x=c.decide('property_asset',{...base,preserve_649_sold:'no'});assert.equal(x.status,'excluded');
