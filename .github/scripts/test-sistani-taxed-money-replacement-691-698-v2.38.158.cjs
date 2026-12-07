@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
 const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
 assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
-const base={property_mode:'taxed_money_replacement_691_698',replace_691_case_type:'household_or_business',replace_691_employed:'yes',replace_691_source:'taxed',replace_691_spend_purpose:'household',replace_691_current_year_income:200,replace_691_taxed_amount_spent:80};
+const base={property_mode:'taxed_money_replacement_691_698',replace_691_case_type:'household_or_business',replace_691_employed:'yes',replace_691_source:'taxed',replace_691_spend_purpose:'household',replace_691_durable_item:'no',replace_691_current_year_income:200,replace_691_taxed_amount_spent:80};
 let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,120);assert(x.reason.includes('۶۹۱'));
 x=c.decide('property_asset',{...base,replace_691_case_type:'durable_household'});assert.equal(x.status,'excluded');
 x=c.decide('property_asset',{...base,replace_691_employed:'no',replace_692_income_present_at_spend:'yes',replace_692_income_not_anniversary:'yes',replace_691_current_year_income:100});assert.equal(x.status,'taxable');assert.equal(x.base,20);
