@@ -9,7 +9,7 @@ const a=s.indexOf(anchor),b=s.indexOf('\nmodule.exports = {',a);
 if(a<0||b<=a)throw Error('Khamenei annual calculator anchor not found');
 s=s.slice(0,a)+extra+'\n'+calc+s.slice(b);
 const old='module.exports = { calculateKhamenei, circulatingCapital, fixedCapital, shares, deductibleDebt, giftOrInheritance, insuranceReceipt };';
-const neu='module.exports = { calculateKhamenei, circulatingCapital, fixedCapital, shares, installmentCapital, deductibleDebt, giftOrInheritance, insuranceReceipt, receivable, familyFund, householdGoods, agriculturalProducts, mixedHalalHaram, mining, treasure, divingJewels, warSpoils, dhimmiLand };';
+const neu='module.exports = { calculateKhamenei, circulatingCapital, fixedCapital, shares, installmentCapital, deductibleDebt, giftOrInheritance, insuranceReceipt, receivable, familyFund, householdGoods, agriculturalProducts, mixedHalalHaram, mining, treasure, divingJewels, warSpoils, dhimmiLand, corporateEntity };';
 if(!s.includes(old))throw Error('Khamenei exports anchor not found');
 s=s.replace(old,neu);
 fs.writeFileSync(p,s);
