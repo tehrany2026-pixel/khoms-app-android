@@ -26,4 +26,12 @@ assert.equal(decide({...current,kafan_purchase_source:''}).status,'review');
 for(const key of ['kafan_purchase_source','kafan_used_for_deceased','kafan_used_as_ihram_or_prayer','kafan_after_use_status','kafan_social_status','kafan_year_end_value'])assert.ok(html.includes("'"+key+"':'m_"+key+"'"),'mapped '+key);
 assert.ok(html.includes('m_kafan_purchase_source'));assert.ok(html.includes('m_kafan_used_for_deceased'));
 assert.ok(html.includes("issue: '611, 634'"));
-console.log('Sistani kafan issues 611/634: PASS (24 assertions)');
+function extractNested(source,name){const marker='function '+name+'(';const start=source.indexOf(marker);assert(start>=0,'missing '+name);const brace=source.indexOf('{',start);let depth=0,quote='',escape=false;for(let i=brace;i<source.length;i++){const c=source[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c===quote)quote='';continue;}if(c==='"'||c==="'"||c.charCodeAt(0)===96){quote=c;continue;}if(c==='{')depth++;else if(c==='}'&&--depth===0)return source.slice(start,i+1);}throw Error('unclosed '+name);}
+const ledger=extractNested(html,'khomsBuildIncomeLedger');
+const ledgerCtx={decisionFor:(t,m)=>t==='کفن'&&m.kafan_social_status==='yes'?{status:'excluded',reason:'مؤونه'}:{status:'taxable',base:Number(m.kafan_year_end_value)}};
+vm.createContext(ledgerCtx);vm.runInContext(extractNested(ledger,'khomsAuditLinkedExpenseAssets'),ledgerCtx);
+const inc={id:'inc-kafan',incomeOwnedDateISO:'2026-01-01'},period={key:'p',startISO:'2026-01-01',dueISO:'2027-01-01',incomeItems:[inc],incomeTotal:10000,deductionTotal:0};
+const linked={id:'kafan-linked',type:'کفن',amount:800,linkedIncomeId:'inc-kafan',incomeOwnedDateISO:'2026-06-01',meta:{kafan_purchase_source:'current_income',bought_with_current_year_income:true,remaining_at_year_end:true,kafan_social_status:'yes',kafan_used_for_deceased:'no'}};
+const unresolved=[],audit=ledgerCtx.khomsAuditLinkedExpenseAssets([linked],[inc],[period],unresolved);
+assert.equal(audit.handled['kafan-linked'],true);assert.equal(audit.adjustments[0].exempted,true);assert.equal(audit.adjustments[0].yearEndValue,0);assert.equal(period.assetPurchaseCostTotal,800);assert.equal(period.assetPurchaseYearEndValueTotal,0);assert.equal(unresolved.length,0);
+console.log('Sistani kafan issues 611/634: PASS (30 assertions including linked-income integration)');
