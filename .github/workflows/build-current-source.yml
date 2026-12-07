@@ -33,6 +33,7 @@ jobs:
           SOURCE_ARCHIVE=$(find latest-source -name 'khoms-patched-source-v2.38.112.tar.gz' -print -quit)
           test -n "$SOURCE_ARCHIVE"
           tar -xzf "$SOURCE_ARCHIVE" -C .
+          git checkout HEAD -- .github/workflows/build-current-source.yml
       - name: Apply v2.38.113 source patch
         run: |
           set -euo pipefail
@@ -197,6 +198,7 @@ jobs:
           $archive = Get-ChildItem -Path 'latest-source' -Filter 'khoms-patched-source-v2.38.112.tar.gz' -Recurse | Select-Object -First 1
           if (!$archive) { throw 'Tested v2.38.112 source archive is missing' }
           tar -xzf $archive.FullName -C .
+          git checkout HEAD -- .github/workflows/build-current-source.yml
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
