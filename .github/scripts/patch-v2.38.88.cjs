@@ -38,6 +38,6 @@ for(const profile of isolationContext.MARJA_PROFILES){
     profile.name+' must receive an explicit independent-engine block');
 }
 `;
-s=s.replace(anchor,test+'\\n'+anchor);
+s=s.replace(anchor,test+'\n'+anchor);
 fs.writeFileSync(path,s);
 console.log('Added independent-marja isolation regression tests.');
