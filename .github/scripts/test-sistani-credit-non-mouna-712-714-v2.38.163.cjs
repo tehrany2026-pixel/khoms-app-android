@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
 const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
 assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
-const base={property_mode:'non_mouna_credit_purchase_712_714',debt_712_case_type:'non_mouna_item_712',debt_712_asset_destroyed:'no',debt_712_spent_in_mouna:'no',debt_712_original_debt:100,debt_712_paid_from_current_income:25,debt_712_current_value:160};
+const base={property_mode:'non_mouna_credit_purchase_712_714',debt_712_case_type:'non_mouna_item_712',debt_712_asset_destroyed:'no',debt_712_spent_in_mouna:'no',debt_712_trade_asset:'no',debt_712_original_debt:100,debt_712_paid_from_current_income:25,debt_712_current_value:160};
 let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,40);assert(x.reason.includes('۷۱۲'));
 x=c.decide('property_asset',{...base,debt_712_paid_from_current_income:0});assert.equal(x.status,'excluded');
 x=c.decide('property_asset',{...base,debt_712_asset_destroyed:'yes'});assert.equal(x.status,'excluded');
@@ -14,6 +14,6 @@ x=c.decide('property_asset',{...base,debt_712_original_debt:''});assert.equal(x.
 x=c.decide('property_asset',{...base,debt_712_case_type:'house_credit_714',debt_714_house_within_shan:'yes',debt_714_occupied_before_year_end:'yes',debt_712_original_debt:'',debt_712_paid_from_current_income:'',debt_712_current_value:''});assert.equal(x.status,'excluded');assert(x.reason.includes('۷۱۴'));
 x=c.decide('property_asset',{...base,debt_712_case_type:'house_credit_714',debt_714_house_within_shan:'no',debt_714_occupied_before_year_end:'yes'});assert.equal(x.status,'taxable');assert.equal(x.base,40);
 x=c.decide('property_asset',{...base,debt_712_case_type:'house_credit_714',debt_714_house_within_shan:'',debt_714_occupied_before_year_end:'yes'});assert.equal(x.status,'review');
-for(const k of ['debt_712_case_type','debt_712_asset_destroyed','debt_712_spent_in_mouna','debt_712_original_debt','debt_712_paid_from_current_income','debt_712_current_value','debt_714_house_within_shan','debt_714_occupied_before_year_end'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
-for(const id of ['m_debt_712_case_type','m_debt_712_asset_destroyed','m_debt_712_spent_in_mouna','m_debt_712_original_debt','m_debt_712_paid_from_current_income','m_debt_712_current_value','m_debt_714_house_within_shan','m_debt_714_occupied_before_year_end'])assert(h.includes('id="'+id+'"'),'UI '+id);
+for(const k of ['debt_712_case_type','debt_712_asset_destroyed','debt_712_spent_in_mouna','debt_712_trade_asset','debt_712_original_debt','debt_712_paid_from_current_income','debt_712_current_value','debt_714_house_within_shan','debt_714_occupied_before_year_end'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_debt_712_case_type','m_debt_712_asset_destroyed','m_debt_712_spent_in_mouna','m_debt_712_trade_asset','m_debt_712_original_debt','m_debt_712_paid_from_current_income','m_debt_712_current_value','m_debt_714_house_within_shan','m_debt_714_occupied_before_year_end'])assert(h.includes('id="'+id+'"'),'UI '+id);
 assert(h.includes('مسائل ۷۱۲ تا ۷۱۴'));console.log('Sistani non-mouna credit purchases issues 712-714: PASS (31 assertions)');
