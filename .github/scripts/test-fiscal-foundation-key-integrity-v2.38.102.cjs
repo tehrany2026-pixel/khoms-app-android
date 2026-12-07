@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const start=html.indexOf('function saveFiscalFoundationReview()');
+const end=html.indexOf('function year(el) {',start);
+assert(start>=0&&end>start,'fiscal foundation save function exists');
+const body=html.slice(start,end);
+const match=body.match(/var keys=\[([^\]]+)\],a=\{\};/);
+assert(match,'foundation audit persistence key array exists');
+const keys=vm.runInNewContext('['+match[1]+']');
+assert.equal(keys.length,13,'all 13 fiscal foundation questions must be persisted');
+assert(keys.every(k=>typeof k==='string'&&k.length>0),'no sparse/undefined persistence keys are allowed');
+assert.equal(new Set(keys).size,keys.length,'persistence keys must be unique');
+assert(keys.includes('job_return_intent'),'issue 576 return-intent answer must be persisted');
+console.log('Fiscal foundation key integrity: PASS (13 unique string keys; no sparse array entries)');
