@@ -24,7 +24,7 @@ const skipAnchor="  if(k==='multiple_businesses'&&a[k]==='yes'&&fiscalProfile===
 if(html.split(skipAnchor).length!==2)throw new Error('Foundation loop skip anchor mismatch');
 html=html.replace(skipAnchor,skipAnchor+"  if(k==='job_ended_midyear'&&a[k]==='yes'&&fiscalProfile==='employed'&&a.employment_status==='employed'&&a.job_return_intent==='no')return;\n");
 const keysOld="var keys=['owner_capacity','employment_status','seasonal_income','multiple_businesses','investment_or_rent','job_ended_midyear','fiscal_year_changed'";
-const keysNew="var keys=['owner_capacity','employment_status','seasonal_income','multiple_businesses','investment_or_rent','job_ended_midyear','job_return_intent','fiscal_year_changed'";
+const keysNew="var keys=['owner_capacity','employment_status','seasonal_income','multiple_businesses','investment_or_rent','job_ended_midyear','job_return_intent','fiscal_year_changed',";
 if(html.split(keysOld).length!==2)throw new Error('Foundation persistence keys anchor mismatch');
 html=html.replace(keysOld,keysNew);
 const loopAnchor="for(var i=0;i<keys.length;i++){var el=document.getElementById('ffa_'+keys[i]),v=el&&String(el.value||'').trim();if(!v){";
