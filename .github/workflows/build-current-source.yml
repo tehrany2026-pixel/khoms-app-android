@@ -18,23 +18,23 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Restore base source
+      - name: Download latest tested v2.38.111 source
+        uses: actions/download-artifact@v4
+        with:
+          name: khoms-tested-source-v2.38.108
+          repository: ${{ github.repository }}
+          run-id: 47774266003
+          github-token: ${{ github.token }}
+          path: latest-source
+      - name: Restore tested v2.38.111 source
         run: |
           set -euo pipefail
-          unzip -q 'khoms-v2.38.20-source(1).zip' -d extracted-source
-          test -f extracted-source/khoms_app/android/app/build.gradle
-          cp -a extracted-source/khoms_app/. .
-      - name: Apply every versioned source patch in order
+          test -s latest-source/khoms-patched-source-v2.38.104.tar.gz
+          tar -xzf latest-source/khoms-patched-source-v2.38.104.tar.gz -C .
+      - name: Apply v2.38.112 source patch
         run: |
           set -euo pipefail
-          for patch in .github/scripts/patch-v2.38.*.cjs; do
-            case "$patch" in
-              .github/scripts/patch-v2.38.21.cjs) continue ;;
-            esac
-            test -f "$patch"
-            echo "Applying $patch"
-            node "$patch"
-          done
+          node .github/scripts/patch-v2.38.112.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -177,21 +177,28 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Restore base source
+      - name: Download latest tested v2.38.111 source
+        uses: actions/download-artifact@v4
+        with:
+          name: khoms-tested-source-v2.38.108
+          repository: ${{ github.repository }}
+          run-id: 47774266003
+          github-token: ${{ github.token }}
+          path: latest-source
+      - name: Restore tested v2.38.111 source
         shell: pwsh
         run: |
-          Expand-Archive -LiteralPath 'khoms-v2.38.20-source(1).zip' -DestinationPath extracted-source -Force
-          $src = Join-Path (Get-Location) 'extracted-source/khoms_app'
-          if (!(Test-Path (Join-Path $src 'package.json'))) { throw 'Base source archive is incomplete' }
-          Get-ChildItem -LiteralPath $src -Force | Copy-Item -Destination (Get-Location) -Recurse -Force
+          $archive = 'latest-source/khoms-patched-source-v2.38.104.tar.gz'
+          if (!(Test-Path $archive)) { throw 'Tested v2.38.111 source artifact is missing' }
+          tar -xzf $archive -C .
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Apply patches and validate all regression tests
         shell: pwsh
         run: |
-          $patches = Get-ChildItem '.github/scripts/patch-v2.38.*.cjs' | Where-Object { $_.Name -ne 'patch-v2.38.21.cjs' } | Sort-Object Name
-          foreach ($patch in $patches) { node $patch.FullName; if ($LASTEXITCODE -ne 0) { throw "Patch failed: $($patch.Name)" } }
+          node .github/scripts/patch-v2.38.112.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.112 source patch failed' }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
           node engines/tests/khamenei.test.cjs
