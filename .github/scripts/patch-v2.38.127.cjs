@@ -26,3 +26,5 @@ once('.github/scripts/smoke-test-android.sh','versionName=2.38.126','versionName
 for(const p of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-release-version-')&&x.endsWith('.cjs'))){const f='.github/scripts/'+p;write(f,read(f).replaceAll('2.38.126','2.38.127').replaceAll('versionCode 172','versionCode 173'));}
 const smoke='.github/scripts/test-smoke-version-v2.38.124.cjs';let sm=read(smoke);sm=sm.replaceAll('versionName=2.38.126','versionName=2.38.127').replaceAll('versionName=2.38.125','versionName=2.38.126').replaceAll("versionCode 172; versionName '2.38.126'","versionCode 173; versionName '2.38.127'").replaceAll("pkg.version,'2.38.126'","pkg.version,'2.38.127'");write(smoke,sm);
 console.log('Applied v2.38.127 Sistani issue 642 goodwill coverage.');
+
+require('./patch-v2.38.128.cjs');
