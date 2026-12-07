@@ -10,7 +10,7 @@ Latest successful full validation and installable builds: pending the v2.38.104 
 - Signed Android release APK; signature verification passed.
 - Previous signed release upgraded, latest APK installed, and app launched successfully in the Android emulator.
 - Windows installer and portable application builds succeeded.
-- Full source validation and 78 regression test files passed locally; full Android/Windows CI build pending completed across the Android and Windows jobs.
+- Local validation: source verification and all 78 regression test files passed. Signed Android and Windows CI builds are pending.
 
 ## Latest verified changes
 - Sistani fiscal foundation now persists 17 answers and revalidates approval whenever the selected fiscal profile or calendar changes.
