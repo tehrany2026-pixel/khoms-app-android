@@ -2,11 +2,11 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
-assert.equal(pkg.version,'2.38.103');
-for(const path of ['android/app/build.gradle','app/build.gradle'])assert(fs.readFileSync(path,'utf8').includes("versionCode 149; versionName '2.38.103'"),path+' must carry the current Android release metadata');
-assert(fs.readFileSync('scripts/validate-source.cjs','utf8').includes("versionCode 149; versionName '2.38.103'"));
-assert(fs.readFileSync('.github/scripts/smoke-test-android.sh','utf8').includes("versionName=2.38.103"));
+assert.equal(pkg.version,'2.38.104');
+for(const path of ['android/app/build.gradle','app/build.gradle'])assert(fs.readFileSync(path,'utf8').includes("versionCode 150; versionName '2.38.104'"),path+' must carry the current Android release metadata');
+assert(fs.readFileSync('scripts/validate-source.cjs','utf8').includes("versionCode 150; versionName '2.38.104'"));
+assert(fs.readFileSync('.github/scripts/smoke-test-android.sh','utf8').includes("versionName=2.38.104"));
 assert(fs.readFileSync('.github/scripts/smoke-test-android.sh','utf8').includes("versionName=2.38.87"));
 assert(fs.readFileSync('.github/workflows/build-current-source.yml','utf8').includes('run-id: 47738906369'));
-assert(fs.readFileSync('.github/workflows/build-current-source.yml','utf8').includes('khoms-android-release-v2.38.103'));
+assert(fs.readFileSync('.github/workflows/build-current-source.yml','utf8').includes('khoms-android-release-v2.38.104'));
 console.log('Release metadata regression: PASS (package, Android Gradle, validation and artifact names)');
