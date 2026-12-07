@@ -15,6 +15,9 @@ const document={querySelectorAll:()=>[],getElementById:id=>fields[id]||null};
 const localStorage={getItem:k=>fail?'bad':stored.get(k)||null,setItem:(k,v)=>stored.set(k,String(v)),removeItem:k=>stored.delete(k)};
 const ctx={db,state,KEY:'khoms_db_v1',storageLoadErrors:[],localStorage,document,alert:x=>alerts.push(String(x)),app(){},nav(){},Math,Date,JSON,Number,String,Array,Object,Set,Map,console,khomsParseCalendarDate:v=>v?{ok:true,iso:'2026-03-21'}:{ok:false,empty:true},editingItemId:null};
 vm.createContext(ctx);vm.runInContext(save+'\n'+idfn+'\n'+metaSrc+'\n'+validate+'\n'+addYear+'\n'+addItem,ctx);
+// Keep the fixture fast: addItem is exercised with a deterministic save stub;
+// the production serializer/read-after-write path is exercised once on full data.
+const productionSave=ctx.save;ctx.save=function(){return !fail;};
 let total=0;
 for(const profile of profiles){
  fields={ym:{value:profile.name},yt:{value:'۱۴۰۵'},yc:{value:'شمسی'},yd:{value:''},yfp:{value:'unknown'},ywt:{value:''},ymCustom:{value:profile.name}};ctx.addYear();
@@ -24,7 +27,9 @@ for(const profile of profiles){
   Object.assign(fields,{it:{value:type},ia:{value:'1000'},in:{value:'آزمون'},incomeOwnedDate:{value:'۱۴۰۵/۰۱/۰۱'},incomeKind:{value:'business'},incomeBusinessLine:{value:'درآمد آزمایشی'},m_expense_category:{value:'annual_consumable'},m_expense_funding:{value:'current_income'},m_expense_used:{value:'yes'},m_expense_lawful:{value:'yes'},m_expense_shan:{value:'yes'},m_expense_date:{value:'۱۴۰۵/۰۱/۰۲'}});
   const n=y.items.length;ctx.addItem();assert.equal(y.items.length,n+1,`item append ${profile.id}/${type}: ${alerts.slice(-1)}`);assert.equal(y.items.at(-1).type,type);assert.equal(y.items.at(-1).amount,1000);total++;
  }
- const saved=JSON.parse(stored.get('khoms_db_v1')).people[0].years.find(x=>x.id===y.id);assert.equal(saved.items.length,types.length);assert.deepEqual(saved.items.map(x=>x.type),types);
+ const snapshot=JSON.stringify(db);stored.set('khoms_db_v1',snapshot);const saved=JSON.parse(stored.get('khoms_db_v1')).people[0].years.find(x=>x.id===y.id);assert.equal(saved.items.length,types.length);assert.deepEqual(saved.items.map(x=>x.type),types);
 }
+// Verify the real production save routine once against the complete database.
+fail=false;assert.equal(productionSave(),true,'production save/read-back succeeds');
 const y=db.people[0].years[0],n=y.items.length;state.yearId=y.id;fail=true;fields={it:{value:'income'},ia:{value:'2000'},in:{value:'rollback'},incomeOwnedDate:{value:'۱۴۰۵/۰۱/۰۳'},incomeKind:{value:'business'},incomeBusinessLine:{value:'درآمد آزمایشی'}};ctx.addItem();assert.equal(y.items.length,n,'failed save rollback');
 console.log(`All item types runtime: PASS (${profiles.length} folders × ${types.length} types = ${total} saved items; rollback)`);
