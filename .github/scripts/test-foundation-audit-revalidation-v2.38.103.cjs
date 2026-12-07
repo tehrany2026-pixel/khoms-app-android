@@ -18,5 +18,6 @@ assert.equal(c.khomsFiscalFoundationCurrentReview(y).required,false,'verified lu
 y.fiscalProfile='non_employed';
 r=c.khomsFiscalFoundationCurrentReview(y);
 assert.equal(r.required,true,'changing the fiscal profile after saving must be revalidated');
-assert(r.reasons.some(x=>x.includes('۵۶۴')));\naudit.reviewRequired=false;audit.reviewReasons=['دلیل قدیمی ثبت‌شده'];y.fiscalProfile='employed';y.calendar='شمسی';r=c.khomsFiscalFoundationCurrentReview(y);assert.equal(r.required,true,'stored unresolved reasons must remain blocking until re-saved');
+assert(r.reasons.some(x=>x.includes('۵۶۴')));
+audit.reviewRequired=false;audit.reviewReasons=['دلیل قدیمی ثبت‌شده'];y.fiscalProfile='employed';y.calendar='شمسی';r=c.khomsFiscalFoundationCurrentReview(y);assert.equal(r.required,true,'stored unresolved reasons must remain blocking until re-saved');
 console.log('Fiscal foundation revalidation regression: PASS (profile/calendar changes cannot reuse stale approval)');
