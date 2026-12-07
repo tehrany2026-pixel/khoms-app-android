@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.120 after fixing the issue-607 to 610 regression test generator.
+# Release validation trigger for v2.38.120 after correcting issue-607 to 610 test array formatting.
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
