@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs');
+const path='app/src/main/assets/index.html';
+let html=fs.readFileSync(path,'utf8');
+const old="      var p0=periodForIncome(it,it.incomeOwnedDateISO,ann.iso,'income:'+it.id,'دوره مستقل درآمد: '+(it.note||it.id),false);if(p0)periods.push(p0);\n";
+const replacement="      var dueDay=day(ann.iso),nowState=current(),timeKnown=/^(\\d{2}):(\\d{2})$/.test(String(it.incomeOwnedTime||''));if(nowState.day===dueDay&&!timeKnown)addUnresolved(it,'امروز روز پایان یک‌سال از زمان مالکیت این درآمد است؛ چون ساعت دقیق مالکیت ثبت نشده، مشخص نیست یک ساعت کامل گذشته یا نه (مسأله ۵۷۵). ساعت را ثبت کنید یا تا روز بعد صبر کنید.');\n      var p0=periodForIncome(it,it.incomeOwnedDateISO,ann.iso,'income:'+it.id,'دوره مستقل درآمد: '+(it.note||it.id),true);if(p0)periods.push(p0);\n";
+if(html.split(old).length!==2)throw new Error('Non-employed income maturity anchor mismatch');
+html=html.replace(old,replacement);
+fs.writeFileSync(path,html);
+console.log('Non-employed income now respects exact one-year anniversary time and blocks same-day unknown-time conclusions.');
