@@ -3,7 +3,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('nod
 const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
 assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
 const base={property_mode:'stock_tax_679_683',stock_679_entity_type:'joint_stock',stock_680_purchase_source:'taxed',stock_680_trade_intent:'yes',stock_680_purchase_basis:100,stock_680_current_value:150,stock_680_sale_possible:'yes',stock_680_inflation:'no',stock_681_gain_unspent:40,stock_683_dividend_status:'none'};
-let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,40);assert(x.reason.includes('۶۸۰'));
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,40);assert(x.reason.includes('۶۷۹ تا ۶۸۳'));
 x=c.decide('property_asset',{...base,stock_679_entity_type:'nonprofit'});assert.equal(x.status,'excluded');
 x=c.decide('property_asset',{...base,stock_680_trade_intent:'no',stock_681_sold:'no'});assert.equal(x.status,'excluded');
 x=c.decide('property_asset',{...base,stock_680_trade_intent:'no',stock_681_sold:'yes',stock_680_sale_possible:'yes',stock_681_sale_value:150,stock_681_gain_unspent:30});assert.equal(x.status,'taxable');assert.equal(x.base,30);
