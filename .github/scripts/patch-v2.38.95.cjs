@@ -6,5 +6,9 @@ const old="      var p0=periodForIncome(it,it.incomeOwnedDateISO,ann.iso,'income
 const replacement="      var dueDay=day(ann.iso),nowState=current(),timeKnown=/^(\\d{2}):(\\d{2})$/.test(String(it.incomeOwnedTime||''));if(nowState.day===dueDay&&!timeKnown)addUnresolved(it,'امروز روز پایان یک‌سال از زمان مالکیت این درآمد است؛ چون ساعت دقیق مالکیت ثبت نشده، مشخص نیست یک ساعت کامل گذشته یا نه (مسأله ۵۷۵). ساعت را ثبت کنید یا تا روز بعد صبر کنید.');\n      var p0=periodForIncome(it,it.incomeOwnedDateISO,ann.iso,'income:'+it.id,'دوره مستقل درآمد: '+(it.note||it.id),true);if(p0)periods.push(p0);\n";
 if(html.split(old).length!==2)throw new Error('Non-employed income maturity anchor mismatch');
 html=html.replace(old,replacement);
+const maturityOld="matured:isMatured(dueISO,exactTimeRequired?timeForYear():it.incomeOwnedTime,exactTimeRequired),exactTimeRequired:!!exactTimeRequired";
+const maturityNew="matured:isMatured(dueISO,it.incomeOwnedTime,true),exactTimeRequired:true";
+if(html.split(maturityOld).length!==2)throw new Error('Non-employed maturity-time source anchor mismatch');
+html=html.replace(maturityOld,maturityNew);
 fs.writeFileSync(path,html);
 console.log('Non-employed income now respects exact one-year anniversary time and blocks same-day unknown-time conclusions.');
