@@ -30,6 +30,17 @@ if(!html.includes(obsoleteMap))throw new Error('Obsolete issue 718 input mapping
 html=html.replace(obsoleteMap,'');
 write(htmlPath,html);
 
+const legacyTestPath='.github/scripts/test-sistani-717-718-conservative-v2.38.61.cjs';
+let legacyTest=read(legacyTestPath);
+const oldBase=\`assert(rules.includes("base=prior+(matured==='yes'?current:0)"));\`;
+if(!legacyTest.includes(oldBase))throw new Error('Legacy issue 718 regression assertion not found');
+legacyTest=legacyTest.replace(oldBase,"assert(rules.includes('var base=prior;'));");
+const oldMaturity=\`assert(rules.includes('family_loan_current_claim_year_matured'));\`;
+if(!legacyTest.includes(oldMaturity))throw new Error('Legacy issue 718 maturity assertion not found');
+legacyTest=legacyTest.replace(oldMaturity,"assert(rules.includes('اقساط سال جاری درآمد همین سال'));\\nassert(!rules.includes('matured==='));\\nassert(!rules.includes('family_loan_current_claim_year_matured'));");
+legacyTest=legacyTest.replace('PASS (12 checks)','PASS (14 checks)');
+write(legacyTestPath,legacyTest);
+
 const validationNote = [
   '',
   '',
