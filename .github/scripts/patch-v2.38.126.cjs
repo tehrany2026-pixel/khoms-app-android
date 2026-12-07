@@ -17,6 +17,16 @@ once(html,'<select id="m_gift_credit_purchase_remaining"><option value="">مشخ
 once(html,"'gift_remaining_status':'m_gift_remaining_status','gift_spent_as_mouna':'m_gift_spent_as_mouna'","'gift_remaining_status':'m_gift_remaining_status','gift_use_kind':'m_gift_use_kind','gift_need_end_status':'m_gift_need_end_status','gift_credit_use_kind':'m_gift_credit_use_kind','gift_credit_need_end_status':'m_gift_credit_need_end_status','gift_spent_as_mouna':'m_gift_spent_as_mouna'");
 // Record issue 634 in the gift rule registry.
 // Keep pre-existing gift regression cases explicit about cash/other gifts.
+// Legacy gift records do not identify whether the remaining item was cash or a household asset.
+const migrationTest='.github/scripts/test-gift-migration-v2.38.44.cjs';
+let migrationSource=read(migrationTest);
+const oldLegacy="r=ctx.decisionFor('gift',{received_and_owned:true,remaining_at_year_end:true,amount:2500});assert.equal(r.status,'taxable');assert.equal(r.base,2500,'legacy received and remaining gift migrates');";
+const newLegacy="r=ctx.decisionFor('gift',{received_and_owned:true,remaining_at_year_end:true,amount:2500});assert.equal(r.status,'review','legacy remaining gift type is unknown and must be reclassified');";
+if(migrationSource.includes(oldLegacy))migrationSource=migrationSource.replace(oldLegacy,newLegacy);else if(!migrationSource.includes(newLegacy))throw new Error('Unrecognized legacy gift migration fixture');
+const oldExplicit="r=ctx.decisionFor('gift',{gift_receipt_status:'yes',gift_remaining_status:'yes',received_and_owned:false,remaining_at_year_end:false,amount:1000});assert.equal(r.status,'taxable','new explicit facts take precedence over legacy flags');";
+const newExplicit="r=ctx.decisionFor('gift',{gift_receipt_status:'yes',gift_remaining_status:'yes',gift_use_kind:'cash_or_other',received_and_owned:false,remaining_at_year_end:false,amount:1000});assert.equal(r.status,'taxable','new explicit facts and gift type take precedence over legacy flags');";
+if(migrationSource.includes(oldExplicit))migrationSource=migrationSource.replace(oldExplicit,newExplicit);else if(!migrationSource.includes(newExplicit))throw new Error('Unrecognized explicit gift migration fixture');
+write(migrationTest,migrationSource);
 const giftTest='.github/scripts/test-gift-584-585-v2.38.43.cjs';
 let giftTestSource=read(giftTest);
 const oldGiftTaxable="r=d({gift_receipt_status:'yes',gift_remaining_status:'yes',amount:1000});";
