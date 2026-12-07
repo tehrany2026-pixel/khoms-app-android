@@ -9,3 +9,11 @@ This directory contains independent rule implementations and tests. The producti
 - Added 16 unit assertions covering payer/borrower paths, taxed and current-year sources, year-boundary checks, returned deposits, recoverability and cash/deferred receivables, installment partition reconciliation, and actual-loan separation.
 - The test is now invoked in both Android and Windows CI validation jobs.
 - This module is **not yet wired into the production UI**. Do not mark the production Sistani calculator complete until the UI input mapping, annual-ledger reconciliation, and end-to-end tests are finished.
+
+
+## Sistani issue 718 correction — v2.38.169
+
+- Official issue 718 example checked against the Sistani website: the immediately taxable part is only the contribution receivable from previous khums years (1,200,000 in the official example). Current-year contributions (600,000) remain current-year income; the remaining 8,200,000 is an actual interest-free loan and is not income.
+- Corrected both the isolated engine and the production UI rule. Removed the unnecessary question asking whether the current-year contributions had matured, because issue 718 classifies them as current-year income in the stated case.
+- Added unit coverage for the official numeric example and a UI regression test. The change ships only after Android/Windows CI passes.
+- Official sources: https://www.sistani.org/persian/book/26576/6388/ (issues 715-716), https://www.sistani.org/persian/book/26576/6389/ (717), https://www.sistani.org/persian/book/26576/6390/ (718).
