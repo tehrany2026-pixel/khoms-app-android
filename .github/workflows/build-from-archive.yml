@@ -157,6 +157,8 @@ jobs:
         run: node .github/scripts/test-midyear-retirement-v2.38.101.cjs
       - name: Test Sistani issue 577 lunar calendar confirmation
         run: node .github/scripts/test-lunar-calendar-confirmation-v2.38.102.cjs
+      - name: Test fiscal foundation revalidation after profile/calendar changes
+        run: node .github/scripts/test-foundation-audit-revalidation-v2.38.103.cjs
       - name: Test requested marja profile isolation
         run: node .github/scripts/test-requested-marja-profiles-v2.38.78.cjs
       - name: Test marja folder separation and item persistence
