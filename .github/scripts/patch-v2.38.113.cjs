@@ -18,7 +18,7 @@ once('package.json','"version": "2.38.112"','"version": "2.38.113"');
 let v=read('scripts/validate-source.cjs').replaceAll("versionCode 158; versionName '2.38.112'","versionCode 159; versionName '2.38.113'").replaceAll("'2.38.112'","'2.38.113'").replaceAll('Khoms 2.38.112 source validation','Khoms 2.38.113 source validation');write('scripts/validate-source.cjs',v);
 once('.github/scripts/smoke-test-android.sh','versionName=2.38.112','versionName=2.38.113');
 for(const p of fs.readdirSync('.github/scripts').filter(x=>/^test-release-version-v2\.38\..*\.cjs$/.test(x))){const f='.github/scripts/'+p;write(f,read(f).replaceAll('2.38.112','2.38.113').replaceAll('versionCode 158','versionCode 159'));}
-const test=\`const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const test=`const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 const start=html.indexOf('    blood_sale: { title:'),end=html.indexOf('    gift: { title:',start);assert.ok(start>=0&&end>start,'blood sale rule is registered');
 const rule=vm.runInNewContext('({'+html.slice(start,end).trim().replace(/,$/,'')+'}).blood_sale');
@@ -36,7 +36,7 @@ for(const q of ['m_body_sale_kind','m_body_sale_received','m_body_sale_remaining
 assert.ok(html.includes("blood_sale: ['body-sale']"),'decision section mapped');
 assert.ok(html.includes("'body_sale_kind':'m_body_sale_kind'"),'metadata is saved');
 console.log('Sistani issue 587 blood/body sale guard: PASS (20 assertions)');
-\`;
+`;
 write('.github/scripts/test-sistani-issue587-blood-sale-v2.38.113.cjs',test);
 const audit='MARJA_RULES_SISTANI_560_562_583_585_FA.md';
 write(audit,read(audit)+'\n\n## تکمیل مسئله ۵۸۷ در نسخه ۲٫۳۸٫۱۱۳\n- فروش خونِ قابل جایگزینی و بدون نقص عرفی بدن: مبلغ دریافتی در صورت باقی‌ماندن تا پایان سال و عدم مصرف در مؤونه، مشمول خمس است.\n- فروش عضو مانند کلیه که نبود آن عرفاً موجب نقص بدن است: متن رسمی ثبوت خمس را محل اشکال می‌داند؛ برنامه حکم قطعی صادر نمی‌کند و مورد را برای رعایت احتیاط/استفتا ارجاع می‌دهد.\n- مبلغ نامعتبر، عدم احراز دریافت یا اطلاعات ناقص، هرگز پایه صفر یا نتیجه قطعی تولید نمی‌کند.\nمنبع رسمی: https://www.sistani.org/persian/book/26576/6153/\n');
