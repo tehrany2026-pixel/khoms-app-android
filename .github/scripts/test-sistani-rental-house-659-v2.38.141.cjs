@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'rental_house_construction_659',house_659_not_annual_need:'yes',house_659_rental_intent:'yes',house_659_land_taxed:'yes',house_659_materials_taxed:'yes',house_659_other_current_costs:'no',house_659_income_expenses:20,house_659_total_cost:100,house_659_current_value:150};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,30);assert(x.reason.includes('۶۵۹'));
+x=c.decide('property_asset',{...base,house_659_not_annual_need:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,house_659_rental_intent:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,house_659_land_taxed:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,house_659_materials_taxed:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,house_659_other_current_costs:'yes'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,house_659_income_expenses:100});assert.equal(x.status,'review');
+for(const k of ['house_659_not_annual_need','house_659_rental_intent','house_659_land_taxed','house_659_materials_taxed','house_659_other_current_costs','house_659_income_expenses','house_659_total_cost','house_659_current_value'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_house_659_not_annual_need','m_house_659_rental_intent','m_house_659_land_taxed','m_house_659_materials_taxed','m_house_659_other_current_costs','m_house_659_income_expenses','m_house_659_total_cost','m_house_659_current_value'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۵۹'));console.log('Sistani rental-house construction issue 659: PASS (22 assertions)');
