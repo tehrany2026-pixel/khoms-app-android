@@ -20,6 +20,9 @@ once(html,"'gift_remaining_status':'m_gift_remaining_status','gift_spent_as_moun
 // Legacy gift records do not identify whether the remaining item was cash or a household asset.
 // Missing-amount guard tests must identify a cash/other gift so they reach the amount validation branch.
 // Existing gift-transfer tests now state whether the retained gift is cash/other or a household asset.
+// Include the new gift-use answers in item save/edit round-trip coverage.
+const metaRoundTripTest='.github/scripts/test-item-meta-edit-roundtrip-runtime-v2.38.86.cjs';
+replaceCount(metaRoundTripTest,"['gift_receipt_status','gift_remaining_status','gift_spent_as_mouna','gift_role','gift_transfer_mode']","['gift_receipt_status','gift_remaining_status','gift_spent_as_mouna','gift_role','gift_transfer_mode','gift_use_kind','gift_need_end_status','gift_credit_use_kind','gift_credit_need_end_status']",2);
 const giftTransferTest='.github/scripts/test-gift-transfer-622-623-v2.38.50.cjs';
 replaceCount(giftTransferTest,"gift_receipt_status:'yes',gift_remaining_status:'yes',amount:3000","gift_receipt_status:'yes',gift_remaining_status:'yes',gift_use_kind:'cash_or_other',amount:3000",2);
 once(giftTransferTest,"gift_credit_purchase_remaining:'yes',amount:3000","gift_credit_purchase_remaining:'yes',gift_credit_use_kind:'cash_or_other',amount:3000");
