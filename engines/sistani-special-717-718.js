@@ -83,8 +83,11 @@ function familyLoan718(m = {}) {
     if (m.source !== 'current_income') return review('منشأ اقساط پرداختی به صندوق مشخص نیست.');
     if (current > 0 && !yesNo(m.currentYearMatured))
       return review('مشخص کنید سال خمسی بر اقساط پرداختی در سال جاری گذشته است یا خیر.');
-    const base = prior + (yes(m.currentYearMatured) ? current : 0);
-    return taxable(base, 'طلب سال‌های قبل و اقساط سال جاری که سال خمسی بر آن گذشته، از قرض واقعی صندوق جدا محاسبه شد.');
+    // Issue 718 explicitly distinguishes old-year claims from current-year
+    // contributions: only the portion on which the khums year has passed is
+    // immediately taxable. Current-year contributions remain current-year
+    // income; the balance is an interest-free loan and is not taxable now.
+    return taxable(prior, 'فقط طلب اقساط سال‌های قبل که سال خمسی بر آن گذشته فوراً مشمول خمس است؛ اقساط سال جاری درآمد همین سال و باقیمانده قرض واقعی صندوق است.');
   }
 
   if (direction !== 'paid_out') return review('مشخص کنید مبلغ را به صندوق پرداخت کرده‌اید یا از صندوق دریافت کرده‌اید.');
