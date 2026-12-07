@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'home_to_contractor_apartments_656',home_656_old_home_need:'yes',home_656_years_used:4,home_656_land_share_transferred:'yes',home_656_specific_units:'yes',home_656_delivery_after_year:'yes',home_656_apartment_purpose:'use',home_656_land_share_value:100,home_656_apartments_contract_value:100,home_656_extra_payment:'no'};
+let x=c.decide('property_asset',base);assert.equal(x.status,'excluded');assert(x.reason.includes('۶۵۶'));
+x=c.decide('property_asset',{...base,home_656_apartment_purpose:'rent'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,home_656_old_home_need:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,home_656_years_used:0});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,home_656_delivery_after_year:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,home_656_apartment_purpose:'trade'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,home_656_apartments_contract_value:105});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,home_656_extra_payment:'yes'});assert.equal(x.status,'review');
+for(const k of ['home_656_old_home_need','home_656_years_used','home_656_land_share_transferred','home_656_specific_units','home_656_delivery_after_year','home_656_apartment_purpose','home_656_land_share_value','home_656_apartments_contract_value','home_656_extra_payment'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_home_656_old_home_need','m_home_656_years_used','m_home_656_land_share_transferred','m_home_656_specific_units','m_home_656_delivery_after_year','m_home_656_apartment_purpose','m_home_656_land_share_value','m_home_656_apartments_contract_value','m_home_656_extra_payment'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۵۶'));console.log('Sistani old residence to contractor apartments issue 656: PASS (24 assertions)');
