@@ -7,7 +7,7 @@ let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.eq
 x=c.decide('property_asset',{...base,orchard_666_source:'taxed'});assert.equal(x.status,'taxable');assert.equal(x.base,70);
 x=c.decide('property_asset',{...base,orchard_666_source:'taxed',orchard_666_sale_possible:'no'});assert.equal(x.status,'taxable');assert.equal(x.base,20);
 x=c.decide('property_asset',{...base,orchard_666_source:'taxed',orchard_666_inflation:'yes',orchard_666_inflation_factor:1.2,orchard_666_adjusted_basis:120,orchard_666_real_profit_confirmed:'yes'});assert.equal(x.status,'taxable');assert.equal(x.base,50);
-x=c.decide('property_asset',{...base,orchard_666_source:'debt'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,orchard_666_source:'debt'});assert.equal(x.status,'review');\nx=c.decide('property_asset',{...base,orchard_666_inflation:'yes',orchard_666_inflation_factor:1.2,orchard_666_adjusted_basis:120});assert.equal(x.status,'review');
 x=c.decide('property_asset',{...base,orchard_666_remaining:'no'});assert.equal(x.status,'review');
 x=c.decide('property_asset',{...base,orchard_666_sale_possible:''});assert.equal(x.status,'review');
 for(const k of ['orchard_666_source','orchard_666_remaining','orchard_666_purchase_cost','orchard_666_current_value','orchard_666_annual_growth_surplus','orchard_666_sale_possible','orchard_666_inflation','orchard_666_inflation_factor','orchard_666_adjusted_basis','orchard_666_real_profit_confirmed'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
