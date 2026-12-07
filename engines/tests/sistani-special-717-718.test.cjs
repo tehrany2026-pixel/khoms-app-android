@@ -1,0 +1,38 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { housePledge717, familyLoan718 } = require('../sistani-special-717-718');
+
+let r = housePledge717({ side: 'payer', source: 'current_income', yearPassed: 'yes', returned: 'no', amount: 1000, collectibleNow: 'yes' });
+assert.equal(r.status, 'taxable'); assert.equal(r.base, 1000);
+r = housePledge717({ side: 'payer', source: 'current_income', yearPassed: 'yes', returned: 'no', amount: 1000, collectibleNow: 'no', claimMethod: 'cash', cashValue: 650 });
+assert.equal(r.base, 650);
+r = housePledge717({ side: 'payer', source: 'current_income', yearPassed: 'yes', returned: 'no', amount: 1000, collectibleNow: 'no', claimMethod: 'defer' });
+assert.equal(r.status, 'deferred_receivable'); assert.equal(r.deferred_base, 1000);
+r = housePledge717({ side: 'payer', source: 'current_income', yearPassed: 'no', returned: 'no', amount: 1000 });
+assert.equal(r.status, 'excluded');
+r = housePledge717({ side: 'payer', source: 'current_income', yearPassed: 'yes', returned: 'yes', spentOnMouna: 'no', returnedRemaining: 300, spentNonMouna: 200 });
+assert.equal(r.base, 500);
+r = housePledge717({ side: 'borrower', profitEarned: 'yes', profitRemaining: 0 });
+assert.equal(r.status, 'excluded');
+r = housePledge717({ side: 'payer', source: 'exempt_proceeds', exemption: 'house_share', houseWithinShan: 'yes', shareMatchesDeposit: 'yes', bayKhiyar: 'yes', restRented: 'yes' });
+assert.equal(r.status, 'excluded');
+r = housePledge717({ side: 'payer', source: 'current_income', yearPassed: 'yes', returned: 'no', amount: 0, collectibleNow: 'yes' });
+assert.equal(r.status, 'review');
+
+r = familyLoan718({ direction: 'paid_out', source: 'current_income', yearPassed: 'yes', amount: 800, collectibleNow: 'yes' });
+assert.equal(r.base, 800);
+r = familyLoan718({ direction: 'paid_out', source: 'current_income', yearPassed: 'yes', amount: 800, collectibleNow: 'no', claimMethod: 'cash', cashValue: 500 });
+assert.equal(r.base, 500);
+r = familyLoan718({ direction: 'paid_out', source: 'taxed', yearPassed: 'yes', amount: 800 });
+assert.equal(r.status, 'excluded');
+r = familyLoan718({ direction: 'received', source: 'current_income', amount: 1000, priorYearClaim: 300, currentYearClaim: 200, actualLoan: 500, currentYearMatured: 'yes' });
+assert.equal(r.base, 500);
+r = familyLoan718({ direction: 'received', source: 'current_income', amount: 1000, priorYearClaim: 300, currentYearClaim: 200, actualLoan: 500, currentYearMatured: 'no' });
+assert.equal(r.base, 300);
+r = familyLoan718({ direction: 'received', source: 'current_income', amount: 1000, priorYearClaim: 300, currentYearClaim: 200, actualLoan: 400, currentYearMatured: 'yes' });
+assert.equal(r.status, 'review');
+r = familyLoan718({ direction: 'received', source: 'taxed', amount: 1000, priorYearClaim: 300, currentYearClaim: 200, actualLoan: 500 });
+assert.equal(r.status, 'excluded');
+r = familyLoan718({ direction: 'paid_out', source: 'current_income', yearPassed: 'no', amount: 800 });
+assert.equal(r.status, 'excluded');
+console.log('Sistani independent issues 717-718: PASS (16 assertions)');
