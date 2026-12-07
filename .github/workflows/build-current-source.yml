@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.119 after fixing issue-602 patch test updater.
+# Release validation trigger for v2.38.119 after correcting release-version regression test updates.
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
