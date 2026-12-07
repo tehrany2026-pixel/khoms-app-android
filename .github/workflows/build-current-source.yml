@@ -331,7 +331,9 @@ jobs:
           node .github/scripts/patch-v2.38.167.cjs
           node .github/scripts/patch-v2.38.168.cjs
           node .github/scripts/patch-v2.38.169.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.126 source patch failed' }
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.169 source patch failed' }
+          node .github/scripts/patch-v2.38.170.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.170 source patch failed' }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
           node engines/tests/khamenei.test.cjs
