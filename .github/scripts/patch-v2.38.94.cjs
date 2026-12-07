@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs');
+const path='app/src/main/assets/index.html';
+let html=fs.readFileSync(path,'utf8');
+const old="  if(k==='seasonal_income'&&a[k]==='yes'&&a.employment_status==='employed'&&(fiscalProfile==='employed'||fiscalProfile==='multiple_businesses'))return;\n";
+const replacement="  if(k==='seasonal_income'&&a[k]==='yes'&&((a.employment_status==='employed'&&(fiscalProfile==='employed'||fiscalProfile==='multiple_businesses'))||(a.employment_status==='non_employed'&&fiscalProfile==='non_employed')))return;\n";
+if(html.split(old).length!==2)throw new Error('Seasonal-income review condition anchor mismatch');
+html=html.replace(old,replacement);
+fs.writeFileSync(path,html);
+console.log('Seasonal income now follows the selected employed/non-employed status when the ledger profile is consistent.');
