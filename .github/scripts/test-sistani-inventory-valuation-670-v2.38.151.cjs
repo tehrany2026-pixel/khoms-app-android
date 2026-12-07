@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'inventory_valuation_670',value_670_subject_to_khums:'yes',value_670_method:'direct',value_670_fair_sale_confirmed:'yes',value_670_direct_total:1100000};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,1100000);assert(x.reason.includes('۶۷۰'));
+x=c.decide('property_asset',{...base,value_670_fair_sale_confirmed:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,value_670_subject_to_khums:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,value_670_method:'expert',value_670_experts_trusted:'yes',value_670_expert_count:2,value_670_expert1_value:100,value_670_expert1_skill:4,value_670_expert2_value:120,value_670_expert2_skill:4});assert.equal(x.status,'taxable');assert.equal(x.base,110);
+x=c.decide('property_asset',{...base,value_670_method:'expert',value_670_experts_trusted:'yes',value_670_expert_count:3,value_670_expert1_value:100,value_670_expert1_skill:2,value_670_expert2_value:120,value_670_expert2_skill:4,value_670_expert3_value:130,value_670_expert3_skill:5});assert.equal(x.status,'taxable');assert.equal(x.base,130);
+x=c.decide('property_asset',{...base,value_670_method:'expert',value_670_experts_trusted:'no',value_670_expert_count:1,value_670_expert1_value:100,value_670_expert1_skill:4});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,value_670_method:'expert',value_670_experts_trusted:'yes',value_670_expert_count:0});assert.equal(x.status,'review');
+for(const k of ['value_670_subject_to_khums','value_670_method','value_670_fair_sale_confirmed','value_670_direct_total','value_670_expert_count','value_670_experts_trusted','value_670_expert1_value','value_670_expert1_skill','value_670_expert2_value','value_670_expert2_skill','value_670_expert3_value','value_670_expert3_skill'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_value_670_subject_to_khums','m_value_670_method','m_value_670_fair_sale_confirmed','m_value_670_direct_total','m_value_670_expert_count','m_value_670_experts_trusted','m_value_670_expert1_value','m_value_670_expert1_skill','m_value_670_expert2_value','m_value_670_expert2_skill','m_value_670_expert3_value','m_value_670_expert3_skill'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسئله ۶۷۰'));console.log('Sistani inventory valuation issue 670: PASS (28 assertions)');
