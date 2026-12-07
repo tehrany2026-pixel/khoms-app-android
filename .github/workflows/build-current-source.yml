@@ -336,34 +336,18 @@ jobs:
         shell: pwsh
         run: |
           $latest = Get-Content 'dist/latest.yml' -Raw
-          if ($latest -notmatch '(?m)^version:\s*2\.38\.167\s*
-        with:
-          name: khoms-windows-v2.38.167
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 30
-) { throw 'Windows update metadata version mismatch' }
-          if ($latest -notmatch '(?m)^path:\s*(.+)
-        with:
-          name: khoms-windows-v2.38.167
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 30
-) { throw 'Windows update metadata has no installer path' }
-          if ($Matches[1].Trim() -ne 'khoms-desktop-setup-2.38.167.exe') { throw "Unexpected Windows installer name in latest.yml: $($Matches[1])" }
-          $installer = Join-Path 'dist' $Matches[1].Trim()
+          if ($latest -notmatch '(?m)^version:\s*2\.38\.167\s*$') { throw 'Windows update metadata version mismatch' }
+          if ($latest -notmatch '(?m)^path:\s*(.+)$') { throw 'Windows update metadata has no installer path' }
+          $installerName = $Matches[1].Trim()
+          if ($installerName -ne 'khoms-desktop-setup-2.38.167.exe') { throw "Unexpected Windows installer name: $installerName" }
+          $installer = Join-Path 'dist' $installerName
           if (!(Test-Path $installer)) { throw "Windows update metadata points to missing file: $installer" }
           if (!(Test-Path 'dist/khoms-desktop-portable-2.38.167.exe')) { throw 'Windows portable executable is missing' }
-          if ($latest -notmatch '(?m)^sha512:\s*(.+)
-        with:
-          name: khoms-windows-v2.38.167
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 30
-) { throw 'Windows update metadata has no SHA-512' }
+          if ($latest -notmatch '(?m)^sha512:\s*(.+)$') { throw 'Windows update metadata has no SHA-512' }
+          $expectedSha = $Matches[1].Trim()
           $sha = [System.Security.Cryptography.SHA512]::Create()
           $actual = [Convert]::ToBase64String($sha.ComputeHash([IO.File]::ReadAllBytes($installer)))
-          if ($actual -ne $Matches[1].Trim()) { throw 'Windows installer SHA-512 does not match latest.yml' }
+          if ($actual -ne $expectedSha) { throw 'Windows installer SHA-512 does not match latest.yml' }
       - uses: actions/upload-artifact@v4
         with:
           name: khoms-windows-v2.38.167
