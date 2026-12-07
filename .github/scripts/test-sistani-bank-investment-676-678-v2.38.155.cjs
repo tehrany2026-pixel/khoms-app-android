@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+const base={property_mode:'bank_investment_676_678',bank_676_sharia_agency:'yes',bank_676_principal_settled:'yes',bank_677_profit_status:'confirmed',bank_676_profit_amount:100,bank_676_profit_unspent:40};
+let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,40);assert(x.reason.includes('۶۷۷'));
+x=c.decide('property_asset',{...base,bank_677_profit_status:'not_realized',bank_677_interim_paid:'yes'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,bank_677_profit_status:'doubtful',bank_677_interim_paid:'yes',bank_677_inquiry_easy:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,bank_677_profit_status:'doubtful',bank_677_interim_paid:'yes',bank_677_inquiry_easy:'yes'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,bank_676_principal_settled:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,bank_676_sharia_agency:'no',bank_678_withdrawn:'no'});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,bank_676_sharia_agency:'no',bank_678_withdrawn:'yes',bank_678_bank_type:'public_mixed',bank_678_charity_paid:'yes',bank_676_profit_amount:100,bank_678_usable_half_unspent:40});assert.equal(x.status,'taxable');assert.equal(x.base,40);
+x=c.decide('property_asset',{...base,bank_676_sharia_agency:'no',bank_678_withdrawn:'yes',bank_678_bank_type:'public_mixed',bank_678_charity_paid:'no'});assert.equal(x.status,'review');
+x=c.decide('property_asset',{...base,bank_676_sharia_agency:'no',bank_678_withdrawn:'yes',bank_678_bank_type:'private',bank_678_owner_consent:'yes',bank_676_profit_amount:100,bank_676_profit_unspent:50});assert.equal(x.status,'taxable');assert.equal(x.base,50);
+x=c.decide('property_asset',{...base,bank_676_sharia_agency:'no',bank_678_withdrawn:'yes',bank_678_bank_type:'private',bank_678_owner_consent:'no'});assert.equal(x.status,'review');
+for(const k of ['bank_676_sharia_agency','bank_676_principal_settled','bank_677_profit_status','bank_677_interim_paid','bank_677_inquiry_easy','bank_676_profit_amount','bank_676_profit_unspent','bank_678_withdrawn','bank_678_bank_type','bank_678_charity_paid','bank_678_usable_half_unspent','bank_678_owner_consent'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
+for(const id of ['m_bank_676_sharia_agency','m_bank_676_principal_settled','m_bank_677_profit_status','m_bank_677_interim_paid','m_bank_677_inquiry_easy','m_bank_676_profit_amount','m_bank_676_profit_unspent','m_bank_678_withdrawn','m_bank_678_bank_type','m_bank_678_charity_paid','m_bank_678_usable_half_unspent','m_bank_678_owner_consent'])assert(h.includes('id="'+id+'"'),'UI '+id);
+assert(h.includes('مسائل ۶۷۶ تا ۶۷۸'));console.log('Sistani bank investment issues 676-678: PASS (30 assertions)');
