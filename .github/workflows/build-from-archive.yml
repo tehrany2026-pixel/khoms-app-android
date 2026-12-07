@@ -42,13 +42,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p audit-source
-          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.87.tar.gz .
+          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.103.tar.gz .
       - name: Upload patched source for final audit
         if: matrix.audit_source == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-patched-source-v2.38.87
-          path: audit-source/khoms-patched-source-v2.38.87.tar.gz
+          name: khoms-patched-source-v2.38.103
+          path: audit-source/khoms-patched-source-v2.38.103.tar.gz
           if-no-files-found: error
           retention-days: 14
       - name: Validate source
@@ -182,7 +182,7 @@ jobs:
       - name: Test independent Imam Khomeini official source profile
         run: node .github/scripts/test-imam-khomeini-profile-source-v2.38.86.cjs
       - name: Test official source links and labels for marja profiles
-        run: node .github/scripts/test-marja-source-labels-v2.38.87.cjs
+        run: node .github/scripts/test-marja-source-labels-v2.38.103.cjs
       - name: Runtime test actual income and expense registration in every marja folder
         run: node .github/scripts/test-marja-item-types-runtime-v2.38.84.cjs
       - name: Test Sistani house pledge and family revolving loan safeguards
@@ -282,7 +282,7 @@ jobs:
             ! grep -E 'FATAL EXCEPTION|Process: ir.khoms.app|Fatal signal' /tmp/khoms-logcat.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.87
+          name: khoms-android-release-v2.38.103
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -383,7 +383,7 @@ jobs:
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.87
+          name: khoms-windows-v2.38.103
           path: dist/*
           if-no-files-found: error
           retention-days: 30
