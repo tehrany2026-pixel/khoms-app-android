@@ -43,3 +43,5 @@ write(audit,read(audit)+'\n\n## تکمیل مسئله ۵۸۷ در نسخه ۲٫�
 console.log('Applied v2.38.113 issue 587 guarded rule.');
 
 // Re-run the release validation workflow after source-artifact path correction.
+
+// Ensure GitHub Actions validates this release patch on merge.
