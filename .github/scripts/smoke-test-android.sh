@@ -9,7 +9,7 @@ test -s "$PREVIOUS_APK"
 test -s "$CURRENT_APK"
 
 adb install "$PREVIOUS_APK"
-adb shell dumpsys package "$PACKAGE" | grep -F 'versionName=2.38.86'
+adb shell dumpsys package "$PACKAGE" | grep -F 'versionName=2.38.87'
 
 adb install -r "$CURRENT_APK"
 adb shell am start -W -n "$PACKAGE/.MainActivity"
