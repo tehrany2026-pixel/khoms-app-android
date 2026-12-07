@@ -22,7 +22,7 @@ if(html.split(helperAnchor).length!==2)throw new Error('Foundation helper employ
 html=html.replace(helperAnchor,helperAnchor+" if(a.job_ended_midyear==='yes'&&!(fiscalProfile==='employed'&&a.employment_status==='employed'&&a.job_return_intent==='no'))reasons.push('ترک شغل/بازنشستگی میان‌سال فقط با ادامه احکام سال شغلی تا پایان همان سال و احراز عدم قصد بازگشت قابل عبور است؛ مسئله ۵۷۶.');\n");
 const skipAnchor="  if(k==='multiple_businesses'&&a[k]==='yes'&&fiscalProfile==='multiple_businesses')return;\n";
 if(html.split(skipAnchor).length!==2)throw new Error('Foundation loop skip anchor mismatch');
-html=html.replace(skipAnchor,skipAnchor+"  if(k==='job_ended_midyear'&&a[k]==='yes'&&fiscalProfile==='employed'&&a.employment_status==='employed'&&a.job_return_intent==='no')return;\n");
+html=html.replace(skipAnchor,skipAnchor+"  if(k==='job_ended_midyear'&&a[k]==='yes')return;\n");
 const keysOld="var keys=['owner_capacity','employment_status','seasonal_income','multiple_businesses','investment_or_rent','job_ended_midyear','fiscal_year_changed'";
 const keysNew="var keys=['owner_capacity','employment_status','seasonal_income','multiple_businesses','investment_or_rent','job_ended_midyear','job_return_intent','fiscal_year_changed',";
 if(html.split(keysOld).length!==2)throw new Error('Foundation persistence keys anchor mismatch');
