@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+function extract(name){const marker='function '+name+'(';const start=html.indexOf(marker);assert(start>=0,'missing '+name);const brace=html.indexOf('{',start);let depth=0,quote='',escape=false;for(let i=brace;i<html.length;i++){const c=html[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c===quote)quote='';continue;}if(c==='"'||c==="'"||c==='\x60'){quote=c;continue;}if(c==='{')depth++;else if(c==='}'&&--depth===0)return html.slice(start,i+1);}throw new Error('unclosed '+name);}
+const c={Array,String};vm.createContext(c);for(const n of ['khomsFiscalFoundationReviewReasons','khomsFiscalFoundationCurrentReview'])vm.runInContext(extract(n),c);
+const audit={complete:true,reviewRequired:false,reviewReasons:[],owner_capacity:'adult',employment_status:'employed',seasonal_income:'no',multiple_businesses:'no',investment_or_rent:'no',job_ended_midyear:'no',job_return_intent:'not_applicable',lunar_calendar_verified:'not_applicable',fiscal_year_changed:'no',doubt_year_arrival:'no',doubt_culpability:'no',deceased_before_year_end:'no',early_payment:'no',zakat_overlap:'no'};
+let y={fiscalProfile:'employed',calendar:'شمسی',fiscalFoundationAudit:audit};
+assert.equal(c.khomsFiscalFoundationCurrentReview(y).required,false,'unchanged matching profile/calendar stays eligible');
+y.calendar='قمری';
+let r=c.khomsFiscalFoundationCurrentReview(y);
+assert.equal(r.required,true,'changing to lunar after saving must require confirmation');
+assert(r.reasons.some(x=>x.includes('۵۷۷')));
+audit.lunar_calendar_verified='yes';
+assert.equal(c.khomsFiscalFoundationCurrentReview(y).required,false,'verified lunar calendar can proceed');
+y.fiscalProfile='non_employed';
+r=c.khomsFiscalFoundationCurrentReview(y);
+assert.equal(r.required,true,'changing the fiscal profile after saving must be revalidated');
+assert(r.reasons.some(x=>x.includes('۵۶۴')));
+console.log('Fiscal foundation revalidation regression: PASS (profile/calendar changes cannot reuse stale approval)');
