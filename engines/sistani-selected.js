@@ -6,7 +6,7 @@ const review = reason => ({ status: 'review', reason });
 const excluded = reason => ({ status: 'excluded', base: 0, reason });
 const taxable = (base, reason, extra = {}) => ({ status: 'taxable', base, reason, ...extra });
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-const money = v => Number.isFinite(Number(v)) && Number(v) >= 0;
+const money = v => (typeof v === 'number' || typeof v === 'string') && !(typeof v === 'string' && v.trim() === '') && Number.isFinite(Number(v)) && Number(v) >= 0;
 
 function goodwill642(m = {}) {
   if (!['yes','no'].includes(m.financial_value) || !['yes','no'].includes(m.sold_this_year))
