@@ -26,7 +26,7 @@ for(const profile of testProfiles){
  const y=db.people[0].years.at(-1);assert.equal(y.marja,profile.name);state.yearId=y.id;
  for(const type of types){
   fields={};for(const id of Object.values(meta))fields[id]={value:'100',checked:true};
-  Object.assign(fields,{it:{value:type},ia:{value:'1000'},in:{value:'آزمون'},incomeOwnedDate:{value:'۱۴۰۵/۰۱/۰۱'},incomeKind:{value:'business'},incomeBusinessLine:{value:'درآمد آزمایشی'},m_expense_category:{value:'annual_consumable'},m_expense_funding:{value:'current_income'},m_expense_used:{value:'yes'},m_expense_lawful:{value:'yes'},m_expense_shan:{value:'yes'},m_expense_date:{value:'۱۴۰۵/۰۱/۰۲'}});
+  Object.assign(fields,{it:{value:type},ia:{value:'1000'},in:{value:'آزمون'},incomeOwnedDate:{value:'۱۴۰۵/۰۱/۰۱'},khameneiIncomePattern:{value:'daily_business'},incomeKind:{value:'business'},incomeBusinessLine:{value:'درآمد آزمایشی'},m_expense_category:{value:'annual_consumable'},m_expense_funding:{value:'current_income'},m_expense_used:{value:'yes'},m_expense_lawful:{value:'yes'},m_expense_shan:{value:'yes'},m_expense_date:{value:'۱۴۰۵/۰۱/۰۲'}});
   const n=y.items.length;ctx.addItem();assert.equal(y.items.length,n+1,`item append ${profile.id}/${type}: ${alerts.slice(-1)}`);assert.equal(y.items.at(-1).type,type);assert.equal(y.items.at(-1).amount,1000);total++;
  }
  const snapshot=JSON.stringify(db);stored.set('khoms_db_v1',snapshot);const saved=JSON.parse(stored.get('khoms_db_v1')).people[0].years.find(x=>x.id===y.id);assert.equal(saved.items.length,types.length);assert.deepEqual(saved.items.map(x=>x.type),types);
