@@ -93,3 +93,12 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Windows: installer and portable EXE built; updater metadata version/path/SHA-512 checks passed. Artifact: `khoms-windows-v2.38.177` (workflow run 598).
 - These are verified build outputs, not proof of complete fiqh coverage. Sistani remains `verified_partial`; Khamenei remains `limited_verified`; all other marja engines remain `not_verified` and blocked. Outstanding rule coverage, end-to-end scenarios, and independent fiqh review remain release blockers for the user's requested final all-marja product.
 - Follow-up workflow run 599 (commit `dc11b817756b8eb9e7a3a3f81339b45e227fb83d`) repeats the build after aligning the repository smoke-test version marker; Android emulator verification is pending at checkpoint creation.
+
+
+## Follow-up verification — workflow run 599
+
+- Workflow run 599 (`48007438099`, commit `dc11b817756b8eb9e7a3a3f81339b45e227fb83d`) completed successfully on 2026-12-08.
+- Android build, signature verification, upgrade from v2.38.87, install, launch, and process-survival smoke test all passed; package metadata reported `ir.khoms.app`, versionCode 220, versionName `2.38.177`.
+- Windows installer and portable EXE build plus updater metadata/hash validation passed.
+- Final workflow artifacts: `khoms-android-release-v2.38.177`, `khoms-windows-v2.38.177`, and `khoms-tested-source-v2.38.177`.
+- The user-requested full functional release is still blocked by incomplete jurisprudential coverage: Sistani is partial, Khamenei is limited to a narrow income-period path, and other listed marjas remain disabled pending independent extraction and tests. Do not mark the overall project complete based only on build/smoke success.
