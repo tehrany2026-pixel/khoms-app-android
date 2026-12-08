@@ -114,3 +114,16 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - CI run 613 (`48009612829`) was triggered on the final documentation commit and was still in progress when this checkpoint was written. Runs 611 and 612 were also triggered by the preceding sequential commits; verify run 613 before relying on the changes as CI-validated.
 - Important scope: issues 642–646 remain isolated rule modules and are not connected to the production annual calculator. This work does not complete Sistani or activate any other marja.
 - Next: verify run 613's Android and Windows jobs, then continue issue-by-issue Sistani source extraction and production adapter integration. Keep unsupported/ambiguous cases fail-closed; do not mark the overall project final based on build success alone.
+
+
+
+## Checkpoint update — isolated Javadi Amoli engine tranche (2026-12-08)
+
+- Continued from v2.38.177; no project restart.
+- Added independent module `engines/javadi-amoli.js` (commit `f3bb79f29f9d90fb967169d47bdd0046626da693`). It covers only selected branches supported by the already-recorded official Q&A audit: annual income surplus and qualified expenses, narrowly qualified same-year debts, capital/workplace excess over shan, mahr above 500 dirhams, necessary house savings, gradual dowry savings, tuition, woman's income transfer timing, and one narrow rental-deposit case.
+- Added 24 unit assertions in `engines/tests/javadi-amoli.test.cjs` (commit `d699ce9aaec80e05e4e68dde4034173dbb9b107d`).
+- Android and Windows workflow now execute the new engine test (workflow commits `9b378d302b34708027e832de278a249bb4969b20` and `4c0378cadbf0fda27d5a037bc554a7f3771c0071`).
+- Audit and validation scope updated (commits `8f5754dab2753ccc5545bb410558e34fdc9f9579`, `288b8f0ecf96ff4fcacf0041dd41306e1525f7ff`, `fa9c0ab35f90b8ca52b35b2513900fa5a2917f58`).
+- This tranche is **isolated only**: it is not connected to the production UI or annual-ledger runtime and does not constitute a complete Javadi Amoli engine. Unknown/ambiguous branches deliberately return review.
+- CI runs 614–618 were triggered during the sequential commits; at checkpoint time they were still running. Confirm the latest run after all commits before treating this tranche as CI-validated.
+- Remaining marja-engine sequence: complete Sistani source/coverage and integrate its isolated rules; expand Khamenei from the limited one-income-period route to debts, capital, receivables, assets, multiple businesses and occasional-income periods; then implement each remaining marja independently (Sadeq Shirazi, Imam Khomeini, Behjat, Fadil Lankarani, Makarem, and others). No unverified marja may use a generic or another marja's calculator.
