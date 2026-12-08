@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.176 with selected Sistani production parity
+# Release validation trigger for v2.38.177 with selected Sistani production parity
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
@@ -100,6 +100,7 @@ jobs:
           node .github/scripts/patch-v2.38.174.cjs
           node .github/scripts/patch-v2.38.175.cjs
           node .github/scripts/patch-v2.38.176.cjs
+          node .github/scripts/patch-v2.38.177.cjs
           node .github/scripts/patch-v2.38.177.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
@@ -347,10 +348,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.171 source patch failed' }
           node .github/scripts/patch-v2.38.172.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.176 source patch failed' }
+          node .github/scripts/patch-v2.38.177.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
           node .github/scripts/patch-v2.38.173.cjs
           node .github/scripts/patch-v2.38.174.cjs
           node .github/scripts/patch-v2.38.175.cjs
           node .github/scripts/patch-v2.38.176.cjs
+          node .github/scripts/patch-v2.38.177.cjs
           node .github/scripts/patch-v2.38.177.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.173 source patch failed' }
           npm run verify
