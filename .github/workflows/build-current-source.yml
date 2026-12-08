@@ -111,12 +111,11 @@ jobs:
             app/src/main/assets/index.html
             package.json
             scripts/validate-source.cjs
-            engines/khamenei.js
-            engines/sistani-special-717-718.js
-            engines/sistani-selected.js
-            engines/tests/khamenei.test.cjs
-            engines/tests/sistani-special-717-718.test.cjs
-            engines/tests/sistani-selected.test.cjs
+            engines/
+            MARJA_AUDIT_*.md
+            MARJA_RULES_*.md
+            MARJA_SOURCE_MATRIX_FA.md
+            PROJECT_CHECKPOINT_2026-12-08.md
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/setup-java@v4
