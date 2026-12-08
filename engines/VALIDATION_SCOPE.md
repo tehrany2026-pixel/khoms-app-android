@@ -61,3 +61,11 @@ This directory contains independent rule implementations and tests. The producti
 - Source identifiers are recorded per rule in the engine and in `MARJA_AUDIT_JAVADI_AMOLI_FA.md`.
 - All unknown income kinds, ambiguous debts, unsupported deposit scenarios, cash remaining from housing savings, and missing factual predicates return review.
 - This module is isolated and is not connected to the production UI or annual-ledger runtime. It is not a complete Javadi Amoli engine and does not authorize production automatic calculation.
+
+
+
+## Imam Khomeini — isolated selected-rule tranche (2026-12-08)
+
+- Added `imam-khomeini.js` with conservative handling of the official cited durable-asset exit-from-household-use rule and a review-only path for legitimate goodwill where valuation basis is not established.
+- Added 10 unit assertions in `tests/imam-khomeini.test.cjs`; both Android and Windows validation workflows execute the suite.
+- The module is not integrated into the production UI or annual ledger. It is not a complete Imam Khomeini engine; full Tahrir al-Wasilah khums chapter extraction and source reconciliation remain release blockers.
