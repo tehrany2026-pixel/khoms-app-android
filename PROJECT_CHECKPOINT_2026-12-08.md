@@ -127,3 +127,14 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - This tranche is **isolated only**: it is not connected to the production UI or annual-ledger runtime and does not constitute a complete Javadi Amoli engine. Unknown/ambiguous branches deliberately return review.
 - CI runs 614–618 were triggered during the sequential commits; at checkpoint time they were still running. Confirm the latest run after all commits before treating this tranche as CI-validated.
 - Remaining marja-engine sequence: complete Sistani source/coverage and integrate its isolated rules; expand Khamenei from the limited one-income-period route to debts, capital, receivables, assets, multiple businesses and occasional-income periods; then implement each remaining marja independently (Sadeq Shirazi, Imam Khomeini, Behjat, Fadil Lankarani, Makarem, and others). No unverified marja may use a generic or another marja's calculator.
+
+
+
+## Checkpoint update — Imam Khomeini selected-rule tranche (2026-12-08)
+
+- Added `engines/imam-khomeini.js` (commit `4bc8302ee716e6fd3565cc04ea15fa655a4a1fb5`) and `engines/tests/imam-khomeini.test.cjs` (commit `d2599f55b9ffef05a0c45ddbd2f31b1390744e95`).
+- The isolated module handles only the audited durable-asset exit-from-household-use branches and deliberately returns review for legitimate goodwill valuation where the source basis is not fully extracted.
+- Added the test to Android and Windows CI (workflow commit `e862cf65abf70ebe4255a9ffc352cfd75f02281f`); the workflow now runs both the Javadi Amoli and Imam Khomeini independent test suites.
+- Updated Imam audit, source matrix and validation scope (commits `daa18bad5c925bcc4bc7b4555c3b2fef89bfede4`, `cc92983a67663b86e97b763ffabc833ccc7cbb56`, `1b1ef1c63e755c72d64beaa0263b93375ff24bee`).
+- This is not a full Imam Khomeini engine and is not connected to production calculation. Full Tahrir al-Wasilah khums chapter extraction remains required.
+- The latest CI workflow now includes both newly added engines; verify the latest run after the workflow commit before treating them as CI-validated.
