@@ -146,3 +146,13 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Workflow run 622 (`48010244159`, commit `e862cf65abf70ebe4255a9ffc352cfd75f02281f)) completed the full source validation and regression-test steps successfully on both Windows and Android jobs, including the 24-assertion Javadi Amoli suite and 10-assertion Imam Khomeini suite.
 - At checkpoint time, Android had advanced to signed release APK build and Windows had advanced to Electron dependency installation; the overall run was still in progress, so final APK/emulator and Windows installer results were not yet confirmed.
 - Run 623 (`48010286475`) is also queued/in progress for the latest validation-scope commit. Use its result for the most recent CI state.
+
+
+## ادامه کار — ۸ دسامبر ۲۰۲۶، 07:30Z
+
+- اجرای CI شماره ۶۲۳ (`48010286475`) به وضعیت نهایی `success` رسید. هر دو job موفق شدند: اعتبارسنجی سورس و رگرسیون، ساخت APK امضاشده، بررسی package/signature، نصب و اجرای APK در Android emulator، ساخت installer و portable EXE ویندوز، و تطبیق metadata به‌روزرسانی.
+- artifactهای run 623: `khoms-android-release-v2.38.177`، `khoms-windows-v2.38.177`، `khoms-tested-source-v2.38.177` و `khoms-engine-audit-source`.
+- Commit `1afefd285993a850cd1084870981334f6ec19ec4`: بسته ممیزی CI اکنون کل پوشه `engines/`، آزمون‌ها، اسناد ممیزی مراجع، ماتریس منابع و checkpoint را صادر می‌کند؛ پیش‌تر فقط چند فایل منتخب صادر می‌شدند.
+- اجرای CI شماره ۶۲۴ (`48011025452`) برای تأیید تغییر بسته ممیزی در حال اجرا است. در زمان این checkpoint، مرحله Export audit source موفق شده و اعتبارسنجی Android و بسته‌بندی Windows در حال اجرا بوده‌اند.
+- Commit `939e71a966203eab086a8f6961af83e958fac8bb`: ماتریس منابع با وضعیت واقعی موتورها به‌روز شد؛ خامنه‌ای فقط مسیر محدود درآمد منظم به runtime متصل است؛ جوادی و امام خمینی هنوز ماژول‌های منتخب ایزوله‌اند؛ سایر موتورها کامل نیستند.
+- همچنان هیچ ادعایی درباره تکمیل موتور همه مراجع وجود ندارد. گام بعد: نتیجه نهایی run 624، سپس ممیزی و توسعه منبع‌محور هر مرجع و اتصال فقط پس از آزمون سرتاسری.
