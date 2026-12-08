@@ -343,6 +343,7 @@ jobs:
           node .github/scripts/patch-v2.38.172.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.172 source patch failed' }
           node .github/scripts/patch-v2.38.173.cjs
+          node .github/scripts/patch-v2.38.174.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.173 source patch failed' }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
