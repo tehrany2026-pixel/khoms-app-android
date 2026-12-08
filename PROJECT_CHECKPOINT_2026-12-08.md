@@ -58,3 +58,17 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - The helper is an isolated source-rule resolver only. It is not yet wired to actual UI fields, does not calculate calendar anniversaries, does not allocate expenses/debts by period, and does not complete the Khamenei annual ledger. Keep Khamenei automatic calculation blocked.
 - Updated source audit and validation scope: commits `05cc942cd425b8b19d04473fd76c7cb7e04cc0db` and `3351363d74cbe1a845cade1a17a2cff5ee66abab`.
 - Next engineering work: add explicit per-income pattern capture to the production record, resolve per-pattern periods using the selected calendar, allocate expenses and debts to those periods, and keep all unsupported asset categories blocked. Do not reuse Sistani's annual-ledger logic.
+
+
+## Checkpoint update — v2.38.176 Khamenei income-pattern UI capture
+- Patch script: `.github/scripts/patch-v2.38.176.cjs`; includes UI capture, save/restore, visibility rules, release metadata bump, source marker and compatibility updates.
+- UI regression: `.github/scripts/test-khamenei-income-pattern-ui-v176.cjs` verifies five income patterns, marja/type visibility, persistence, explanatory text, and compiles the complete inline application script with `vm.Script`.
+- Runtime compatibility fixture updated: `.github/scripts/test-marja-all-item-types-runtime-v2.38.85.cjs` supplies a valid Khamenei pattern for its representative Khamenei income case.
+- Release version regression updated: `.github/scripts/test-sistani-rule-version-v2.38.96.cjs` now expects the v2.38.176 engine version marker.
+- Workflow applies patch 176 in Android and Windows builds; artifacts named v2.38.176. Workflow commit: `6c9b7b694bf5d3ab22406ff9bc8410ea88bd29a8`.
+- Patch correction commits: `92c25d51d507bc85a24a2d2c5764c9999f1f05c3`, `243761452c4b35075d1c5d7f33d010140ab03302`, `4579e865b1decdb3e2e1c2c544ee1aedede0aad3`, `2472da7f5825160d6d3b59ad418e7e5cdf6cff49`, `620089df8d683fc316f06170fabef66a0f46a636`, `32a78a9213a618c98985a10c7b639d710d0d9239`, `1531390f24990b314a7d54f42d98fdff0259483e`, `8e49099dfedbd69932a037435c196c1ceff3751e`, `1879964213d38b745d6e7a340ab1bdf3f9930244`.
+- Local clean-source verification of UI patch: test passed (13 assertions); `npm run verify` passed; inline JavaScript `node --check` passed.
+- CI run 577 (run id `47980686873`) reached Android SDK/Gradle and signed APK build, with Android emulator upgrade/launch still in progress; Windows regression validation passed and Windows packaging was in progress at checkpoint time.
+- The UI field is optional at save time to preserve older records; missing patterns are rejected by the independent resolver. This does not yet connect the resolver to the production calculator.
+- Remaining Khamenei tasks: connect saved patterns to resolver; compute period anniversaries in the selected lunar/solar/Gregorian calendar; split occasional incomes into independent periods; map expenses/debts/receivables/assets to the proper periods; only then integrate the annual calculation. Keep fail-closed guard active.
+- Sistani coverage and other marja engines remain incomplete; no claim of final project completion.
