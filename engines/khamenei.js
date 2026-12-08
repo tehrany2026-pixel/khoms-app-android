@@ -1,4 +1,5 @@
 'use strict';
+(function(root){
 
 /*
  * Independent Khamenei khums calculation core.
@@ -242,4 +243,7 @@ function calculateKhamenei(input) {
   return taxable('annual_income', base, 'محاسبه دفتر درآمد پس از کسر مؤونه و بدهی‌های واجد شرایط؛ سرمایه و دارایی‌های خاص باید جداگانه محاسبه شوند.');
 }
 
-module.exports = { khameneiFiscalPeriod, calculateKhamenei, circulatingCapital, fixedCapital, shares, deductibleDebt, giftOrInheritance, insuranceReceipt };
+const api = { khameneiFiscalPeriod, calculateKhamenei, circulatingCapital, fixedCapital, shares, deductibleDebt, giftOrInheritance, insuranceReceipt };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+if (root) root.KhomsKhamenei = api;
+})(typeof window !== 'undefined' ? window : globalThis);
