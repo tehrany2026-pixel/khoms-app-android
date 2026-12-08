@@ -27,4 +27,4 @@ assert.equal(e.womanIncomeTransfer({amount:100,transferDate:'2027-01-01',yearEnd
 assert.equal(e.womanIncomeTransfer({amount:100,transferDate:'2026-06-01',yearEnd:'2027-01-01',genuineGift:false}).status,'review');
 assert.equal(e.rentalDeposit({amount:1000,khumsYearPassedBeforeDeposit:false,usedForHousePurchaseAfterLease:true}).status,'excluded');
 assert.equal(e.rentalDeposit({amount:1000,khumsYearPassedBeforeDeposit:true,usedForHousePurchaseAfterLease:true}).status,'review');
-console.log('Javadi Amoli independent selected-rule engine: PASS (25 assertions)');
+console.log('Javadi Amoli independent selected-rule engine: PASS (24 assertions)');
