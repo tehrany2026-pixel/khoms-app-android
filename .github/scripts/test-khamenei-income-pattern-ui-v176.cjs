@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const h=fs.readFileSync('app/src/main/assets/index.html','utf8');
+assert(h.includes("marjaProfileFor(y.marja).id==='khamenei'"));
+assert(h.includes('data-decision-group=\\\"khamenei-income-pattern\\\"'));
+assert(h.includes("income: ['khamenei-income-pattern']"));
+assert(h.includes('id=\\\"khameneiIncomePattern\\\"'));
+for(const pattern of ['daily_business','periodic_income','agriculture','cheque_income','occasional_income']) assert(h.includes('value=\\\"'+pattern+'\\\"'));
+assert(h.includes('khameneiIncomePattern:(document.getElementById'));
+assert(h.includes("kip.value=item.khameneiIncomePattern||''"));
+assert(h.includes("pattern.value!=='occasional_income'"));
+assert(h.includes("pattern.value==='occasional_income'"));
+assert(h.includes('برای این درآمد، مبنای آغاز سال را طبق احکام این مرجع انتخاب کنید.'));
+console.log('Khamenei income-pattern UI persistence and validation: PASS (13 assertions)');
