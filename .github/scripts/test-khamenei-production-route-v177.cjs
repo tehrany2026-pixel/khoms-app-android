@@ -7,10 +7,10 @@ assert(fs.existsSync('app/src/main/assets/khamenei-engine.js')&&fs.existsSync('a
 assert(html.includes('<script src="khamenei-engine.js"></script>')&&html.includes('<script src="khamenei-adapter.js"></script>')&&html.includes('<script src="khamenei-runtime.js"></script>'),'Khamenei scripts must load before the application script');
 const route=html.slice(html.indexOf('function calcYear()'),html.indexOf('function calcYear()')+1800);
 assert(route.includes("selectedMarjaId==='khamenei'"));
-const y={marja:'آیت‌الله خامنه‌ای',khameneiSourceAuditConfirmed:true,items:[{id:'i1',type:'income',amount:1000}],result:null,status:'ثبت شده'};
+const y={marja:'آیت‌الله خامنه‌ای',khameneiSourceAuditConfirmed:false,items:[{id:'i1',type:'income',amount:1000}],result:null,status:'ثبت شده'};
 let saved=0,rendered=0,alerts=[];
-const env={KhomsKhameneiAdapter:{buildKhameneiPeriods:()=>({status:'ready',periods:[{startDate:'2024-01-01',endDate:'2025-01-01',incomeIds:['i1'],expenseIds:[],input:{}}]})},KhomsKhameneiEngine:{calculateKhamenei:()=>({status:'calculated',annualIncome:1000,eligibleExpenses:200,debtDeductions:0,annualBase:800,khums:160})},todayISO:'2026-03-01',Date,JSON,money:n=>String(n),save:()=>{saved++;return true;},app:()=>{rendered++;},alert:m=>alerts.push(m)};
-assert.equal(calculate(y,env),true);assert.equal(saved,1);assert.equal(rendered,1);assert.equal(alerts.length,0);
+const env={KhomsKhameneiAdapter:{buildKhameneiPeriods:()=>({status:'ready',periods:[{startDate:'2024-01-01',endDate:'2025-01-01',incomeIds:['i1'],expenseIds:[],input:{}}]})},KhomsKhameneiEngine:{calculateKhamenei:()=>({status:'calculated',annualIncome:1000,eligibleExpenses:200,debtDeductions:0,annualBase:800,khums:160})},todayISO:'2026-03-01',Date,JSON,confirm:()=>true,money:n=>String(n),save:()=>{saved++;return true;},app:()=>{rendered++;},alert:m=>alerts.push(m)};
+assert.equal(calculate(y,env),true);assert.equal(saved,2);assert.equal(rendered,1);assert.equal(alerts.length,0);
 assert.equal(y.result.marjaId,'khamenei');assert.equal(y.result.base,800);assert.equal(y.result.khoms,160);assert.equal(y.result.audit.sourceAuditComplete,true);assert.equal(y.result.audit.paymentBlocked,false);
 const prior={keep:true};y.result=prior;y.status='قبلی';env.save=()=>false;calculate(y,env);assert.equal(y.result,prior);assert.equal(y.status,'قبلی');assert.equal(rendered,1);assert.equal(alerts.length,1);
 env.KhomsKhameneiAdapter.buildKhameneiPeriods=()=>({status:'review',message:'نیازمند بررسی'});env.save=()=>true;calculate(y,env);assert.equal(y.result,prior);assert.equal(alerts.length,2);
