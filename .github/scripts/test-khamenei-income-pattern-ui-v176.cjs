@@ -10,7 +10,7 @@ assert(h.includes('id=\\\"khameneiIncomePattern\\\"'));
 for(const pattern of ['daily_business','periodic_income','agriculture','cheque_income','occasional_income']) assert(h.includes('value=\\\"'+pattern+'\\\"'));
 assert(h.includes('khameneiIncomePattern:(document.getElementById'));
 assert(h.includes("kip.value=item.khameneiIncomePattern||''"));
-assert(h.includes('برای این درآمد، مبنای آغاز سال را طبق احکام این مرجع انتخاب کنید.'));
+assert(h.includes('این انتخاب به‌تنهایی محاسبه را فعال نمی‌کند.'));
 const script=h.match(/<script>([\s\S]*?)<\/script>/);
 assert(script,'inline application script must exist');
 new vm.Script(script[1]);
