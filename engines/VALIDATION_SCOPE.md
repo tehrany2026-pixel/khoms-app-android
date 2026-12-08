@@ -17,3 +17,12 @@ This directory contains independent rule implementations and tests. The producti
 - Corrected both the isolated engine and the production UI rule. Removed the unnecessary question asking whether the current-year contributions had matured, because issue 718 classifies them as current-year income in the stated case.
 - Added unit coverage for the official numeric example and a UI regression test. The change ships only after Android/Windows CI passes.
 - Official sources: https://www.sistani.org/persian/book/26576/6388/ (issues 715-716), https://www.sistani.org/persian/book/26576/6389/ (717), https://www.sistani.org/persian/book/26576/6390/ (718).
+
+
+## Khamenei fiscal-year start resolver — v2.38.175
+
+- Added `khameneiFiscalPeriod` for the official Leader.ir questions 228–230.
+- Explicit patterns: daily business start, first periodic-income receipt, agricultural profit with financial value, cheque cashing date, and separate periods for occasional income.
+- Invalid dates, missing agricultural realization, missing cheque cashing date, and unknown patterns return review.
+- 19 assertions are in `engines/tests/khamenei-fiscal-period.test.cjs`.
+- This helper is not yet a production UI adapter and does not complete the Khamenei annual ledger. Do not enable final calculation based on this helper alone.
