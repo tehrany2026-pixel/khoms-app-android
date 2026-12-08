@@ -13,4 +13,12 @@ assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_inc
 assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:2,family_count:1,designated:'yes',family_ids:['missing'],animals:[{id:'a',value:10},{id:'b',value:20}]}).status,'review');
 assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:2,family_count:1,designated:'no',animals:[{id:'',value:10},{id:'b',value:20}]}).status,'review');
 assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:3,family_count:1,designated:'no',animals:[{id:'c',value:10},{id:'b',value:10},{id:'a',value:50}]}).base,60);
-console.log('Sistani selected issues 642-645: PASS (12 assertions)');
+assert.equal(e.nonTradeAppreciation646({trade_goods:'no',capital_status:'taxed_or_exempt',household_use:'no',transfer_type:'inheritance',sold_this_year:'yes',sale_price:200,purchase_price:100,year_end_remaining:'yes'}).status,'excluded');
+assert.equal(e.nonTradeAppreciation646({trade_goods:'no',capital_status:'taxed_or_exempt',household_use:'no',transfer_type:'exchange',sold_this_year:'no'}).status,'excluded');
+assert.equal(e.nonTradeAppreciation646({trade_goods:'no',capital_status:'taxed_or_exempt',household_use:'no',transfer_type:'exchange',sold_this_year:'yes',purchase_price:100,sale_price:150,year_end_remaining:'yes'}).base,50);
+assert.equal(e.nonTradeAppreciation646({trade_goods:'no',capital_status:'taxed_or_exempt',household_use:'no',transfer_type:'exchange',sold_this_year:'yes',purchase_price:100,sale_price:150,year_end_remaining:'no'}).status,'excluded');
+assert.equal(e.nonTradeAppreciation646({trade_goods:'no',capital_status:'taxed_or_exempt',household_use:'no',transfer_type:'non_exchange',acquisition_kind:'gift',khums_paid_from_asset:'yes',sold_this_year:'yes',value_at_acquisition:100,sale_price:150,year_end_remaining:'yes'}).status,'excluded');
+assert.equal(e.nonTradeAppreciation646({trade_goods:'no',capital_status:'taxed_or_exempt',household_use:'no',transfer_type:'non_exchange',acquisition_kind:'gift',khums_paid_from_asset:'no',sold_this_year:'yes',value_at_acquisition:100,sale_price:150,year_end_remaining:'yes'}).base,10);
+assert.equal(e.nonTradeAppreciation646({trade_goods:'no',capital_status:'taxed_or_exempt',household_use:'yes',transfer_type:'exchange'}).status,'review');
+assert.equal(e.nonTradeAppreciation646({trade_goods:'yes'}).status,'review');
+console.log('Sistani selected issues 642-646: PASS (20 assertions)');
