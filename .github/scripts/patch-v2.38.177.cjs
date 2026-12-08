@@ -13,6 +13,11 @@ fs.copyFileSync(ep,'app/src/main/assets/khamenei-engine.js');
 fs.copyFileSync('engines/khamenei-adapter.js','app/src/main/assets/khamenei-adapter.js');
 fs.copyFileSync('engines/khamenei-runtime.js','app/src/main/assets/khamenei-runtime.js');
 const hp='app/src/main/assets/index.html';let h=read(hp);
+optional(hp,"{ id: 'khamenei', name: 'آیت‌الله خامنه‌ای', status: 'not_verified', description: 'متن رسمی کتاب احکام خمس شناسایی و بخش‌های اصلی آن ممیزی شده است؛ موتور مستقل هنوز پیاده‌سازی و آزمون نشده و محاسبه خودکار مسدود است.'","{ id: 'khamenei', name: 'آیت‌الله خامنه‌ای', status: 'limited_verified', description: 'موتور مستقل فقط درآمد منظم یک سال کامل را با هزینه‌های واجد شرایطِ ثبت‌شده محاسبه می‌کند؛ بدهی‌ها و دارایی‌های دیگر هنوز مسدود هستند.'");
+optional(hp,"y.result=null; y.status='نیازمند بررسی دوباره پس از تغییر اطلاعات';","y.result=null; y.khameneiSourceAuditConfirmed=false; y.status='نیازمند بررسی دوباره پس از تغییر اطلاعات';");
+optional(hp,"y.items=y.items.filter(function(x){return x.id!==itemId;});y.result=null;y.status=","y.items=y.items.filter(function(x){return x.id!==itemId;});y.result=null;y.khameneiSourceAuditConfirmed=false;y.status=");
+optional(hp,"y.result=null;y.status='نیازمند بررسی دوباره پس از ویرایش';","y.result=null;y.khameneiSourceAuditConfirmed=false;y.status='نیازمند بررسی دوباره پس از ویرایش';");
+
 const scriptAnchor='<script>/* Compatibility helpers for older Android System WebView and desktop browsers. */';
 if(!h.includes('src="khamenei-engine.js"'))once(hp,scriptAnchor,'<script src="khamenei-engine.js"></script><script src="khamenei-adapter.js"></script>'+(h.includes('src="khamenei-runtime.js"')?'':'<script src="khamenei-runtime.js"></script>')+scriptAnchor);else if(!h.includes('src="khamenei-runtime.js"'))once(hp,scriptAnchor,'<script src="khamenei-runtime.js"></script>'+scriptAnchor);
 const guardOld="    if (!y) return alert('سال خمسی پیدا نشد.');\n    if (marjaProfileFor(y.marja).id !== 'sistani') return alert('برای این مرجع هنوز موتور مستقل و تأییدشده فعال نیست؛ هیچ قاعده‌ای از مرجع دیگر اعمال نمی‌شود.');";
@@ -25,7 +30,7 @@ const ruleNext="function ruleSourceHtml(rule) { if (!rule)\n    return ''; if(ru
 optional(hp,ruleAnchor,ruleNext);
 optional(hp,"version: '2026-12-08-sistani-fiscal-ledger-2.38.176'","version: '2026-12-08-sistani-fiscal-ledger-2.38.177'");
 optional(hp,'نسخه ۲٫۳۸٫۱۶۹','نسخه ۲٫۳۸٫۱۷۷');
-optional('package.json','"version": "2.38.176"','"version": "2.38.177"');
+const packageJson=JSON.parse(read('package.json'));packageJson.version='2.38.177';packageJson.build=packageJson.build||{};packageJson.build.files=packageJson.build.files||[];for(const asset of ['app/src/main/assets/khamenei-engine.js','app/src/main/assets/khamenei-adapter.js','app/src/main/assets/khamenei-runtime.js'])if(!packageJson.build.files.includes(asset))packageJson.build.files.push(asset);write('package.json',JSON.stringify(packageJson,null,2)+'\\n');
 optional('app/build.gradle',"versionCode 219; versionName '2.38.176'","versionCode 220; versionName '2.38.177'");
 optional('android/app/build.gradle',"versionCode 219; versionName '2.38.176'","versionCode 220; versionName '2.38.177'");
 let v=read('scripts/validate-source.cjs');
