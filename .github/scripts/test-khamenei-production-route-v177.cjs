@@ -7,7 +7,7 @@ assert(fs.existsSync('app/src/main/assets/khamenei-engine.js')&&fs.existsSync('a
 assert(html.includes('<script src="khamenei-engine.js"></script>')&&html.includes('<script src="khamenei-adapter.js"></script>')&&html.includes('<script src="khamenei-runtime.js"></script>'),'Khamenei scripts must load before the application script');
 const route=html.slice(html.indexOf('function calcYear()'),html.indexOf('function calcYear()')+1800);
 assert(route.includes("selectedMarjaId==='khamenei'"));
-const y={marja:'آیت‌الله خامنه‌ای',items:[{id:'i1',type:'income',amount:1000}],result:null,status:'ثبت شده'};
+const y={marja:'آیت‌الله خامنه‌ای',khameneiSourceAuditConfirmed:true,items:[{id:'i1',type:'income',amount:1000}],result:null,status:'ثبت شده'};
 let saved=0,rendered=0,alerts=[];
 const env={KhomsKhameneiAdapter:{buildKhameneiPeriods:()=>({status:'ready',periods:[{startDate:'2024-01-01',endDate:'2025-01-01',incomeIds:['i1'],expenseIds:[],input:{}}]})},KhomsKhameneiEngine:{calculateKhamenei:()=>({status:'calculated',annualIncome:1000,eligibleExpenses:200,debtDeductions:0,annualBase:800,khums:160})},todayISO:'2026-03-01',Date,JSON,money:n=>String(n),save:()=>{saved++;return true;},app:()=>{rendered++;},alert:m=>alerts.push(m)};
 assert.equal(calculate(y,env),true);assert.equal(saved,1);assert.equal(rendered,1);assert.equal(alerts.length,0);
