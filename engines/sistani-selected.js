@@ -30,7 +30,8 @@ function goodwill642(m = {}) {
 function livestock643_644(m = {}) {
   const total = Number(m.total_count), family = Number(m.family_count);
   if (!['resale','products'].includes(m.purpose)) return review('هدف نگهداری دام مشخص نیست.');
-  if (!Number.isInteger(total) || total < 0 || !Number.isInteger(family) || family < 0 || family > total)
+  if (m.total_count === null || m.total_count === '' || m.family_count === null || m.family_count === '' ||
+      !Number.isSafeInteger(total) || total < 0 || !Number.isSafeInteger(family) || family < 0 || family > total)
     return review('تعداد کل دام و تعداد مورد نیاز خانواده معتبر نیست.');
   if (m.purchase_source !== 'current_income')
     return review('منبع خرید غیر از درآمد سال جاری است؛ احکام سرمایه مخمّس/در حکم مخمّس باید جداگانه اعمال شود.');
@@ -41,16 +42,20 @@ function livestock643_644(m = {}) {
     if (!money(m.total_value)) return review('ارزش کل دام در پایان سال ثبت نشده است.');
     return taxable(Number(m.total_value), 'دام‌های نگهداری‌شده برای تولید فرآورده‌های کسبی در حکم ابزار کسب‌اند.', { issue: 643, exempt_count: 0 });
   }
-  if (!Array.isArray(m.animals) || m.animals.length !== total || m.animals.some(a => !a || !has(a,'id') || !money(a.value)))
-    return review('ارزش تک‌تک دام‌ها برای تفکیک نیاز خانوادگی ثبت نشده است.');
+  if (!Array.isArray(m.animals) || m.animals.length !== total ||
+      m.animals.some(a => !a || typeof a.id !== 'string' || !a.id.trim() || !money(a.value)) ||
+      new Set(m.animals.map(a => a.id)).size !== total)
+    return review('شناسه یکتا و ارزش معتبر تک‌تک دام‌ها برای تفکیک نیاز خانوادگی ثبت نشده است.');
   let exempt;
   if (m.designated === 'yes') {
-    const ids = new Set(m.family_ids || []);
+    if (!Array.isArray(m.family_ids) || m.family_ids.some(id => typeof id !== 'string' || !id.trim()))
+      return review('فهرست دام‌های معین خانوادگی معتبر نیست.');
+    const ids = new Set(m.family_ids);
     if (ids.size !== family || m.animals.filter(a => ids.has(a.id)).length !== family)
       return review('فهرست دام‌های معین خانوادگی با تعداد اعلام‌شده سازگار نیست.');
     exempt = ids;
   } else {
-    exempt = new Set([...m.animals].sort((a,b) => Number(a.value)-Number(b.value)).slice(0,family).map(a=>a.id));
+    exempt = new Set([...m.animals].sort((a,b) => Number(a.value)-Number(b.value) || a.id.localeCompare(b.id)).slice(0,family).map(a=>a.id));
   }
   const base = m.animals.filter(a=>!exempt.has(a.id)).reduce((s,a)=>s+Number(a.value),0);
   return taxable(base, 'به تعداد نیاز خانوادگی از گله استثنا شد؛ در فرض نامعین بودن دام‌ها، کم‌ارزش‌ترین دام‌ها کنار گذاشته شدند.', { issue: 644, exempt_count: family, precautionApplied: m.designated === 'no' });
