@@ -7,4 +7,10 @@ assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_inc
 assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:2,family_count:1,designated:'yes',family_ids:['a'],animals:[{id:'a',value:20},{id:'b',value:40}]}).base,40);
 assert.equal(e.tradeAppreciation645({trade_goods:'yes',capital_status:'taxed_or_exempt',sale_possible:'yes',gold_or_currency:'no',inflation_only:'no',year_end:'yes',current_value:150,cost_basis:100}).base,50);
 assert.equal(e.tradeAppreciation645({trade_goods:'no'}).status,'review');
-console.log('Sistani selected issues 642-645: PASS (6 assertions)');
+assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:2,family_count:1,designated:'no',animals:[{id:'a',value:10},{id:'a',value:20}]}).status,'review');
+assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:null,family_count:0,designated:'no',total_value:100}).status,'review');
+assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:2,family_count:1,designated:'yes',family_ids:['a','a'],animals:[{id:'a',value:10},{id:'b',value:20}]}).status,'review');
+assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:2,family_count:1,designated:'yes',family_ids:['missing'],animals:[{id:'a',value:10},{id:'b',value:20}]}).status,'review');
+assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:2,family_count:1,designated:'no',animals:[{id:'',value:10},{id:'b',value:20}]}).status,'review');
+assert.equal(e.livestock643_644({purpose:'products',purchase_source:'current_income',total_count:3,family_count:1,designated:'no',animals:[{id:'c',value:10},{id:'b',value:10},{id:'a',value:50}]}).base,60);
+console.log('Sistani selected issues 642-645: PASS (12 assertions)');
