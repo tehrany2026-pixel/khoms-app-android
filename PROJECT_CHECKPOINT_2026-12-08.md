@@ -31,3 +31,17 @@
 
 ## Next step
 Continue from this exact checkpoint and the exact source artifact 16130311443. Audit the production item schema and implement the Khamenei adapter only for explicitly supported cases; every other item must be counted as unsupported and returned to review. After that, expand Sistani coverage and then implement the other marjas one by one.
+
+
+## Checkpoint update — v2.38.174 Khamenei ledger gate
+- Commit: `cd6ff7cacbb21701ada980d0fcacaf5bd17bbdf5` (CI patch script).
+- Commit: `37fa7ec26852122ad3a5d4612f5f85a66e145d78` and `5d738be1a00c2a5cef42a5ecad0300178cae4a60` (workflow applies patch 174 in both Android and Windows jobs).
+- Direct engine hardening commit: `edc4d983379579aed3d12e9d4f1bc670fbcfb05d`.
+- Tests updated for required ledgers: `59977fa2bbb0efb502a9fd6b1794431f4cc12594`, `a8ef9bb38c82e7ebee6cd634fb12fd8dac35fb0f`, and `f86ac04ea6a5fa65b7bcd087cd456a600da917c8`.
+- `calculateKhamenei` now requires explicit arrays for all eight ledgers (debts, capital assets, receivables, family funds, household goods, agricultural products, special items, corporate entities), in addition to sourceAuditComplete=true and unsupportedItemCount=0.
+- Regression tests specifically remove each ledger in turn and verify the engine returns review; the malformed-ledger case also returns review.
+- Reproducibility check from clean v2.38.172 source archive: patch 174 applied; Khamenei unit, expanded 54-assertion rules, and scope-gate tests passed.
+- Full local validation on clean source: `npm run verify`, Khamenei tests, Sistani 717-718 tests, Sistani 642-645 tests, and all 153 `.github/scripts/test-*.cjs` files passed.
+- GitHub Actions run 47977178459 (run 539) is validating the patch in both Android and Windows build paths. At checkpoint time, both patch/regression stages succeeded; Android SDK/build and Windows packaging were still running.
+- This remains a safety hardening only. No Khamenei production UI adapter is present; no claim of complete Khamenei/Sistani/all-marja calculations is made.
+- Next: complete Android/Windows CI result, then design the Khamenei adapter against the actual saved item schema with independent source mapping; unmapped item types must remain blocked. Continue the Sistani issue-by-issue audit before any other marja.
