@@ -26,3 +26,11 @@ This directory contains independent rule implementations and tests. The producti
 - Invalid dates, missing agricultural realization, missing cheque cashing date, and unknown patterns return review.
 - 19 assertions are in `engines/tests/khamenei-fiscal-period.test.cjs`.
 - This helper is not yet a production UI adapter and does not complete the Khamenei annual ledger. Do not enable final calculation based on this helper alone.
+
+
+## Production UI input — Khamenei income pattern v2.38.176
+
+- Production income records can now persist `khameneiIncomePattern` for Khamenei years.
+- The field is hidden for other marjas and non-income item types, and is restored on edit.
+- The field is optional at save time for backward compatibility. The Khamenei fiscal resolver still rejects missing/unknown patterns at calculation time.
+- UI input capture is not yet a production adapter. No automatic Khamenei calculation is enabled.
