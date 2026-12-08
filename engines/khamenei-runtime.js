@@ -8,6 +8,13 @@
     const g=env||(typeof window!=='undefined'?window:{}),engine=g.KhomsKhameneiEngine,adapter=g.KhomsKhameneiAdapter;
     const alertFn=typeof g.alert==='function'?g.alert:function(){};
     if(!engine||!adapter)return alertFn('موتور مستقل این مرجع در فایل برنامه بارگذاری نشده است؛ محاسبه متوقف شد.');
+    if(y.khameneiSourceAuditConfirmed!==true){
+      const confirmFn=typeof g.confirm==='function'?g.confirm:function(){return false;};
+      const accepted=confirmFn('تأیید می‌کنید همه درآمدها و هزینه‌های این سال را ثبت کرده‌اید و هیچ بدهی، سرمایه، طلب، صندوق، لوازم یا مال ویژه‌ای که هنوز در موتور مستقل پشتیبانی نمی‌شود در این پرونده وجود ندارد؟ موارد ثبت‌شده خارج از دامنه محاسبه را متوقف می‌کنند.');
+      if(!accepted)return false;
+      y.khameneiSourceAuditConfirmed=true;
+      if(typeof g.save!=='function'||!g.save()){y.khameneiSourceAuditConfirmed=false;return alertFn('ثبت تأیید بررسی اطلاعات انجام نشد؛ محاسبه متوقف شد.');}
+    }
     const now=typeof g.now==='function'?g.now():new (g.Date||Date)();
     const todayISO=g.todayISO||now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     const built=adapter.buildKhameneiPeriods(y,Array.isArray(y.items)?y.items:[],{
