@@ -43,3 +43,11 @@ This directory contains independent rule implementations and tests. The producti
 - It rejects all unsupported item types, multiple businesses, occasional income, agriculture/cheque annual-period mapping, unqualified expenses, invalid dates and unexpired periods.
 - A persisted user audit confirmation is required before the adapter sets sourceAuditComplete; it is reset on item edits/deletes and fiscal-year edits. Runtime tests cover confirm, cancel and failed-save behavior.
 - This is limited operational coverage, not full Khamenei coverage. All non-income/non-expense ledgers remain fail-closed until independently mapped.
+
+
+## Sistani issue 646 — isolated appreciation rule
+
+- Added `nonTradeAppreciation646` as an isolated rule using the official Comprehensive Rulings, volume 2 (1403), issue 646: https://www.sistani.org/persian/book/26576/6357/.
+- Branches: inherited non-trade property (no appreciation khums even after sale); exchange-acquired non-trade property (appreciation only enters sale-year income if retained to year-end); non-exchange gift where khums was paid from the asset itself (no appreciation khums); and gift where khums was paid from another asset (one-fifth of appreciation follows the exchange-property rule).
+- Household-use property, unclear acquisition route, missing amounts, and unsupported cases fail closed to review.
+- The selected engine now also rejects duplicate/missing livestock IDs and blank/null monetary inputs. These selected rules remain isolated test modules and are not, by themselves, a complete production Sistani engine.
