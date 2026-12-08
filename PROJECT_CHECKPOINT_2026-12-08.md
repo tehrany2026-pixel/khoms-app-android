@@ -45,3 +45,16 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - GitHub Actions run 47977178459 (run 539) is validating the patch in both Android and Windows build paths. At checkpoint time, both patch/regression stages succeeded; Android SDK/build and Windows packaging were still running.
 - This remains a safety hardening only. No Khamenei production UI adapter is present; no claim of complete Khamenei/Sistani/all-marja calculations is made.
 - Next: complete Android/Windows CI result, then design the Khamenei adapter against the actual saved item schema with independent source mapping; unmapped item types must remain blocked. Continue the Sistani issue-by-issue audit before any other marja.
+
+
+## Checkpoint update — v2.38.175 Khamenei fiscal-year start resolver
+- Direct engine change: `engines/khamenei.js` exports `khameneiFiscalPeriod(input)`; commit `8ea44c47517a05b1788c8fd8b284cccb54c15064`, with date-regex correction in a subsequent commit.
+- Reproducible source patch: `.github/scripts/patch-v2.38.175.cjs`; commit `3f2520de950cd1d38df7bd02526ee43ee2e4123f`, regex correction `8549a5c84e70fb8da4d0a2efdaf583d6985da73c`.
+- Test file: `engines/tests/khamenei-fiscal-period.test.cjs`; commit `daf688ee41f0cec742f2f61d45f4c29a7a4d7dc2`, path correction `e8b5272a9954d594b18280eb752da1ff0e3f5c33`, assertion-count correction `419f814385c3d72ca90f9e980b28b404d8cd8c8d`.
+- Workflow calls patch 175 and runs the test in both Android and Windows validation jobs; workflow commit `7d009f23eee2be45c2732bb1c65004bf789a6e0b`.
+- Official source: Leader.ir book, questions 228–230, https://www.leader.ir/fa/book/215/احکام-خمس (daily income starts at beginning of work; periodic income at first receipt; agriculture when profit has financial value; cheque income at cashing date).
+- Resolver validates ISO calendar dates and returns separate periods for occasional income; ambiguous patterns and invalid dates return review. 19 assertions.
+- GitHub Actions run 47977938156 (546) passed the new test/regression step; Android was subsequently in emulator-upgrade testing. Latest run 47977998214 (548) had Android regression validation passed and Windows regression step in progress at checkpoint time.
+- The helper is an isolated source-rule resolver only. It is not yet wired to actual UI fields, does not calculate calendar anniversaries, does not allocate expenses/debts by period, and does not complete the Khamenei annual ledger. Keep Khamenei automatic calculation blocked.
+- Updated source audit and validation scope: commits `05cc942cd425b8b19d04473fd76c7cb7e04cc0db` and `3351363d74cbe1a845cade1a17a2cff5ee66abab`.
+- Next engineering work: add explicit per-income pattern capture to the production record, resolve per-pattern periods using the selected calendar, allocate expenses and debts to those periods, and keep all unsupported asset categories blocked. Do not reuse Sistani's annual-ledger logic.
