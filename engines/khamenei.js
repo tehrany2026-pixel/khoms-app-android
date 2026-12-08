@@ -172,6 +172,47 @@ function insuranceReceipt(input) {
   return review('insurance_other', 'نوع قرارداد یا دریافتی بیمه در قواعد خودکار این نسخه پوشش داده نشده است.');
 }
 
+/**
+ * Resolve the independent Khamenei fiscal-year start rule.
+ * Official Leader.ir book, questions 228-230:
+ * daily income -> start of work; periodic income -> first receipt;
+ * agriculture -> when profit has financial value; cheque -> cashing date.
+ * Occasional income is returned as separate periods and must not be merged.
+ */
+function khameneiFiscalPeriod(input) {
+  const validDate = value => {
+    if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    const [y,m,d] = value.split('-').map(Number);
+    const dt = new Date(Date.UTC(y,m-1,d));
+    return dt.getUTCFullYear()===y && dt.getUTCMonth()===m-1 && dt.getUTCDate()===d;
+  };
+  if (!input || typeof input.pattern !== 'string')
+    return review('fiscal_start_pattern','نوع درآمد و مبنای آغاز سال خمسی باید مشخص شود.');
+  if (input.pattern === 'daily_business') {
+    if (!validDate(input.workStartDate)) return review('fiscal_work_start','تاریخ واقعی آغاز کسب روزانه معتبر نیست.');
+    return {status:'resolved',mode:'single_year',startDate:input.workStartDate,rule:'daily_business_start'};
+  }
+  if (input.pattern === 'periodic_income') {
+    if (!validDate(input.firstReceiptDate)) return review('fiscal_first_receipt','تاریخ دریافت نخستین حقوق یا درآمد دوره‌ای معتبر نیست.');
+    return {status:'resolved',mode:'single_year',startDate:input.firstReceiptDate,rule:'periodic_first_receipt'};
+  }
+  if (input.pattern === 'agriculture') {
+    if (input.profitRealizedAndValuable !== true || !validDate(input.firstValuableProfitDate))
+      return review('fiscal_agricultural_profit','زمانی که محصول کشاورزی سودِ دارای ارزش مالی پیدا کرده باید احراز شود.');
+    return {status:'resolved',mode:'single_year',startDate:input.firstValuableProfitDate,rule:'agricultural_valuable_profit'};
+  }
+  if (input.pattern === 'cheque_income') {
+    if (!validDate(input.firstChequeCashDate)) return review('fiscal_cheque_cash_date','تاریخ نقدشدن نخستین چک درآمد معتبر نیست؛ تاریخ دریافت برگه چک جایگزین آن نمی‌شود.');
+    return {status:'resolved',mode:'single_year',startDate:input.firstChequeCashDate,rule:'cheque_cashing_date'};
+  }
+  if (input.pattern === 'occasional_income') {
+    if (!Array.isArray(input.incomeDates) || input.incomeDates.length===0 || input.incomeDates.some(d=>!validDate(d)))
+      return review('fiscal_occasional_dates','تاریخ مالکیت تک‌تک درآمدهای اتفاقی باید معتبر و جداگانه ثبت شود.');
+    return {status:'resolved',mode:'separate_periods',startDates:[...new Set(input.incomeDates)].sort(),rule:'occasional_income_separate_periods'};
+  }
+  return review('fiscal_start_pattern','این نوع آغاز سال خمسی هنوز در مسیر مستقل این مرجع پشتیبانی نشده است.');
+}
+
 function calculateKhamenei(input) {
   if (!input || !Array.isArray(input.incomes) || !Array.isArray(input.expenses) || (input.debts !== undefined && !Array.isArray(input.debts)))
     return review('annual_ledger', 'دفتر درآمد و هزینه کامل نیست.');
@@ -201,4 +242,4 @@ function calculateKhamenei(input) {
   return taxable('annual_income', base, 'محاسبه دفتر درآمد پس از کسر مؤونه و بدهی‌های واجد شرایط؛ سرمایه و دارایی‌های خاص باید جداگانه محاسبه شوند.');
 }
 
-module.exports = { calculateKhamenei, circulatingCapital, fixedCapital, shares, deductibleDebt, giftOrInheritance, insuranceReceipt };
+module.exports = { khameneiFiscalPeriod, calculateKhamenei, circulatingCapital, fixedCapital, shares, deductibleDebt, giftOrInheritance, insuranceReceipt };
