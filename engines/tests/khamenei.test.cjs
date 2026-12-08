@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const { calculateKhamenei, circulatingCapital, fixedCapital, shares, deductibleDebt, giftOrInheritance, insuranceReceipt } = require('../../engines/khamenei');
 
 let r = calculateKhamenei({
+  sourceAuditComplete: true, unsupportedItemCount: 0,
+  debts: [], capitalAssets: [], receivables: [], familyFunds: [], householdGoods: [], agriculturalProducts: [], specialItems: [], corporateEntities: [],
   incomes: [{ amount: 1000000, periodValid: true }],
   expenses: [{ amount: 300000, eligible: true, periodValid: true }],
   debts: [{ amount: 100000, kind: 'living_expense', createdAfterFirstIncome: true, createdInCurrentYear: true }]
@@ -52,7 +54,7 @@ assert.equal(r.status, 'deductible');
 r = deductibleDebt({ amount: 500000, kind: 'business_expense', sameYearIncome: true, expenseCreatesNoAsset: true });
 assert.equal(r.deduction, 500000);
 
-r = calculateKhamenei({ incomes: [{ amount: 1, periodValid: false }], expenses: [] });
+r = calculateKhamenei({ sourceAuditComplete: true, unsupportedItemCount: 0, debts: [], capitalAssets: [], receivables: [], familyFunds: [], householdGoods: [], agriculturalProducts: [], specialItems: [], corporateEntities: [], incomes: [{ amount: 1, periodValid: false }], expenses: [] });
 assert.equal(r.status, 'review');
 r = giftOrInheritance({ kind: 'gift' });
 assert.equal(r.status, 'excluded');
@@ -70,6 +72,6 @@ assert.equal(r.status, 'excluded');
 r = insuranceReceipt({ kind: 'other', amount: 200000 });
 assert.equal(r.status, 'review');
 
-r = calculateKhamenei({ incomes: [], expenses: [], debts: {} });
+r = calculateKhamenei({ sourceAuditComplete: true, unsupportedItemCount: 0, capitalAssets: [], receivables: [], familyFunds: [], householdGoods: [], agriculturalProducts: [], specialItems: [], corporateEntities: [], incomes: [], expenses: [], debts: {} });
 assert.equal(r.status, 'review');
 console.log('Khamenei isolated engine unit tests: PASS');
