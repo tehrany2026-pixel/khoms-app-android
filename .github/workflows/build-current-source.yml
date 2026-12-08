@@ -96,6 +96,7 @@ jobs:
           node .github/scripts/patch-v2.38.170.cjs
           node .github/scripts/patch-v2.38.171.cjs
           node .github/scripts/patch-v2.38.172.cjs
+          node .github/scripts/patch-v2.38.173.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
         uses: actions/upload-artifact@v4
