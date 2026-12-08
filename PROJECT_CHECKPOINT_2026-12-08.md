@@ -138,3 +138,11 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Updated Imam audit, source matrix and validation scope (commits `daa18bad5c925bcc4bc7b4555c3b2fef89bfede4`, `cc92983a67663b86e97b763ffabc833ccc7cbb56`, `1b1ef1c63e755c72d64beaa0263b93375ff24bee`).
 - This is not a full Imam Khomeini engine and is not connected to production calculation. Full Tahrir al-Wasilah khums chapter extraction remains required.
 - The latest CI workflow now includes both newly added engines; verify the latest run after the workflow commit before treating them as CI-validated.
+
+
+
+## CI verification update — new selected marja engines
+
+- Workflow run 622 (`48010244159`, commit `e862cf65abf70ebe4255a9ffc352cfd75f02281f)) completed the full source validation and regression-test steps successfully on both Windows and Android jobs, including the 24-assertion Javadi Amoli suite and 10-assertion Imam Khomeini suite.
+- At checkpoint time, Android had advanced to signed release APK build and Windows had advanced to Electron dependency installation; the overall run was still in progress, so final APK/emulator and Windows installer results were not yet confirmed.
+- Run 623 (`48010286475`) is also queued/in progress for the latest validation-scope commit. Use its result for the most recent CI state.
