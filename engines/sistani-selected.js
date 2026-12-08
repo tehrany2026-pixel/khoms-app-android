@@ -48,7 +48,7 @@ function livestock643_644(m = {}) {
     return review('شناسه یکتا و ارزش معتبر تک‌تک دام‌ها برای تفکیک نیاز خانوادگی ثبت نشده است.');
   let exempt;
   if (m.designated === 'yes') {
-    if (!Array.isArray(m.family_ids) || m.family_ids.some(id => typeof id !== 'string' || !id.trim()))
+    if (!Array.isArray(m.family_ids) || m.family_ids.some(id => typeof id !== 'string' || !id.trim()) || new Set(m.family_ids).size !== m.family_ids.length)
       return review('فهرست دام‌های معین خانوادگی معتبر نیست.');
     const ids = new Set(m.family_ids);
     if (ids.size !== family || m.animals.filter(a => ids.has(a.id)).length !== family)
