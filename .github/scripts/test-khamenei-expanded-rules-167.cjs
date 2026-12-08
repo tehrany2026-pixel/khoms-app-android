@@ -45,6 +45,6 @@ x=K.divingJewels({method:'',netValueAfterCosts:50,eighteenNokhodGoldValue:100});
 x=K.divingJewels({method:'shore',occupationBusiness:true,netValueAfterCosts:200});assert.equal(x.khumsBase,200);
 x=K.warSpoils({applicable:true});assert.equal(x.status,'review');
 x=K.dhimmiLand({applicable:true});assert.equal(x.status,'review');
-x=K.calculateKhamenei({incomes:[{amount:1000,periodValid:true}],expenses:[{amount:100,eligible:true,periodValid:true}],specialItems:[{kind:'mining',netValueAfterCosts:1000,fifteenMithqalGoldValue:500}]});assert.equal(x.status,'calculated');assert.equal(x.annualBase,900);assert.equal(x.specialBase,1000);assert.equal(x.khums,380);
-x=K.calculateKhamenei({incomes:[],expenses:[],capitalAssets:{}});assert.equal(x.status,'review');
+x=K.calculateKhamenei({sourceAuditComplete:true,unsupportedItemCount:0,debts:[],capitalAssets:[],receivables:[],familyFunds:[],householdGoods:[],agriculturalProducts:[],corporateEntities:[],incomes:[{amount:1000,periodValid:true}],expenses:[{amount:100,eligible:true,periodValid:true}],specialItems:[{kind:'mining',netValueAfterCosts:1000,fifteenMithqalGoldValue:500}]});assert.equal(x.status,'calculated');assert.equal(x.annualBase,900);assert.equal(x.specialBase,1000);assert.equal(x.khums,380);
+x=K.calculateKhamenei({sourceAuditComplete:true,unsupportedItemCount:0,debts:[],capitalAssets:{},receivables:[],familyFunds:[],householdGoods:[],agriculturalProducts:[],specialItems:[],corporateEntities:[],incomes:[],expenses:[]});assert.equal(x.status,'review');
 console.log('Khamenei expanded independent rules: PASS (54 assertions)');
