@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const e=require('../imam-khomeini');
+assert.equal(e.durableAssetLeavesHouseholdUse({fundedByCurrentIncome:true,acquisitionYear:1404,exitYear:1404,replacedByAnotherMouna:false}).status,'excluded');
+assert.equal(e.durableAssetLeavesHouseholdUse({fundedByCurrentIncome:true,acquisitionYear:1404,exitYear:1405,replacedByAnotherMouna:true}).status,'excluded');
+assert.equal(e.durableAssetLeavesHouseholdUse({fundedByCurrentIncome:true,acquisitionYear:1404,exitYear:1405,replacedByAnotherMouna:false,amountSpentFromIncome:500}).khums,100);
+assert.equal(e.durableAssetLeavesHouseholdUse({fundedByCurrentIncome:true,acquisitionYear:1404,exitYear:1405,replacedByAnotherMouna:false,amountSpentFromIncome:''}).status,'review');
+assert.equal(e.durableAssetLeavesHouseholdUse({fundedByCurrentIncome:false,acquisitionYear:1404,exitYear:1405}).status,'review');
+assert.equal(e.durableAssetLeavesHouseholdUse({fundedByCurrentIncome:true,acquisitionYear:1405,exitYear:1404}).status,'review');
+assert.equal(e.durableAssetLeavesHouseholdUse({fundedByCurrentIncome:true,acquisitionYear:1404,exitYear:1405,replacedByAnotherMouna:null,amountSpentFromIncome:500}).status,'review');
+assert.equal(e.legitimateGoodwill({legitimate:true,owned:true,khumsAlreadyPaid:false}).status,'review');
+assert.equal(e.legitimateGoodwill({legitimate:true,owned:true,khumsAlreadyPaid:true}).status,'excluded');
+assert.equal(e.legitimateGoodwill({legitimate:false,owned:true,khumsAlreadyPaid:false}).status,'review');
+console.log('Imam Khomeini selected-rule engine: PASS (10 assertions)');
