@@ -8,6 +8,7 @@
   function isoValid(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const [y,m,d]=v.split('-').map(Number),dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d;}
   function buildKhameneiPeriods(year,items,helpers){
     if(!year||!Array.isArray(items)||!helpers||typeof helpers.anniversary!=='function'||typeof helpers.parseDate!=='function'||!isoValid(helpers.todayISO))return review('adapter_context','اطلاعات سال، تاریخ امروز یا ابزار تقویم برای بررسی این پرونده کامل نیست.');
+    if(year.khameneiSourceAuditConfirmed!==true)return review('source_audit_confirmation','پیش از محاسبه باید تأیید شود که همه درآمدها و هزینه‌های این دوره ثبت شده و هیچ بدهی، سرمایه، طلب یا مال ویژه خارج از دفترهای پشتیبانی‌شده در پرونده وجود ندارد.');
     const incomes=items.filter(x=>x&&x.type==='income');
     const expenses=items.filter(x=>x&&(x.type==='expense'||x.type==='business_expense'));
     const unsupported=items.filter(x=>!x||!['income','expense','business_expense'].includes(x.type));
