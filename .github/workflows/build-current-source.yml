@@ -101,7 +101,6 @@ jobs:
           node .github/scripts/patch-v2.38.175.cjs
           node .github/scripts/patch-v2.38.176.cjs
           node .github/scripts/patch-v2.38.177.cjs
-          node .github/scripts/patch-v2.38.177.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -347,16 +346,17 @@ jobs:
           node .github/scripts/patch-v2.38.171.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.171 source patch failed' }
           node .github/scripts/patch-v2.38.172.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.172 source patch failed' }
+          node .github/scripts/patch-v2.38.173.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.173 source patch failed' }
+          node .github/scripts/patch-v2.38.174.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.174 source patch failed' }
+          node .github/scripts/patch-v2.38.175.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.175 source patch failed' }
+          node .github/scripts/patch-v2.38.176.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.176 source patch failed' }
           node .github/scripts/patch-v2.38.177.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
-          node .github/scripts/patch-v2.38.173.cjs
-          node .github/scripts/patch-v2.38.174.cjs
-          node .github/scripts/patch-v2.38.175.cjs
-          node .github/scripts/patch-v2.38.176.cjs
-          node .github/scripts/patch-v2.38.177.cjs
-          node .github/scripts/patch-v2.38.177.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.173 source patch failed' }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
           node engines/tests/khamenei.test.cjs
