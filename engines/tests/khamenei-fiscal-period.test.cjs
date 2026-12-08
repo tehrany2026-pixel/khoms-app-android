@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {khameneiFiscalPeriod}=require('./khamenei');
+
+let r=khameneiFiscalPeriod({pattern:'daily_business',workStartDate:'2025-03-20'});
+assert.equal(r.status,'resolved');assert.equal(r.startDate,'2025-03-20');assert.equal(r.rule,'daily_business_start');
+r=khameneiFiscalPeriod({pattern:'periodic_income',firstReceiptDate:'2025-04-01'});
+assert.equal(r.status,'resolved');assert.equal(r.startDate,'2025-04-01');
+r=khameneiFiscalPeriod({pattern:'cheque_income',firstChequeCashDate:'2025-05-12',chequeIssueDate:'2025-05-01'});
+assert.equal(r.status,'resolved');assert.equal(r.startDate,'2025-05-12');
+r=khameneiFiscalPeriod({pattern:'agriculture',profitRealizedAndValuable:false,firstValuableProfitDate:'2025-06-01'});
+assert.equal(r.status,'review');assert.equal(r.code,'fiscal_agricultural_profit');
+r=khameneiFiscalPeriod({pattern:'agriculture',profitRealizedAndValuable:true,firstValuableProfitDate:'2025-06-01'});
+assert.equal(r.status,'resolved');assert.equal(r.startDate,'2025-06-01');
+r=khameneiFiscalPeriod({pattern:'occasional_income',incomeDates:['2025-09-01','2025-02-01','2025-09-01']});
+assert.equal(r.status,'resolved');assert.equal(r.mode,'separate_periods');assert.deepEqual(r.startDates,['2025-02-01','2025-09-01']);
+r=khameneiFiscalPeriod({pattern:'occasional_income',incomeDates:['2025-02-30']});
+assert.equal(r.status,'review');assert.equal(r.code,'fiscal_occasional_dates');
+r=khameneiFiscalPeriod({pattern:'periodic_income',firstReceiptDate:'2025-02-30'});
+assert.equal(r.status,'review');assert.equal(r.code,'fiscal_first_receipt');
+r=khameneiFiscalPeriod({pattern:'unknown',workStartDate:'2025-01-01'});
+assert.equal(r.status,'review');
+console.log('Khamenei fiscal-period resolver: PASS (18 assertions)');
