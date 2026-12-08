@@ -51,3 +51,13 @@ This directory contains independent rule implementations and tests. The producti
 - Branches: inherited non-trade property (no appreciation khums even after sale); exchange-acquired non-trade property (appreciation only enters sale-year income if retained to year-end); non-exchange gift where khums was paid from the asset itself (no appreciation khums); and gift where khums was paid from another asset (one-fifth of appreciation follows the exchange-property rule).
 - Household-use property, unclear acquisition route, missing amounts, and unsupported cases fail closed to review.
 - The selected engine now also rejects duplicate/missing livestock IDs, zero/negative animal counts, and blank/null monetary inputs. Issue 646 tests cover inheritance, exchange-acquired property, both gift khums-payment routes, sale/retention boundaries, and invalid amounts. The isolated suite has 32 assertions. These selected rules remain isolated test modules and are not, by themselves, a complete production Sistani engine.
+
+
+
+## Javadi Amoli — isolated selected-rule tranche (2026-12-08)
+
+- Added `javadi-amoli.js` with independent functions for the selected official-Q&A branches: annual surplus, capital/workplace excess over shan, mahr above 500 dirhams, necessary house savings, gradual dowry savings, tuition, woman's income transfer timing, and a narrow rental-deposit case.
+- Added 24 unit assertions in `tests/javadi-amoli.test.cjs`; Android and Windows validation workflows execute the suite.
+- Source identifiers are recorded per rule in the engine and in `MARJA_AUDIT_JAVADI_AMOLI_FA.md`.
+- All unknown income kinds, ambiguous debts, unsupported deposit scenarios, cash remaining from housing savings, and missing factual predicates return review.
+- This module is isolated and is not connected to the production UI or annual-ledger runtime. It is not a complete Javadi Amoli engine and does not authorize production automatic calculation.
