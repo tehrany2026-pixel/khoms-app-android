@@ -31,7 +31,7 @@ function livestock643_644(m = {}) {
   const total = Number(m.total_count), family = Number(m.family_count);
   if (!['resale','products'].includes(m.purpose)) return review('هدف نگهداری دام مشخص نیست.');
   if (m.total_count === null || m.total_count === '' || m.family_count === null || m.family_count === '' ||
-      !Number.isSafeInteger(total) || total < 0 || !Number.isSafeInteger(family) || family < 0 || family > total)
+      !Number.isSafeInteger(total) || total < 1 || !Number.isSafeInteger(family) || family < 0 || family > total)
     return review('تعداد کل دام و تعداد مورد نیاز خانواده معتبر نیست.');
   if (m.purchase_source !== 'current_income')
     return review('منبع خرید غیر از درآمد سال جاری است؛ احکام سرمایه مخمّس/در حکم مخمّس باید جداگانه اعمال شود.');
