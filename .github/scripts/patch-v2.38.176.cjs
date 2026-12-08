@@ -6,7 +6,7 @@ const hp='app/src/main/assets/index.html';let h=read(hp);
 const fieldAnchor='<div class=\\\"field\\\"><label>نام رشته یا شغل (در صورت درآمد کسبی)</label>';
 const fieldHtml='<div class="field" data-decision-group="khamenei-income-pattern"><label>مبنای آغاز سال خمسی طبق احکام این مرجع</label><select id="khameneiIncomePattern"><option value="">انتخاب کنید</option><option value="daily_business">کسب با درآمد تدریجی؛ از آغاز کار</option><option value="periodic_income">حقوق یا درآمد دوره‌ای؛ از نخستین دریافت</option><option value="agriculture">کشاورزی؛ از زمان تحقق سود دارای ارزش مالی</option><option value="cheque_income">درآمد چکی؛ از تاریخ نقدشدن چک</option><option value="occasional_income">درآمد اتفاقی؛ دوره جداگانه برای هر درآمد</option></select><small class="muted">برای چک، تاریخ ثبت‌شده در بالا باید تاریخ نقدشدن باشد؛ برای کشاورزی، تاریخ تحقق سودِ دارای ارزش مالی ثبت شود. این انتخاب به‌تنهایی محاسبه را فعال نمی‌کند.</small></div>';
 const nextField='<div class="field"><label>نام رشته یا شغل (در صورت درآمد کسبی)</label>';
-const fieldInsert="' + (marjaProfileFor(y.marja).id==='khamenei' ? "+JSON.stringify(fieldHtml)+" : '') + '"+nextField+"'";
+const fieldInsert="' + (marjaProfileFor(y.marja).id==='khamenei' ? "+JSON.stringify("dummy") .replace('"dummy"','JSON.stringify(fieldHtml)')+" : '') + '"+nextField;
 if(!h.includes('khameneiIncomePattern')){if(!h.includes(fieldAnchor))throw Error('income pattern UI anchor missing');h=h.replace(fieldAnchor,fieldInsert);}
 write(hp,h);
 once(hp,"version: '2026-12-07-sistani-fiscal-ledger-2.38.172'","version: '2026-12-08-khamenei-income-pattern-2.38.176'");
