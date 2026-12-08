@@ -102,3 +102,15 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Windows installer and portable EXE build plus updater metadata/hash validation passed.
 - Final workflow artifacts: `khoms-android-release-v2.38.177`, `khoms-windows-v2.38.177`, and `khoms-tested-source-v2.38.177`.
 - The user-requested full functional release is still blocked by incomplete jurisprudential coverage: Sistani is partial, Khamenei is limited to a narrow income-period path, and other listed marjas remain disabled pending independent extraction and tests. Do not mark the overall project complete based only on build/smoke success.
+
+
+
+## Checkpoint update — Sistani selected-rule boundary hardening (2026-12-08)
+
+- Continued from the existing 2.38.177 source and the latest committed issue-646 audit; no restart or replacement of prior work.
+- Engine change: commit `edbb1c8033dba7e6f7919c15247fe7507e8ff11b` rejects impossible zero-animal livestock records in issues 643–644 (the previous guard allowed total_count=0 with a positive aggregate value).
+- Regression expansion: commit `675828607130dea79db4d01b62898f02aba7e31e`; selected Sistani rules 642–646 now have 32 assertions, including issue-646 inheritance/exchange/gift branches, sale and year-end-retention boundaries, and invalid monetary input.
+- Validation scope documentation: commit `98930aa9937ecc6e4717ac27e162d9227a625129`.
+- CI run 613 (`48009612829`) was triggered on the final documentation commit and was still in progress when this checkpoint was written. Runs 611 and 612 were also triggered by the preceding sequential commits; verify run 613 before relying on the changes as CI-validated.
+- Important scope: issues 642–646 remain isolated rule modules and are not connected to the production annual calculator. This work does not complete Sistani or activate any other marja.
+- Next: verify run 613's Android and Windows jobs, then continue issue-by-issue Sistani source extraction and production adapter integration. Keep unsupported/ambiguous cases fail-closed; do not mark the overall project final based on build success alone.
