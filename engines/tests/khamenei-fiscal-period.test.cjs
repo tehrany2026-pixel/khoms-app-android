@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {khameneiFiscalPeriod}=require('./khamenei');
+const {khameneiFiscalPeriod}=require('../khamenei');
 
 let r=khameneiFiscalPeriod({pattern:'daily_business',workStartDate:'2025-03-20'});
 assert.equal(r.status,'resolved');assert.equal(r.startDate,'2025-03-20');assert.equal(r.rule,'daily_business_start');
