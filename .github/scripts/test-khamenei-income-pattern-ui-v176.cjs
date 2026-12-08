@@ -13,7 +13,7 @@ assert(h.includes("kip.value=item.khameneiIncomePattern||''"));
 assert(h.includes("pattern.value!=='occasional_income'"));
 assert(h.includes("pattern.value==='occasional_income'"));
 assert(h.includes('برای این درآمد، مبنای آغاز سال را طبق احکام این مرجع انتخاب کنید.'));
-const script=h.match(/<script>([\\s\\S]*?)<\\/script>/);
+const script=h.match(/<script>([\s\\S]*?)<\\/script>/);
 assert(script,'inline application script must exist');
 new vm.Script(script[1]);
 console.log('Khamenei income-pattern UI persistence and validation: PASS (15 assertions)');
