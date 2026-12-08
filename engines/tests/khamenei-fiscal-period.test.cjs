@@ -20,4 +20,4 @@ r=khameneiFiscalPeriod({pattern:'periodic_income',firstReceiptDate:'2025-02-30'}
 assert.equal(r.status,'review');assert.equal(r.code,'fiscal_first_receipt');
 r=khameneiFiscalPeriod({pattern:'unknown',workStartDate:'2025-01-01'});
 assert.equal(r.status,'review');
-console.log('Khamenei fiscal-period resolver: PASS (18 assertions)');
+console.log('Khamenei fiscal-period resolver: PASS (19 assertions)');
