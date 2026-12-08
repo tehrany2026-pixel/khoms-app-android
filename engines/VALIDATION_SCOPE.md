@@ -34,3 +34,12 @@ This directory contains independent rule implementations and tests. The producti
 - The field is hidden for other marjas and non-income item types, and is restored on edit.
 - The field is optional at save time for backward compatibility. The Khamenei fiscal resolver still rejects missing/unknown patterns at calculation time.
 - UI input capture is not yet a production adapter. No automatic Khamenei calculation is enabled.
+
+
+## Khamenei limited production runtime — v2.38.177
+
+- The browser-safe engine is copied to Android assets as khamenei-engine.js; the adapter and runtime are copied as khamenei-adapter.js and khamenei-runtime.js. Electron packaging includes all three assets.
+- The adapter only accepts a single matured regular-income period (daily business or periodic income) and explicitly classified current-income expenses (direct business cost or annual consumable) that are lawful, consumed, within customary standing, and dated within the same period.
+- It rejects all unsupported item types, multiple businesses, occasional income, agriculture/cheque annual-period mapping, unqualified expenses, invalid dates and unexpired periods.
+- A persisted user audit confirmation is required before the adapter sets sourceAuditComplete; it is reset on item edits/deletes and fiscal-year edits. Runtime tests cover confirm, cancel and failed-save behavior.
+- This is limited operational coverage, not full Khamenei coverage. All non-income/non-expense ledgers remain fail-closed until independently mapped.
