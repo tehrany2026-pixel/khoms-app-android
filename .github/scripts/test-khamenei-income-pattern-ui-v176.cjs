@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const h=fs.readFileSync('app/src/main/assets/index.html','utf8');
-assert(h.includes("showK=selector.value==='income'&&!!yr&&marjaProfileFor(yr.marja).id==='khamenei'"));
+assert(h.includes("marjaKey=String(yr&&yr.marja||'').toLowerCase(),showK=selector.value==='income'&&!!yr&&(marjaKey==='khamenei'||marjaKey.includes('خامنه'))"));
 assert(h.includes('data-decision-group=\\\"khamenei-income-pattern\\\"'));
 assert(h.includes("income: ['khamenei-income-pattern']"));
 assert(h.includes('id=\\\"khameneiIncomePattern\\\"'));
