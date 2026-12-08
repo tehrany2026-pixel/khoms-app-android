@@ -135,6 +135,7 @@ jobs:
           node engines/tests/khamenei-fiscal-period.test.cjs
           node engines/tests/sistani-special-717-718.test.cjs
           node engines/tests/sistani-selected.test.cjs
+          node engines/tests/javadi-amoli.test.cjs
           count=0
           for test_file in .github/scripts/test-*.cjs; do
             test -f "$test_file"
@@ -368,6 +369,8 @@ jobs:
           node engines/tests/sistani-special-717-718.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Sistani 717-718 engine tests failed' }
           node engines/tests/sistani-selected.test.cjs
+          node engines/tests/javadi-amoli.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Javadi Amoli independent engine tests failed' }
           if ($LASTEXITCODE -ne 0) { throw 'Sistani selected 642-645 engine tests failed' }
           $tests = Get-ChildItem '.github/scripts/test-*.cjs' | Sort-Object Name
           foreach ($test in $tests) { node $test.FullName; if ($LASTEXITCODE -ne 0) { throw "Test failed: $($test.Name)" } }
