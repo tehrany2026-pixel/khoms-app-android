@@ -30,7 +30,7 @@ const ruleNext="function ruleSourceHtml(rule) { if (!rule)\n    return ''; if(ru
 optional(hp,ruleAnchor,ruleNext);
 optional(hp,"version: '2026-12-08-sistani-fiscal-ledger-2.38.176'","version: '2026-12-08-sistani-fiscal-ledger-2.38.177'");
 optional(hp,'نسخه ۲٫۳۸٫۱۶۹','نسخه ۲٫۳۸٫۱۷۷');
-const packageJson=JSON.parse(read('package.json'));packageJson.version='2.38.177';packageJson.build=packageJson.build||{};packageJson.build.files=packageJson.build.files||[];for(const asset of ['app/src/main/assets/khamenei-engine.js','app/src/main/assets/khamenei-adapter.js','app/src/main/assets/khamenei-runtime.js'])if(!packageJson.build.files.includes(asset))packageJson.build.files.push(asset);write('package.json',JSON.stringify(packageJson,null,2)+'\\n');
+const packageJson=JSON.parse(read('package.json'));packageJson.version='2.38.177';packageJson.build=packageJson.build||{};packageJson.build.files=packageJson.build.files||[];for(const asset of ['app/src/main/assets/khamenei-engine.js','app/src/main/assets/khamenei-adapter.js','app/src/main/assets/khamenei-runtime.js'])if(!packageJson.build.files.includes(asset))packageJson.build.files.push(asset);write('package.json',JSON.stringify(packageJson,null,2)+'\n');
 optional('app/build.gradle',"versionCode 219; versionName '2.38.176'","versionCode 220; versionName '2.38.177'");
 optional('android/app/build.gradle',"versionCode 219; versionName '2.38.176'","versionCode 220; versionName '2.38.177'");
 let v=read('scripts/validate-source.cjs');
