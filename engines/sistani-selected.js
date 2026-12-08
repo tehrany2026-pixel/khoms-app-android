@@ -20,7 +20,7 @@ function goodwill642(m = {}) {
     return review('منبع پرداخت سرقفلی مشخص نیست.');
   if (m.acquired_from_current_year_income === 'yes') {
     if (!money(m.year_end_value)) return review('ارزش سرقفلی در پایان سال ثبت نشده است.');
-    return review('سرقفلیِ تحصیل‌شده از درآمد سال به احکام سرمایه/ابزار کسب ارجاع دارد؛ تا تکمیل و تطبیق آن قواعد، مبلغ قطعی صادر نمی‌شود.');
+    return taxable(Number(m.year_end_value), 'طبق مسئله 642، سرقفلیِ دارای ارزش مالی که از درآمد بین سال تحصیل شده، در حکم سرمایه یا ابزار کسب است و به قیمت پایان سال خمسی محاسبه می‌شود.', { issue: 642, valuation: 'year_end_value', appreciationIncluded: true });
   }
   if (m.money_year_passed === 'yes' && money(m.purchase_price))
     return taxable(Number(m.purchase_price), 'در فرض خرید با پولی که سال بر آن گذشته، قیمت خرید مبنای اولیه است؛ افزایش قیمت جداگانه بررسی می‌شود.', { issue: 642, appreciationIncluded: false });
