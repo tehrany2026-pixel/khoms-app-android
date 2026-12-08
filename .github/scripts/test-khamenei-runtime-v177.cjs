@@ -16,7 +16,7 @@ function env(confirmValue,saveValue=true){
       now:()=>new Date('2026-12-08T08:00:00Z'),todayISO:'2026-12-08',
       khomsCalendarAnniversary:()=>({ok:true,iso:'2025-01-01'}),
       khomsParseCalendarDate:()=>({ok:true,iso:'2024-01-01'}),
-      money:n=>String(n),confirm:()=>confirmValue,alert:m=>alerts.push(String(m)),
+      money:n=>String(n),confirm:()=>confirmValue,alert:m=>{alerts.push(String(m));},
       save:()=>{saves++;return saveValue;},app:()=>{apps++;}}
   };
 }
