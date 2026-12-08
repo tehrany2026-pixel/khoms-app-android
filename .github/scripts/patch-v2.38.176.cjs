@@ -9,7 +9,7 @@ const nextField='<div class="field"><label>نام رشته یا شغل (در ص�
 const fieldInsert="' + (marjaProfileFor(y.marja).id==='khamenei' ? "+JSON.stringify(fieldHtml)+" : '') + '"+nextField+"'";
 if(!h.includes('khameneiIncomePattern')){if(!h.includes(fieldAnchor))throw Error('income pattern UI anchor missing');h=h.replace(fieldAnchor,fieldInsert);}
 write(hp,h);
-once(hp,\"version: '2026-12-07-sistani-fiscal-ledger-2.38.172'\",\"version: '2026-12-08-khamenei-income-pattern-2.38.176'\");
+once(hp,"version: '2026-12-07-sistani-fiscal-ledger-2.38.172'","version: '2026-12-08-khamenei-income-pattern-2.38.176'");
 once(hp,\"        khums_distribution: ['khums-distribution'], mixed_funds:","        income: ['khamenei-income-pattern'], khums_distribution: ['khums-distribution'], mixed_funds:");
 once(hp,'incomeKind:incomeKind, incomeBusinessLine:incomeBusinessLine,',"incomeKind:incomeKind, khameneiIncomePattern:(document.getElementById('khameneiIncomePattern')&&document.getElementById('khameneiIncomePattern').value)||'', incomeBusinessLine:incomeBusinessLine,");
 once(hp,"if(ik)ik.value=item.incomeKind||'business';if(ibl)","if(ik)ik.value=item.incomeKind||'business';var kip=document.getElementById('khameneiIncomePattern');if(kip)kip.value=item.khameneiIncomePattern||'';if(ibl)");
