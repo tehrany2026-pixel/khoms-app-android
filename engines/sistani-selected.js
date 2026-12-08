@@ -74,4 +74,42 @@ function tradeAppreciation645(m = {}) {
   return gain > 0 ? taxable(gain, 'افزایش قیمت مال‌التجاره مخمّس/در حکم مخمّس با امکان معامله، طبق مسئله 645.', { issue: 645 }) : excluded('افزایش قیمت مثبت وجود ندارد.');
 }
 
-module.exports = { goodwill642, livestock643_644, tradeAppreciation645 };
+// Official source: Sistani Comprehensive Rulings, vol. 2 (1403), issue 646.
+function nonTradeAppreciation646(m = {}) {
+  if (m.trade_goods === 'yes') return review('مال‌التجاره به مسئله 645 ارجاع دارد.');
+  if (m.trade_goods !== 'no') return review('غیرتجاری بودن مال احراز نشده است.');
+  if (m.capital_status !== 'taxed_or_exempt')
+    return review('مخمّس یا در حکم مخمّس بودن اصل مال احراز نشده است.');
+  if (m.household_use === 'yes') return review('مالِ مورد استفاده در مؤونه، به بررسی مستقل نیاز دارد.');
+  if (m.household_use !== 'no') return review('مؤونه نبودن مال احراز نشده است.');
+  if (m.transfer_type === 'inheritance')
+    return excluded('طبق مسئله 646، افزایش قیمت مال غیرتجاریِ منتقل‌شده از راه غیرمعاوضه مانند ارث، حتی پس از فروش خمس ندارد.');
+  if (!['exchange','non_exchange'].includes(m.transfer_type))
+    return review('معاوضی یا غیرمعاوضی بودن نحوۀ انتقال مال مشخص نیست.');
+  if (m.transfer_type === 'non_exchange' && m.acquisition_kind === 'inheritance')
+    return excluded('افزایش قیمت مال ارثیِ غیرتجاری خمس ندارد.');
+  if (m.sold_this_year === 'no')
+    return excluded('افزایش قیمت مال غیرتجاری تا زمانی که فروخته نشده، طبق مسئله 646 خمس ندارد.');
+  if (m.sold_this_year !== 'yes')
+    return review('فروش مال در سال جاری مشخص نشده است.');
+  if (m.year_end_remaining !== 'yes' && m.year_end_remaining !== 'no')
+    return review('باقی ماندن درآمد فروش تا پایان سال خمسی مشخص نشده است.');
+  if (m.year_end_remaining === 'no')
+    return excluded('درآمد افزایش قیمت تا پایان سال در مؤونه مصرف شده است.');
+  const basis = m.transfer_type === 'exchange' ? m.purchase_price : m.value_at_acquisition;
+  if (!money(basis) || !money(m.sale_price))
+    return review('بهای خرید یا ارزش مال هنگام انتقال و مبلغ فروش باید ثبت شود.');
+  const gain = Number(m.sale_price) - Number(basis);
+  if (gain <= 0) return excluded('افزایش قیمت مثبت نسبت به بهای مبنا وجود ندارد.');
+  if (m.transfer_type === 'exchange')
+    return taxable(gain, 'افزایش قیمت مال غیرتجاریِ تحصیل‌شده از راه معاوضه، پس از فروش و در صورت باقی‌ماندن تا پایان سال، درآمد سال فروش است.', { issue: 646, taxableFraction: 1 });
+  if (m.acquisition_kind !== 'gift')
+    return review('نوع تملک غیرمعاوضی باید مشخص باشد.');
+  if (m.khums_paid_from_asset === 'yes')
+    return excluded('در فرض پرداخت خمس هدیه از خود مال، افزایش قیمت آن طبق مسئله 646 خمس ندارد.');
+  if (m.khums_paid_from_asset !== 'no')
+    return review('مشخص نیست خمس مالِ هدیه‌شده از خود آن یا از مال دیگری پرداخت شده است.');
+  return taxable(gain / 5, 'در فرض هدیه غیرتجاری که خمس آن از مال دیگری پرداخت شده، یک‌پنجم افزایش قیمت حکم مال معاوضی دارد و پس از فروش و باقی‌ماندن تا پایان سال، درآمد مشمول خمس است.', { issue: 646, taxableFraction: 0.2 });
+}
+
+module.exports = { goodwill642, livestock643_644, tradeAppreciation645, nonTradeAppreciation646 };
