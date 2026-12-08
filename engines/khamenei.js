@@ -175,6 +175,10 @@ function insuranceReceipt(input) {
 function calculateKhamenei(input) {
   if (!input || !Array.isArray(input.incomes) || !Array.isArray(input.expenses) || (input.debts !== undefined && !Array.isArray(input.debts)))
     return review('annual_ledger', 'دفتر درآمد و هزینه کامل نیست.');
+  // Fail closed until every production item has an independently audited Khamenei mapping.
+  const requiredLedgers=['debts','capitalAssets','receivables','familyFunds','householdGoods','agriculturalProducts','specialItems','corporateEntities'];
+  if (input.sourceAuditComplete !== true || input.unsupportedItemCount !== 0 || requiredLedgers.some(key=>!Array.isArray(input[key])))
+    return review('source_scope_incomplete', 'پیش از صدور نتیجه، ممیزی همه دفترهای بدهی، سرمایه، مطالبات، صندوق خانوادگی، لوازم، محصولات کشاورزی، اقلام ویژه و شرکت‌ها باید صریحاً تکمیل شود؛ فهرست خالیِ تأییدشده با فهرست ثبت‌نشده یکسان نیست.');
   let income = 0, expenses = 0;
   for (const row of input.incomes) {
     const n = amount(row && row.amount);
