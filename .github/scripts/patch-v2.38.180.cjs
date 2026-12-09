@@ -61,4 +61,7 @@ for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test
     .replaceAll("issue: '636-637, 652-657', when: 'property_asset'","issue: '636-637, 642-644, 652-667, 671-675'");
   write(p,s);
 }
+replaceOnce('.github/scripts/test-property-issues-636-637-v2.38.58.cjs',
+  "issue: '636-637, 652-657', when: 'property_asset'",
+  "issue: '636-637, 642-644, 652-667, 671-675'");
 console.log('Khoms v2.38.180: production adapter wired for Sistani issues 659-667 and 671-675');
