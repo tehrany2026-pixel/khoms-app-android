@@ -66,7 +66,7 @@ for(const profile of profileCtx.MARJA_PROFILES){
  assert.equal(profileCtx.ruleFor(profile.name,'income'),null,profile.id+' must not inherit Sistani rules');
  const year={id:'y1',marja:profile.name,result:{sentinel:true},status:'preserved',items:[]};
  const alerts=[];
- const calcCtx={...profileCtx,db:{people:[{id:'p1',years:[year]}]},state:{personId:'p1',yearId:'y1'},alert:m=>alerts.push(m)};
+ const calcCtx={...profileCtx,db:{people:[{id:'p1',years:[year]}]},state:{personId:'p1',yearId:'y1'},alert:m=>alerts.push(m),window:{KhomsKhameneiRuntime:{calculate(){alerts.push('موتور مستقل خامنه‌ای در آزمون بارگذاری نشده است.');}},KhomsJavadiAmoliRuntime:{calculate(){alerts.push('موتور مستقل جوادی آملی در آزمون بارگذاری نشده است.');}}}};
  vm.runInNewContext(calcSource+'\ncalcYear();',calcCtx);
  assert.equal(year.result.sentinel,true,profile.id+' must not overwrite previous result');
  assert.equal(year.status,'preserved',profile.id+' must preserve previous status');
