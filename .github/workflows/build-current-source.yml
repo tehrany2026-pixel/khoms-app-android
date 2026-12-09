@@ -1,4 +1,5 @@
 # Release validation trigger for v2.38.185 with Sistani production adapter integration
+# v2.38.185 workflow includes Sistani production routing, Persian voice and private status regressions.
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
