@@ -1,6 +1,7 @@
 # Release validation trigger for v2.38.186 with Sistani production adapter integration
 # v2.38.186 workflow includes Sistani production routing, Persian voice and private status regressions.
 # Final checks also verify that no internal item or receipt identifiers are displayed.
+# v2.38.186 issue-674 candidate income uses the released reserve less actual use.
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
