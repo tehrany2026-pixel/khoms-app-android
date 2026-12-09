@@ -39,5 +39,5 @@ for(const p of ['README.md','BUILD_STATUS.md','PROJECT_CHECKPOINT_FA.md'])if(fs.
 let wf=read('.github/workflows/build-current-source.yml');wf=wf.replaceAll('2.38.182','2.38.183');write('.github/workflows/build-current-source.yml',wf);
 for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-release-version-')&&x.endsWith('.cjs'))){const p='.github/scripts/'+name;write(p,read(p).replaceAll('2.38.181','2.38.183').replaceAll('2.38.182','2.38.183').replaceAll('versionCode 224','versionCode 226').replaceAll('versionCode 225','versionCode 226'));}
 const release104='.github/scripts/test-release-version-v2.38.104.cjs';if(fs.existsSync(release104))write(release104,read(release104).replaceAll('2.38.181','2.38.183').replaceAll('2.38.182','2.38.183').replaceAll('versionCode 224','versionCode 226').replaceAll('versionCode 225','versionCode 226'));
-const smoke='.github/scripts/smoke-test-android.sh';if(fs.existsSync(smoke))write(smoke,read(smoke).replace(/versionName=2\\.38\\.\\d+/g,'versionName=2.38.183').replaceAll('2.38.182','2.38.183'));
+const smoke='.github/scripts/smoke-test-android.sh';if(fs.existsSync(smoke))write(smoke,read(smoke).replace(/versionName=2[.]38[.][0-9]+/g,'versionName=2.38.183').replaceAll('2.38.182','2.38.183'));
 console.log('Applied v2.38.183 year-start calendar picker.');
