@@ -32,8 +32,10 @@ r=decide({property_mode:'multi_year_sale_rent_672_674',multi_672_property_taxed:
 assert.equal(r.status,'review');assert.equal(r.candidateBase,700);
 r=decide({property_mode:'multi_year_sale_rent_672_674',multi_672_property_taxed:'yes',multi_672_period:'later_year',multi_672_yearly_decrease_release:50,multi_672_actual_depreciation:40,multi_672_release_spent:10});
 assert.equal(r.status,'review');assert.equal(r.candidateIncome,30);
-r=decide({property_mode:'orchard_for_fruit_665',orchard_665_purpose:'fruit',orchard_665_source:'current_income',orchard_665_land_value:200,orchard_665_plants_value:100,orchard_665_other_assets_value:0,orchard_665_establishment_expenses:50,orchard_665_annual_growth_surplus:20});
+r=decide({property_mode:'orchard_for_fruit_665',orchard_665_purpose:'fruit',orchard_665_period:'first',orchard_665_source:'current_income',orchard_665_land_value:200,orchard_665_plants_value:100,orchard_665_other_assets_value:0,orchard_665_establishment_expenses:50,orchard_665_annual_growth_surplus:20});
 assert.equal(r.status,'taxable');assert.equal(r.base,270);
+r=decide({property_mode:'orchard_for_fruit_665',orchard_665_purpose:'fruit',orchard_665_period:'later',orchard_665_source:'current_income'});
+assert.equal(r.status,'review');
 r=decide({property_mode:'orchard_as_trade_asset_666',orchard_666_source:'current_income',orchard_665_initial_khums_paid:'no',orchard_666_inflation:'no'});
 assert.equal(r.status,'review');
 r=decide({property_mode:'gold_currency_dealer_668'});
