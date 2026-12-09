@@ -28,7 +28,7 @@
       held_for_sale:m.shroud_660_not_for_sale==='yes'?'no':'',
       household_use:m.shroud_660_not_annual_need==='yes'?'no':'',
       appreciation_amount:m.shroud_660_value_increase,
-      materials_source:m.shroud_660_materials_source
+      materials_source:m.shroud_660_materials_source==='taxed'?'taxed_or_exempt':m.shroud_660_materials_source==='current_income'?'current_income':''
     });
     if(mode==='taxed_asset_growth_661_662')return e.taxedAssetYields661_662({
       asset_status:m.growth_661_principal_taxed==='yes'?'taxed_or_exempt':'',
