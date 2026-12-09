@@ -16,7 +16,7 @@ for(const f of ['app/build.gradle','android/app/build.gradle']){
  s=s.replace("versionCode 227; versionName '2.38.184'","versionCode 228; versionName '2.38.185'");
  W(f,s);
 }
-let v=R('scripts/validate-source.cjs').replaceAll('2.38.184','2.38.185').replaceAll('versionCode 227','versionCode 228');
+let v=R('scripts/validate-source.cjs').replaceAll('2.38.184','2.38.185').replaceAll('نسخه ۲٫۳۸٫۱۸۴','نسخه ۲٫۳۸٫۱۸۵').replaceAll('versionCode 227','versionCode 228');
 W('scripts/validate-source.cjs',v);
 const smoke='.github/scripts/smoke-test-android.sh';
 if(fs.existsSync(smoke))W(smoke,R(smoke).replaceAll('2.38.184','2.38.185'));
