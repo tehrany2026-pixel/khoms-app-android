@@ -135,3 +135,11 @@ The official Leader.ir book explicitly distinguishes circulating and fixed capit
 - Added 25 regression assertions. Issue 659's proportional valuation and issue 665's realized sale gain remain review-gated pending full ledger/valuation reconciliation.
 - Source audit: `MARJA_RULES_SISTANI_659_666_FA.md`.
 - **Not production-integrated:** selected functions do not establish full Sistani coverage or end-to-end annual ledger calculation.
+
+
+## Sistani issues 667-670 — isolated source-audited tranche (2026-12-09)
+
+- Added selected rules for originally dead land rights after tahjir/revival (667), gold/currency trader's two accounting methods (668), benchmark accounting for other trading capital (669), and fair quick-sale valuation of trade goods (670).
+- Added 17 regression assertions. Profit bases and valuation cases requiring expense allocation, legal conversion, expert valuation, or annual-ledger reconciliation remain review-gated.
+- Source audit: `MARJA_RULES_SISTANI_667_670_FA.md`.
+- **Not production-integrated:** no full Sistani coverage or final annual calculator claim.
