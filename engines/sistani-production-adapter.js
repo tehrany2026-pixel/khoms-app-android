@@ -87,13 +87,14 @@
     }
     if(mode==='orchard_as_trade_asset_666'){
       if(m.orchard_666_inflation==='yes')return review('افزایش قیمت باغ دارای بخش تورمی است؛ سهم تورم باید طبق مسئله 647 جدا شود و بدون آن نتیجه قطعی صادر نمی‌شود.');
+      if(m.orchard_666_source==='current_income'&&m.orchard_665_initial_khums_paid!=='yes')return review('خمس اصل باغ خریداری‌شده با درآمد بین سال و مبنای آن باید احراز شود؛ بدون آن افزایش قیمت جداگانه محاسبه نمی‌شود.');
       return e.orchardHeldForSale666({
         purpose:'sell_orchard_itself',
         original_taxable_base:m.orchard_666_purchase_cost,
         current_value:m.orchard_666_current_value,
         annual_growth_value:m.orchard_666_annual_growth_surplus,
         sale_possible:m.orchard_666_sale_possible,
-        khums_paid_on_original:m.orchard_666_source==='taxed'?'yes':m.orchard_666_source==='current_income'?'yes':''
+        khums_paid_on_original:m.orchard_666_source==='taxed'?'yes':m.orchard_665_initial_khums_paid==='yes'?'yes':''
       });
     }
     if(mode==='barren_land_tahjir_667'){
@@ -131,7 +132,7 @@
       }
       if(m.multi_672_period==='later_year'){
         if(!valid(m.multi_672_yearly_decrease_release)||!valid(m.multi_672_actual_depreciation)||!valid(m.multi_672_release_spent))return review('سهم آزادشده ذخیره افت قیمت، استهلاک واقعی و مبلغ مصرف‌شده در مؤونه را ثبت کنید.');
-        const income=Math.max(0,n(m.multi_672_actual_depreciation)-n(m.multi_672_release_spent));
+        const income=Math.max(0,Math.min(n(m.multi_672_yearly_decrease_release),n(m.multi_672_actual_depreciation))-n(m.multi_672_release_spent));
         if(income===0)return excluded('مبلغ مربوط به استهلاک سال جاری در مؤونه مصرف شده یا با استهلاک واقعی برابر است؛ طبق مسئله 674 خمس ندارد.');
         return review('طبق مسئله 674، فقط سهم افت قیمت مربوط به همین سال که در مؤونه همان سال مصرف نشده، درآمد سال جاری است؛ تطبیق ذخیره و استهلاک واقعی لازم است.',{issue:674,candidateIncome:income});
       }
