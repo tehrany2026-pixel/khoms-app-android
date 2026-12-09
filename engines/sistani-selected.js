@@ -438,6 +438,78 @@ function orchardHeldForSale666(m = {}) {
   return taxable(appreciation + Number(m.annual_growth_value), 'طبق مسئله 666، باغی که خود آن مال‌التجاره است، علاوه بر احکام اصل و رشد، در صورت امکان معامله و دریافت قیمت، افزایش قیمت پایان هر سال نیز مشمول خمس است؛ تورم باید جداگانه طبق مسئله 647 بررسی شود.', { issue: 666, valuation: 'appreciation_plus_annual_growth' });
 }
 
+
+
+// Official source tranche: Sistani Comprehensive Rulings, vol. 2 (1403), issues 667-670.
+function deadLandRights667(m = {}) {
+  if (m.land_type !== 'originally_dead')
+    return review('این حکم مخصوص زمین موات اصلی است.');
+  if (m.action === 'before_tahjir_or_revival')
+    return excluded('طبق مسئله 667، پیش از تحجیر یا احیای زمین موات اصلی، حق مالکیت ایجاد نشده و خود زمین خمس ندارد.');
+  if (!['tahjir','revival'].includes(m.action))
+    return review('نوع اقدام، تحجیر یا احیای زمین، مشخص نیست.');
+  if (m.becomes_household_use_same_year === 'yes')
+    return excluded('اگر در همان سال خمسی مؤونه فرد شود، خمس ندارد.');
+  if (!money(m.current_right_value) || !money(m.taxed_or_exempt_cost))
+    return review('ارزش فعلی حق تحجیر/احیاء و مبلغی که با مال مخمّس یا در حکم مخمّس پرداخت شده باید ثبت شود.');
+  const base = Math.max(0, Number(m.current_right_value) - Number(m.taxed_or_exempt_cost));
+  if (m.consideration_paid_from_current_income === 'yes' && !money(m.consideration_amount))
+    return review('مبلغ پرداخت‌شده از درآمد بین سال برای واگذاری زمین باید ثبت شود.');
+  if (m.consideration_paid_from_current_income === 'yes')
+    return review('حق تحجیر یا احیاء در پایان سال به قیمت فعلی ارزیابی می‌شود؛ برای جلوگیری از دوباره‌شماری مبلغ عوض و جبر مال مخمّس، تطبیق دفتر لازم است.', { issue: 667, candidateBase: base, valuation: 'current_right_value_less_taxed_cost' });
+  return taxable(base, 'طبق مسئله 667، پس از تحجیر یا احیای زمین موات، حق ایجادشده در پایان سال به قیمت فعلی خمس دارد؛ مقدار مال مخمّسِ صرف‌شده قابل کسر است.', { issue: 667, valuation: 'current_right_value_less_taxed_cost' });
+}
+
+function goldCurrencyTrader668(m = {}) {
+  if (m.business_type !== 'gold_or_currency')
+    return review('این روش ویژه کسی است که سرمایه کسب او طلا یا ارز است.');
+  if (!['fiat_value','weight_or_units'].includes(m.accounting_method))
+    return review('روش محاسبه باید در ابتدای دوره حسابرسی مشخص و ثابت انتخاب شود.');
+  if (!money(m.opening_units) || !money(m.closing_units) || !money(m.opening_fiat_value) || !money(m.closing_fiat_value))
+    return review('مقدار یا وزن اول و آخر دوره و ارزش نقدی آنها باید ثبت شود.');
+  if (m.opening_units <= 0) return review('مقدار سرمایه آغاز دوره باید مثبت باشد.');
+  if (m.accounting_method === 'weight_or_units') {
+    if (Number(m.closing_units) <= Number(m.opening_units))
+      return excluded('طبق روش دوم مسئله 668، افزایش قیمت نقدی بدون افزایش وزن یا تعداد، سود محسوب نمی‌شود؛ کاهش مقدار نیز زیان قابل کسر نیست.');
+    return review('افزایش وزن یا تعداد طلا/ارز، مبنای سود است؛ ارزش‌گذاری و کسر مؤونه‌های واجد شرایط باید در دفتر کامل انجام شود.', { issue: 668, candidateProfitUnits: Number(m.closing_units) - Number(m.opening_units), method: 'weight_or_units' });
+  }
+  const gain = Number(m.closing_fiat_value) - Number(m.opening_fiat_value);
+  if (gain <= 0) return excluded('طبق روش اول مسئله 668، با معیار نقد رایج، سود مثبت وجود ندارد.');
+  return review('طبق روش اول مسئله 668، افزایش قیمت نسبت به نقد رایج درآمد است؛ سهم تورمی، هزینه‌ها و مؤونه باید جداگانه بررسی شود.', { issue: 668, candidateProfitFiat: gain, method: 'fiat_value' });
+}
+
+function otherTraderBenchmark669(m = {}) {
+  if (m.business_type === 'gold_or_currency')
+    return review('طلافروش و ارزفروش تابع انتخاب دو روش مسئله 668 هستند.');
+  if (m.capital_converted_to_benchmark !== 'yes' || !['gold','foreign_currency'].includes(m.benchmark_type))
+    return review('برای استفاده از معیار طلا یا ارز، تبدیل/ارزش‌گذاری شرعی کل سرمایه در ابتدای کار و انتخاب معیار مشخص باید احراز شود.');
+  if (m.initial_khums_settled !== 'yes')
+    return review('اگر تاکنون معیار طلا یا ارز انتخاب نشده، ابتدا خمس سرمایه باید بر اساس نقد رایج پرداخت و سرمایه مخمّس سپس به معیار منتخب تبدیل شود.');
+  if (!money(m.opening_benchmark_units) || !money(m.closing_benchmark_units))
+    return review('مقدار معیار طلا یا ارز در آغاز و پایان دوره باید ثبت شود.');
+  const gain = Number(m.closing_benchmark_units) - Number(m.opening_benchmark_units);
+  if (gain <= 0) return excluded('با معیار منتخب طلا یا ارز، افزایش سرمایه مثبت وجود ندارد.');
+  return review('طبق مسئله 669، سود و زیان سرمایه کسب بر اساس طلا یا ارز منتخب سنجیده می‌شود، نه تغییر ارزش پول رایج؛ مقدار سود باید با دفتر درآمد و مؤونه تطبیق داده شود.', { issue: 669, candidateProfitBenchmarkUnits: gain, benchmark: m.benchmark_type });
+}
+
+function tradeGoodsFairValuation670(m = {}) {
+  if (!['merchant','non_merchant'].includes(m.owner_type))
+    return review('نوع مالک و کاربرد قاعده قیمت‌گذاری مشخص نیست.');
+  if (!money(m.fair_quick_sale_value) || !money(m.expected_retail_value) || !money(m.year_end_allowance))
+    return review('ارزش فروش منصفانه و سریع بدون هزینه اضافی و سود انتظاری، قیمت خرده‌فروشی و مؤونه سال باید ثبت شود.');
+  if (Number(m.fair_quick_sale_value) > Number(m.expected_retail_value))
+    return review('قیمت فروش سریع نباید از قیمت فروش مورد انتظار با هزینه و سود بیشتر باشد.');
+  if (m.valuation_method !== 'fair_quick_sale')
+    return review('قیمت‌گذاری باید بر اساس فروش منصفانه و سریع، بدون هزینه عرضه اضافی و انتظار برای قیمت بالاتر باشد.');
+  if (m.expert_needed === 'yes' && m.trusted_expert_confirmed !== 'yes')
+    return review('در صورت ناآگاهی از قیمت، نظر کارشناس خبره و مورد اعتماد باید اخذ شود.');
+  if (m.bulk_valuation === 'no' && m.owner_type === 'merchant')
+    return review('قیمت‌گذاری مجموعی کالاها نیز طبق مسئله 670 کافی است؛ روش و مبنای ثبت باید روشن باشد.');
+  const surplus = Number(m.fair_quick_sale_value) - Number(m.year_end_allowance);
+  if (surplus <= 0) return excluded('ارزش کالاها پس از کسر مؤونه مازاد مثبت ندارد.');
+  return review('طبق مسئله 670، مبنای قیمت‌گذاری، ارزش منصفانه فروش سریع و بدون هزینه عرضه و سود انتظاری است؛ تعیین خمس نهایی نیازمند تطبیق کالاهای مشمول و دفتر مؤونه است.', { issue: 670, candidateBase: surplus, valuation: 'fair_quick_sale_value_less_allowance' });
+}
+
 module.exports = {
   goodwill642, livestock643_644, tradeAppreciation645, nonTradeAppreciation646,
   inflationAppreciation647, indebtedTradeGoods648, preserveValueConversion649,
@@ -446,5 +518,6 @@ module.exports = {
   exchangedBusinessPremises655, homeForApartmentsContractor656,
   shopRenovationAppreciation657, commercialPermitAppreciation658,
   rentalHomeConstruction659, shroudInscriptionAppreciation660, taxedAssetYields661_662,
-  timberTrees663, staggeredHarvest664, orchardForProduce665, orchardHeldForSale666
+  timberTrees663, staggeredHarvest664, orchardForProduce665, orchardHeldForSale666,
+  deadLandRights667, goldCurrencyTrader668, otherTraderBenchmark669, tradeGoodsFairValuation670
 };
