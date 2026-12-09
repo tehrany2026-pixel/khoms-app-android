@@ -54,8 +54,11 @@ assert.equal(e.preserveValueConversion649({purpose:'preserve_value',capital_stat
 assert.equal(e.priceRiseThenFallSameYear650({sold_before_fall:'no',rise_and_fall_same_year:'yes',peak_value:180,year_end_value:140}).status,'excluded');
 assert.equal(e.priceRiseThenFallSameYear650({sold_before_fall:'yes',rise_and_fall_same_year:'yes',peak_value:180,year_end_value:140}).status,'review');
 assert.equal(e.priceRiseThenFallSameYear650({sold_before_fall:'no',rise_and_fall_same_year:'no',peak_value:180,year_end_value:140}).status,'review');
-assert.equal(e.delayedSalePriceFall651({trade_goods:'yes',sale_possible:'yes',held_for_higher_price:'yes',next_year_price_fell:'yes',purchase_price:100,prior_year_end_value:180,next_year_value:150}).base,80);
+const issue651 = e.delayedSalePriceFall651({trade_goods:'yes',sale_possible:'yes',held_for_higher_price:'yes',next_year_price_fell:'yes',purchase_price:100,prior_year_end_value:180,next_year_value:150});
+assert.equal(issue651.status,'review');
+assert.equal(issue651.candidateBase,80);
+assert.equal(issue651.obligatoryPrecaution,true);
 assert.equal(e.delayedSalePriceFall651({trade_goods:'yes',sale_possible:'yes',held_for_higher_price:'yes',next_year_price_fell:'yes',purchase_price:100,prior_year_end_value:180,next_year_value:190}).status,'review');
 assert.equal(e.delayedSalePriceFall651({trade_goods:'no',purchase_source:'current_income',household_use:'no',khums_paid_for_prior_year:'no',next_year_price_fell:'yes',prior_year_end_value:180,next_year_value:150}).base,150);
 assert.equal(e.delayedSalePriceFall651({trade_goods:'no',purchase_source:'current_income',household_use:'no',khums_paid_for_prior_year:'yes',next_year_price_fell:'yes',prior_year_end_value:180,next_year_value:150}).status,'review');
-console.log('Sistani selected issues 647-651: PASS (20 assertions)');
+console.log('Sistani selected issues 647-651: PASS (22 assertions)');
