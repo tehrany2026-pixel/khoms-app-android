@@ -11,7 +11,7 @@ const context={Object,Number,Math,String,Array,Set,window:{}};
 vm.runInNewContext(fs.readFileSync('engines/sistani-selected.js','utf8'),context);
 vm.runInNewContext(fs.readFileSync('engines/sistani-production-adapter.js','utf8'),context);
 vm.runInNewContext(rulesSource+'\n'+decisionSource+'\nthis.decide=decisionFor;',context);
-const decide=meta=>context.decide('property_asset',Object.assign({},meta,{__marja:'آیت‌الله سیستانی'}),100);
+const decide=meta=>{context.window.__khomsActiveMarja='آیت‌الله سیستانی';return context.decide('property_asset',meta,100);};
 let r;
 r=decide({property_mode:'rental_house_construction_659',house_659_not_annual_need:'yes',house_659_rental_intent:'yes',house_659_land_taxed:'yes',house_659_materials_taxed:'yes',house_659_other_current_costs:'no',house_659_income_expenses:20,house_659_total_cost:100,house_659_current_value:500});
 assert.equal(r.status,'review');assert.equal(r.candidateBase,100);assert.equal(r.issue,659);
