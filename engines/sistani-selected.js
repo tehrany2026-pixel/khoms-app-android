@@ -1,3 +1,4 @@
+(function(root){
 'use strict';
 
 // Isolated conservative rules for selected Sistani issues 642-645.
@@ -734,4 +735,5 @@ const sistaniSelectedRulesApi = {
   sharesBoughtWithCurrentIncome682, corporateShareProfit683
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = sistaniSelectedRulesApi;
-if (typeof window !== 'undefined') window.KhomsSistaniSelectedRules = sistaniSelectedRulesApi;
+if (root) root.KhomsSistaniSelectedRules = sistaniSelectedRulesApi;
+})(typeof window !== 'undefined' ? window : null);
