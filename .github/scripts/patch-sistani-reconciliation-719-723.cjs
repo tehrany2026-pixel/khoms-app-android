@@ -62,11 +62,11 @@ const uiInsert = '<input id=\\"m_recon_remaining_debt\\" type=\\"number\\" step=
 html = once(html, uiNeedle, uiInsert, 'reconciliation UI controls');
 html = once(html,
   "  delayed_payment:[['m_delay_original_khums','مبلغ خمس اولیه',true]],\n  expense_asset:[],",
-  "  delayed_payment:[['m_delay_original_khums','مبلغ خمس اولیه',true]],\n  reconciliation:[['m_recon_settled_amount','مبلغ قطعی توافق',true],['m_recon_payment_source','منشأ پرداخت'],['m_recon_asset_disposition','وضعیت اصل مال یا بدل آن']],\n  expense_asset:[],",
+  "  delayed_payment:[['m_delay_original_khums','مبلغ خمس اولیه',true]],\n  reconciliation:[['m_recon_settled_amount','مبلغ قطعی توافق',true]],\n  expense_asset:[],",
   'required field rules');
 html = once(html,
   "var fields=byType[type]||[];\n for(var i=0;i<fields.length;i++)",
-  "var fields=byType[type]||[];\n if(type==='reconciliation'){if(!needChecked('m_recon_authorized_person','طرف مجاز مصالحه/دستگردان')||!needChecked('m_recon_agreement_completed','تحقق واقعی مصالحه/دستگردان'))return false;var paidField=document.getElementById('m_recon_paid_current_year_amount');if(paidField&&String(paidField.value||'').trim()!==''&&!need('m_recon_paid_current_year_amount','مبلغ پرداخت‌شده از درآمد سال جدید','nonnegative'))return false;if(paidField&&Number(paidField.value||0)>0){if(!needChecked('m_recon_payment_not_duplicated','تأیید عدم ثبت تکراری'))return false;if(!need('m_recon_quarter_option','روش انتخابی مسئله ۷۲۱'))return false;}}\n for(var i=0;i<fields.length;i++)",
+  "var fields=byType[type]||[];\n if(type==='reconciliation'){if(!needChecked('m_recon_authorized_person','طرف مجاز مصالحه/دستگردان')||!needChecked('m_recon_agreement_completed','تحقق واقعی مصالحه/دستگردان'))return false;var paidField=document.getElementById('m_recon_paid_current_year_amount');if(paidField&&String(paidField.value||'').trim()!==''&&!need('m_recon_paid_current_year_amount','مبلغ پرداخت‌شده از درآمد سال جدید','nonnegative'))return false;if(paidField&&Number(paidField.value||0)>0){if(!need('m_recon_payment_source','منشأ پرداخت')||!need('m_recon_asset_disposition','وضعیت اصل مال یا بدل آن'))return false;if(!needChecked('m_recon_payment_not_duplicated','تأیید عدم ثبت تکراری'))return false;if(!need('m_recon_quarter_option','روش انتخابی مسئله ۷۲۱'))return false;}}\n for(var i=0;i<fields.length;i++)",
   'required reconciliation validation');
 html = once(html, '2026-12-09-sistani-fiscal-ledger-2.38.178', '2026-12-09-sistani-fiscal-ledger-2.38.179', 'Sistani engine version identifier');
 fs.writeFileSync(htmlPath, html, 'utf8');
