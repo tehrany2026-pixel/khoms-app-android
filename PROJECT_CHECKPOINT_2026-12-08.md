@@ -169,3 +169,18 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Existing installable artifacts remain v2.38.177 from successful run 624. They are technical test builds, not the requested final all-marja release.
 - Overall release remains blocked: Sistani is partial; Khamenei is limited; Javadi Amoli and Imam Khomeini are isolated selected-rule engines; Seyyed Sadegh Shirazi, Behjat, Fazel Lankarani and Makarem Shirazi do not yet have complete independently audited and tested engines. Do not claim all-marja calculation is complete.
 - Next work: resume issue-by-issue official source extraction and end-to-end ledger integration, starting with remaining Sistani coverage and its production mapping; then expand Khamenei's separate ledgers and build the remaining marja engines independently. Keep every unsupported case fail-closed.
+
+
+## Continuation checkpoint — 2026-12-09, Sistani issues 647-651
+
+- Continued from the audited source artifact and repository head; no project restart.
+- Consulted the official Sistani Comprehensive Rulings, volume 2 (1403), issues 647-651:
+  - 647 inflation-related appreciation: https://www.sistani.org/persian/book/26576/6358/
+  - 648 trade goods bought on credit/current-year income: https://www.sistani.org/persian/book/26576/6359/
+  - 649 conversion of taxed funds solely to preserve value: https://www.sistani.org/persian/book/26576/6360/
+  - 650 same-year price rise and fall; 651 next-year decline: https://www.sistani.org/persian/book/26576/6361/
+- Added isolated rule functions to `engines/sistani-selected.js`: `inflationAppreciation647`, `indebtedTradeGoods648`, `preserveValueConversion649`, `priceRiseThenFallSameYear650`, and `delayedSalePriceFall651`.
+- Added 20 regression assertions while preserving the previous 642-646 tests. Inflation ambiguity and the obligatory precaution in issue 651 remain review-gated.
+- Added the Persian source/rule audit `MARJA_RULES_SISTANI_647_651_FA.md` and updated `engines/VALIDATION_SCOPE.md`.
+- Changes are isolated rule-engine work only. The new rules are not yet wired to the production annual ledger/UI; no claim of complete Sistani coverage or final all-marja calculation is made.
+- Next: verify the automatically triggered Android/Windows CI for these exact commits; then continue official issue extraction after 651 and separately audit production ledger mappings before any activation.
