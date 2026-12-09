@@ -30,4 +30,8 @@ assert.equal(run('tenant_prepaid_rent_675',{tenant_675_prepaid:'yes',tenant_675_
 assert.equal(run('tenant_prepaid_rent_675',{tenant_675_prepaid:'yes',tenant_675_payment_source:'current_income',tenant_675_remaining_benefit_value:500,tenant_675_hardship_exception:'yes'}).status,'excluded');
 assert.equal(runtime.supports('gold_currency_dealer_668'),true);
 assert.equal(run('gold_currency_dealer_668',{}).status,'review');
-console.log('Sistani production adapter 659-675: PASS (23 assertions)');
+assert.equal(runtime.supports('bank_investment_676_678'),true);
+assert.equal(run('bank_investment_676_678',{}).status,'review');
+assert.equal(runtime.supports('stock_tax_679_683'),true);
+assert.equal(run('stock_tax_679_683',{}).status,'review');
+console.log('Sistani production adapter 659-675: PASS (27 assertions)');
