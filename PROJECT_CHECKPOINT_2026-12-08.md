@@ -156,3 +156,16 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - اجرای CI شماره ۶۲۴ (`48011025452`) برای تأیید تغییر بسته ممیزی در حال اجرا است. در زمان این checkpoint، مرحله Export audit source موفق شده و اعتبارسنجی Android و بسته‌بندی Windows در حال اجرا بوده‌اند.
 - Commit `939e71a966203eab086a8f6961af83e958fac8bb`: ماتریس منابع با وضعیت واقعی موتورها به‌روز شد؛ خامنه‌ای فقط مسیر محدود درآمد منظم به runtime متصل است؛ جوادی و امام خمینی هنوز ماژول‌های منتخب ایزوله‌اند؛ سایر موتورها کامل نیستند.
 - همچنان هیچ ادعایی درباره تکمیل موتور همه مراجع وجود ندارد. گام بعد: نتیجه نهایی run 624، سپس ممیزی و توسعه منبع‌محور هر مرجع و اتصال فقط پس از آزمون سرتاسری.
+
+
+## Continuation checkpoint — 2026-12-09
+
+- Continued from the v2.38.177 checkpoint; no restart of the project.
+- Corrected stale validation-scope documentation: the Khamenei regular-income/qualified-expense path is connected to the production runtime, while the broader capital/share/debt/gift/insurance helpers are not thereby enabled in the annual UI ledger. Unsupported Khamenei item classes remain fail-closed.
+- Corrected the Javadi Amoli audit header to match the actual isolated implementation: eight selected branches and 24 assertions, not a complete engine and not connected to the production UI/annual ledger.
+- Corrected the Khamenei engine header comment to distinguish isolated helper functions from the limited production runtime.
+- Commits: `b243b828ba8aa6e966e4fb0ee8a90213eeb3c7ff` (validation scope), `c74ea5b7acf7a09fcd4b55ed00cb9ecb5a13ddf3` (Javadi audit header), `81f88b1134877bc7ad784fdaa40afad8ddee86d9` (Khamenei core scope comment).
+- CI run 625 (`48275321874`) was triggered for commit `b243b828ba8aa6e966e4fb0ee8a90213eeb3c7ff`; at checkpoint time both Android and Windows jobs were still in progress. This run does not include the later documentation-only commits `c74ea5b...` and `81f88b...`; verify a subsequent run or trigger a build against the latest head before treating the latest tree as release-validated.
+- Existing installable artifacts remain v2.38.177 from successful run 624. They are technical test builds, not the requested final all-marja release.
+- Overall release remains blocked: Sistani is partial; Khamenei is limited; Javadi Amoli and Imam Khomeini are isolated selected-rule engines; Seyyed Sadegh Shirazi, Behjat, Fazel Lankarani and Makarem Shirazi do not yet have complete independently audited and tested engines. Do not claim all-marja calculation is complete.
+- Next work: resume issue-by-issue official source extraction and end-to-end ledger integration, starting with remaining Sistani coverage and its production mapping; then expand Khamenei's separate ledgers and build the remaining marja engines independently. Keep every unsupported case fail-closed.
