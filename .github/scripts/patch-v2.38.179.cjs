@@ -50,10 +50,9 @@ for(const f of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')
 }
 const routingTest='.github/scripts/test-sistani-runtime-routing.cjs';
 let routingLines=read(routingTest).split(String.fromCharCode(10));
-const calcCtxLine=routingLines.findIndex(line=>line.includes('const calcCtx'));
-if(calcCtxLine>=0&&!routingLines[calcCtxLine].includes('window:')){
- const pos=routingLines[calcCtxLine].lastIndexOf('};');
- if(pos>=0)routingLines[calcCtxLine]=routingLines[calcCtxLine].slice(0,pos)+",window:{KhomsKhameneiRuntime:{calculate(){alerts.push('موتور مستقل خامنه‌ای در آزمون بارگذاری نشده است.');}},KhomsJavadiAmoliRuntime:{calculate(){alerts.push('موتور مستقل جوادی آملی در آزمون بارگذاری نشده است.');}}}"+routingLines[calcCtxLine].slice(pos);
+const routingCall=routingLines.findIndex(line=>line.includes('vm.runInNewContext(calcSource'));
+if(routingCall>=0&&!routingLines.some(line=>line.includes('calcCtx.window ='))){
+ routingLines.splice(routingCall,0,"calcCtx.window={KhomsKhameneiRuntime:{calculate(){alerts.push('موتور مستقل خامنه‌ای در آزمون بارگذاری نشده است.');}},KhomsJavadiAmoliRuntime:{calculate(){alerts.push('موتور مستقل جوادی آملی در آزمون بارگذاری نشده است.');}}};");
 }
 write(routingTest,routingLines.join(String.fromCharCode(10)));
 let sistaniCoverage='.github/scripts/test-sistani-rule-coverage-v2.38.39.cjs';let sc=read(sistaniCoverage).split(String.fromCharCode(10));
