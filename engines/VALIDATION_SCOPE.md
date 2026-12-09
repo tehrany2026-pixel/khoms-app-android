@@ -119,3 +119,11 @@ The official Leader.ir book explicitly distinguishes circulating and fixed capit
 - The inflation branch and issue 651's obligatory precaution do not yield an unconditional payable result. Ambiguous source amounts, dates, sale ability, or purpose return review.
 - Official issue-by-issue source extraction and decision boundaries are recorded in `MARJA_RULES_SISTANI_647_651_FA.md`.
 - **Not production-integrated:** these rules remain isolated testable functions. The annual UI ledger, full source coverage, and end-to-end reconciliation remain incomplete; do not activate or describe the Sistani engine as complete.
+
+
+## Sistani issues 652-658 — isolated source-audited tranche (2026-12-09)
+
+- Added seven isolated rule functions for sale of gifted residences (652), reset of the taxed value basis (653), construction-land appreciation (654), direct exchange of business premises (655), apartment construction contract against a former household residence (656), shop renovations funded by income/taxed funds/loans (657), and commercial-permit appreciation (658).
+- Added 23 regression assertions for positive, negative, boundary, and incomplete-input paths.
+- Official source extraction and boundaries are recorded in `MARJA_RULES_SISTANI_652_658_FA.md`.
+- **Not production-integrated:** these remain selected isolated rules. The production annual ledger and end-to-end reconciliation remain incomplete; no complete Sistani coverage is claimed.
