@@ -31,7 +31,7 @@ for(const p of ['app/build.gradle','android/app/build.gradle'])write(p,once(read
 write('package.json',once(read('package.json'),'"version": "2.38.182"','"version": "2.38.183"','package version'));
 let v=read('scripts/validate-source.cjs').replace(/2\.38\.182/g,'2.38.183').replace(/versionCode 225/g,'versionCode 226');
 const pv="assert.equal(pkg.version, '2.38.183');";
-if(v.includes(pv)&&!v.includes('year-start date picker'))v=v.replace(pv,pv+"\nconst yearStartPickerTest=fs.readFileSync('.github/scripts/test-year-start-date-picker-v2.38.183.cjs','utf8');assert(yearStartPickerTest.includes('handleYearDatePickerChange')&&yearStartPickerTest.includes('Persian, Hijri and Gregorian display'),'year-start date picker regression missing');");
+if(v.includes(pv)&&!v.includes('year-start date picker'))v=v.replace(pv,pv+"\nconst yearStartPickerTest=fs.readFileSync('.github/scripts/test-year-start-date-picker-v2.38.183.cjs','utf8');assert(yearStartPickerTest.includes('handleYearDatePickerChange')&&yearStartPickerTest.includes('native calendar control missing'),'year-start date picker regression missing');");
 write('scripts/validate-source.cjs',v);
 for(const p of ['README.md','BUILD_STATUS.md','PROJECT_CHECKPOINT_FA.md'])if(fs.existsSync(p))write(p,read(p).replaceAll('2.38.182','2.38.183').replaceAll('versionCode 225','versionCode 226'));
 let wf=read('.github/workflows/build-current-source.yml');wf=wf.replaceAll('2.38.182','2.38.183');write('.github/workflows/build-current-source.yml',wf);
