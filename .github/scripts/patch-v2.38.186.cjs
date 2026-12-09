@@ -92,4 +92,5 @@ W('.github/scripts/test-release-version-v2.38.104.cjs',[
 "assert(workflow.includes('khoms-android-release-v2.38.87'),'upgrade test previous artifact must remain pinned');",
 "console.log('Release metadata regression: PASS (package, Android Gradle, validation and dynamic upgrade smoke test)');"
 ].join('\n'));
+for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-release-version-')&&x.endsWith('.cjs'))){const q='.github/scripts/'+name,lines=R(q).split('\n');let changed=false;for(let i=0;i<lines.length;i++){if(lines[i].includes('versionName=')&&(lines[i].includes('smoke')||lines[i].includes('smoke-test-android.sh'))){lines[i]="assert(smoke.includes('CURRENT_VERSION=\"'+pkg.version+'\"'));";changed=true;}}if(changed)W(q,lines.join('\n'));}
 console.log('Applied v2.38.186 item registration hardening, post-calculation regression, dynamic version test and release metadata.');
