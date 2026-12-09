@@ -35,7 +35,7 @@ h=h.replace(cb[0],[
 ].join('\n'));
 h=once(h,"expenseAudits.map(function(a){return '<div class=\"item\"><b>هزینه '+esc(a.itemId)+' — '+esc(a.status)+'</b>","expenseAudits.map(function(a,i){return '<div class=\"item\"><b>هزینه شماره '+(i+1)+' — '+khomsStatusLabel(a.status)+'</b>",'hide internal IDs/status');
 h=once(h,"function renderResult(r, y) {","function khomsStatusLabel(v){return v==='review'?'نیازمند بررسی':v==='excluded'?'خارج از محاسبه':v==='taxable'?'مشمول بررسی خمس':'وضعیت ثبت‌شده';}\nfunction renderResult(r, y) {",'Persian status');
-h=h.replace(/نسخه قواعد: /g,'').replace(/\\u0646\\u0633\\u062E\\u0647 \\u0642\\u0648\\u0627\\u0639\\u062F: /g,'').replace(/snapshot/g,'سوابق ثبت‌شده');
+h=h.replace(/نسخه قواعد: /g,'').replace(/\\u0646\\u0633\\u062E\\u0647 \\u0642\\u0648\\u0627\\u0639\\u062F: /g,'').replace(/snapshot:/g,'سوابق ثبت‌شده:');
 h=h.replace(/\.concat\(esc\(r\.ruleVersion \|\| '-'\), "<\/div><div>"\)/g,'.concat("</div><div>")');h=h.replaceAll('esc(r.ruleVersion)',"''");
 h=h.replace("'درآمد فرعی با حساب جدا یا نوع متفاوت ('+g.name+')'","'درآمد مربوط به رشته کسب: '+g.name");
 h=once(h,"    var m = Object.assign({amount:amount}, meta || {});","    var m = Object.assign({amount:amount}, meta || {});\n    if(m.__marja==='آیت‌الله سیستانی' && type==='property_asset' && typeof window!=='undefined' && window.KhomsSistaniSelectedRuntime && window.KhomsSistaniSelectedRuntime.supports(m.property_mode)) return window.KhomsSistaniSelectedRuntime.decide(m.property_mode,m);",'connect selected Sistani runtime');
