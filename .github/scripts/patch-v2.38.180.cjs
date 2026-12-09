@@ -53,7 +53,8 @@ for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test
   const p='.github/scripts/'+name;
   let s=read(p).replaceAll('2.38.179','2.38.180').replaceAll('2\\.38\\.179','2\\.38\\.180').replaceAll('versionCode 222','versionCode 223').replaceAll('نسخه ۲٫۳۸٫۱۷۹','نسخه ۲٫۳۸٫۱۸۰')
     .replaceAll("issue: '636-637, 652-657', when: 'property_asset'","issue: '636-637, 642-644, 652-667, 671-675'")
-    .replaceAll("issue: '636-637, 642-644, 652-657', when: 'property_asset'","issue: '636-637, 642-644, 652-667, 671-675'");
+    .replaceAll("issue: '636-637, 642-644, 652-657', when: 'property_asset'","issue: '636-637, 642-644, 652-667, 671-675'")
+    .replaceAll("issue: '636-637, 642, 652-657', related_source: 'https://www.sistani.org/persian/book/26576/6354/'","issue: '636-637, 642-644, 652-667, 671-675', related_source: 'https://www.sistani.org/persian/book/26576/6355/'");
   write(p,s);
 }
 console.log('Khoms v2.38.180: audited Sistani property rules 659-667 and 671-675 remain on the existing production decision path');
