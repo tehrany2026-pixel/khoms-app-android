@@ -28,7 +28,7 @@ write(validation,v);
 for(const f of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-release-version-')&&x.endsWith('.cjs'))){const p='.github/scripts/'+f;let s=read(p).replaceAll('2.38.178','2.38.179').replaceAll('2\\.38\\.178','2\\.38\\.179').replaceAll('versionCode 221','versionCode 222').replaceAll('نسخه ۲٫۳۸٫۱۷۷','نسخه ۲٫۳۸٫۱۷۹');write(p,s);}
 for(const f of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){const p='.github/scripts/'+f;let s=read(p);if(s.includes('نسخه ۲٫۳۸٫۱۷۷'))write(p,s.replaceAll('نسخه ۲٫۳۸٫۱۷۷','نسخه ۲٫۳۸٫۱۷۹'));}
 let ktest='.github/scripts/test-khamenei-runtime-v177.cjs';write(ktest,read(ktest).replace("packageJson.version,'2.38.178'","packageJson.version,'2.38.179'"));
-let smokeTest='.github/scripts/test-smoke-version-v2.38.124.cjs';write(smokeTest,read(smokeTest).replaceAll('2.38.178','2.38.179'));
+let smokeTest='.github/scripts/test-smoke-version-v2.38.124.cjs';write(smokeTest,read(smokeTest).replaceAll('2.38.178','2.38.179').replaceAll('versionCode 221','versionCode 222'));
 let windowsArtifactTest='.github/scripts/test-windows-artifact-names-167.cjs';if(fs.existsSync(windowsArtifactTest))write(windowsArtifactTest,read(windowsArtifactTest).replaceAll('2.38.178','2.38.179'));
 let launch='.github/scripts/test-launcher-icon-v2.38.37.cjs';write(launch,read(launch).replace('نسخه ۲٫۳۸٫۱۷۷','نسخه ۲٫۳۸٫۱۷۹'));
 let requested='.github/scripts/test-requested-marja-profiles-v2.38.78.cjs';let rs=read(requested);
