@@ -13,7 +13,7 @@ function once(source, before, after, label) {
 const ruleStart = html.indexOf("    reconciliation: { title: 'مصالحه یا دستگردان خمس و قاعده ربع'");
 const ruleEnd = html.indexOf('    mixed_halal_haram:', ruleStart);
 if (ruleStart < 0 || ruleEnd <= ruleStart) throw new Error('Sistani reconciliation rule boundaries not found');
-const newRule = \`    reconciliation: { title: 'مصالحه یا دستگردان خمس و قاعده ربع', issue: '719-723', source: 'https://www.sistani.org/persian/book/26576/6391/', decide: function (m) {
+const newRule = `    reconciliation: { title: 'مصالحه یا دستگردان خمس و قاعده ربع', issue: '719-723', source: 'https://www.sistani.org/persian/book/26576/6391/', decide: function (m) {
             var settled = Number(m.recon_settled_amount) || 0;
             var remaining = Number(m.recon_remaining_debt) || 0;
             var paid = Number(m.recon_paid_current_year_amount) || 0;
@@ -47,7 +47,7 @@ const newRule = \`    reconciliation: { title: 'مصالحه یا دستگردا
                 return { status: 'review', reason: 'روش محاسبه سهم پرداخت‌شده انتخاب نشده است.' };
             return { status: 'taxable', base: paid, reason: 'طبق مسئله ۷۲۰، مبلغ پرداخت‌شده از درآمد سال جدید، با فرض باقی‌بودن اصل مال یا بدل آن و عدم مصرف در مؤونه، درآمد سال جدید محسوب می‌شود. مبلغ فقط یک‌بار در پایه منظور شد؛ نرخ خمس درآمد سالانه در محاسبه اصلی اعمال می‌شود. مثال‌های مسائل ۷۲۲ و ۷۲۳ همچنان نیازمند تطبیق جداگانه‌اند.' };
         } },
-\`;
+`;
 html = html.slice(0, ruleStart) + newRule + html.slice(ruleEnd);
 html = once(html,
   "'recon_settled_amount':'m_recon_settled_amount','recon_remaining_debt':'m_recon_remaining_debt','recon_asset_still_exists':'m_recon_asset_still_exists'",
