@@ -46,7 +46,7 @@ test('720 lost or muana-consumed original/substitute asset makes repayment an ex
 test('720 requires explicit anti-duplication confirmation',()=>assert.equal(engine.decide(valid({recon_payment_not_duplicated:false})).status,'review'));
 test('721 quarter choice remains review-only without asset basis/provenance',()=>{const r=engine.decide(valid({recon_quarter_option:'quarter'}));assert.equal(r.status,'review');assert.equal(r.issue,721);});
 test('720 rejects invalid and inconsistent amounts',()=>{assert.equal(engine.decide(valid({recon_paid_current_year_amount:-1})).status,'review');assert.equal(engine.decide(valid({recon_remaining_debt:2000001})).status,'review');assert.equal(engine.decide(valid({recon_paid_current_year_amount:600000})).status,'review');});
-test('production form, edit mapping and routing include reconciliation inputs',()=>{const h=fs.readFileSync(path.join(__dirname,'../../app/src/main/assets/index.html'),'utf8');for(const id of ['m_recon_authorized_person','m_recon_agreement_completed','m_recon_paid_prior_years_amount','m_recon_paid_current_year_amount','m_recon_remaining_debt','m_recon_payment_source','m_recon_asset_disposition','m_recon_payment_not_duplicated','m_recon_quarter_option'])assert.ok(h.includes('id="'+id+'"'));assert.ok(h.includes('reconciliationReviewFieldsHtml() + goldFxReviewFieldsHtml()'));assert.ok(h.includes('sistani-reconciliation.js'));assert.ok(h.includes("'recon_paid_prior_years_amount':'m_recon_paid_prior_years_amount'"));assert.ok(h.includes("reconciliation: ['reconciliation']")&&h.includes("delayed_payment: ['delayed-payment']"));});
+test('production form, edit mapping and routing include reconciliation inputs',()=>{const h=fs.readFileSync(path.join(__dirname,'../../app/src/main/assets/index.html'),'utf8');for(const id of ['m_recon_authorized_person','m_recon_agreement_completed','m_recon_paid_prior_years_amount','m_recon_paid_current_year_amount','m_recon_remaining_debt','m_recon_payment_source','m_recon_asset_disposition','m_recon_payment_not_duplicated','m_recon_quarter_option'])assert.ok(h.includes('id="'+id+'"'));assert.ok(h.includes('reconciliationReviewFieldsHtml() + goldFxReviewFieldsHtml()'));assert.ok(h.includes('sistani-selected-engine.js')&&h.includes('sistani-production-adapter.js')&&h.includes('sistani-reconciliation.js'));for(const file of ['sistani-selected-engine.js','sistani-production-adapter.js','sistani-reconciliation.js'])assert.ok(fs.existsSync(path.join(__dirname,'../../app/src/main/assets',file)),'missing browser asset '+file);assert.ok(h.includes("'recon_paid_prior_years_amount':'m_recon_paid_prior_years_amount'"));assert.ok(h.includes("reconciliation: ['reconciliation']")&&h.includes("delayed_payment: ['delayed-payment']"));});
 `;
 const regression=String.raw`'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm'),engine=require('../../engines/sistani-reconciliation.js');
@@ -61,13 +61,10 @@ for(const id of ['m_recon_authorized_person','m_recon_agreement_completed','m_re
 console.log('Sistani reconciliation 719-723: PASS; quarter rule remains review-only.');
 `;
 let html=read('app/src/main/assets/index.html');
-const adapterScript='<script src="sistani-production-adapter.js"></script>';
-if(!html.includes('src="sistani-reconciliation.js"')){
- const ai=html.indexOf(adapterScript);
- if(ai<0)throw new Error('Sistani production adapter script tag missing');
- const at=ai+adapterScript.length;
- html=html.slice(0,at)+'<script src="sistani-reconciliation.js"></script>'+html.slice(at);
-}
+function ensureScriptAfter(previousTag,nextTag,label){if(!html.includes(nextTag)){const ai=html.indexOf(previousTag);if(ai<0)throw new Error(label+' insertion point missing');const at=ai+previousTag.length;html=html.slice(0,at)+nextTag+html.slice(at);}}
+ensureScriptAfter('<script src="javadi-amoli-runtime.js"></script>','<script src="sistani-selected-engine.js"></script>','Sistani selected engine');
+ensureScriptAfter('<script src="sistani-selected-engine.js"></script>','<script src="sistani-production-adapter.js"></script>','Sistani production adapter');
+ensureScriptAfter('<script src="sistani-production-adapter.js"></script>','<script src="sistani-reconciliation.js"></script>','Sistani reconciliation engine');
 const a=html.indexOf("    reconciliation: { title: 'مصالحه یا دستگردان خمس و قاعده ربع'"),b=html.indexOf('    mixed_halal_haram:',a);
 if(a<0||b<0)throw new Error('reconciliation decision block missing');
 html=html.slice(0,a)+"    reconciliation: { title: 'مصالحه یا دستگردان خمس و قاعده ربع', issue: '719-723', source: 'https://www.sistani.org/persian/book/26576/6391/', decide: function (m) { var engine = typeof window !== 'undefined' ? window.KhomsSistaniReconciliation : null; if (!engine || typeof engine.decide !== 'function') return { status: 'review', reason: 'موتور مستقل مصالحه/دستگردان بارگذاری نشده است؛ محاسبه متوقف شد.' }; return engine.decide(m); } },\n"+html.slice(b);
@@ -102,6 +99,8 @@ html=html.replace(/نسخه ۲٫۳۸٫۱۸۱/g,'نسخه ۲٫۳۸٫۱۸۲');
 write('app/src/main/assets/index.html',html);
 write('engines/sistani-reconciliation.js',engine);
 write('app/src/main/assets/sistani-reconciliation.js',engine);
+write('app/src/main/assets/sistani-selected-engine.js',read('engines/sistani-selected.js'));
+write('app/src/main/assets/sistani-production-adapter.js',read('engines/sistani-production-adapter.js'));
 write('engines/tests/sistani-reconciliation.test.cjs',unitTests);
 write('.github/scripts/test-sistani-reconciliation-719-723-v2.38.182.cjs',regression);
 const oldRegression=path.join(root,'.github/scripts/test-sistani-reconciliation-719-723-v2.38.181.cjs');if(fs.existsSync(oldRegression))fs.unlinkSync(oldRegression);
