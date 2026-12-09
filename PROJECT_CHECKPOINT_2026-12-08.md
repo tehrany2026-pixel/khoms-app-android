@@ -248,3 +248,12 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Android/Windows build and emulator/installer steps for run 629 were still running at the last status check; no new final APK/installer is declared here.
 - Critical coverage distinction: the new 659-666 and 671-675 functions are isolated helpers and are **not production-wired**. The production HTML already has guarded rules for 668-670 and 676-683 (including the existing gold/FX, bank investment, and share decision paths). Selected helper additions for those overlapping issues are supplementary test references, not a replacement for the production rules.
 - Next: complete end-to-end production form-to-rule parity for the missing 659-666 and 671-675 paths, verify production guards and persisted metadata, then resume Sistani source coverage and the other marja engines. Do not mark the release complete.
+
+
+## v2.38.180 production parity work — 2026-12-09
+
+- Inspected the restored production HTML and confirmed the existing `DECISION_RULES.property_asset` already contains branches for 659-667 and 671-675. Kept that calculation path intact; removed the experimental adapter interception rather than overriding existing rules.
+- Added 21 end-to-end regression decisions against the real production `decisionFor('property_asset', meta)` function, including positive, excluded, and review cases for 659-667 and 671-675; UI field persistence and active source-registry checks are included.
+- Updated the production property rule registry and visible coverage label for issues 652-667 and 671-675. Version/package target is 2.38.180 / Android versionCode 223.
+- The experimental adapter remains outside shipped assets. The standalone selected-rule helpers are audit references and are not the application calculation path.
+- Next: verify the current CI run for v2.38.180, then continue Sistani coverage and marja-specific engine verification. Do not call the whole project final yet.
