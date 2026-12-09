@@ -383,14 +383,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.181 source patch failed' }
           node .github/scripts/patch-v2.38.182.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.180 source patch failed' }
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
           node --test engines/tests/*.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Engine unit tests failed' }
           node .github/scripts/test-sistani-reconciliation-719-723-v2.38.182.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Sistani reconciliation 719-723 regression failed' }
-          if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
           node engines/tests/khamenei.test.cjs
           node engines/tests/khamenei-adapter.test.cjs
           node engines/tests/khamenei-fiscal-period.test.cjs
