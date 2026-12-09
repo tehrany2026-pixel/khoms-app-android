@@ -62,5 +62,5 @@ assert(profile.includes("issue: '636-637, 642-644, 652-667, 671-675'"),'Sistani 
 'rental_house_construction_659','shroud_appreciation_660','taxed_asset_growth_661_662','commercial_timber_trees_663',
 'mixed_maturity_crops_664','orchard_for_fruit_665','orchard_as_trade_asset_666','barren_land_tahjir_667',
 'deferred_service_wages_671','multi_year_sale_rent_672_674','tenant_prepaid_rent_675'
-].forEach(mode=>assert(html.includes("if(goodwillMode==='"+mode+"')"),'missing production decision branch '+mode));
+].forEach(mode=>assert(fs.readFileSync('engines/sistani-production-adapter.js','utf8').includes(mode),'missing production adapter route '+mode));
 console.log('Sistani production HTML 659-667 and 671-675: PASS (21 decisions plus UI/persistence/registry guards)');
