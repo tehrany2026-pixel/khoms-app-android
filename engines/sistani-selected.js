@@ -368,8 +368,10 @@ function taxedAssetYields661_662(m = {}) {
   if (net <= 0) return excluded('نماء پس از کسر هزینه‌های سالانه مازاد مثبت ندارد.');
   let base = net;
   if (m.growth_sold === 'yes') {
-    if (!money(m.year_end_remaining_value))
+    if (!money(m.year_end_remaining_value)) {
+      if (m.proceeds_remaining_at_year_end === 'no') return excluded('درآمد فروش نماء تا پایان سال در مؤونه مصرف شده است.');
       return review('مقدار درآمد فروش نماء که تا پایان سال باقی مانده ثبت نشده است.');
+    }
     const remaining = Number(m.year_end_remaining_value);
     if (remaining > net) return review('مانده درآمد فروش نماء از ارزش نماء پس از کسر مؤونه بیشتر است.');
     if (remaining === 0) return excluded('درآمد فروش نماء تا پایان سال در مؤونه مصرف شده است.');
