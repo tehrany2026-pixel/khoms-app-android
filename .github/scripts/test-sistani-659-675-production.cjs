@@ -7,7 +7,7 @@ const html=fs.readFileSync(path.join(process.cwd(),'app/src/main/assets/index.ht
 function extract(start,end){const a=html.indexOf(start);assert(a>=0,'missing '+start);const b=html.indexOf(end,a);assert(b>a,'missing end '+end);return html.slice(a,b);}
 const rulesSource=extract('var DECISION_RULES = {','\n};')+'\n};';
 const decisionSource=extract('function decisionFor(type, meta, amount)','\n// Independent marja profiles');
-const context={Object,Number,Math,String,Array,Set,state:{}};
+const context={Object,Number,Math,String,Array,Set,state:{},window:{}};
 vm.runInNewContext(fs.readFileSync('engines/sistani-selected.js','utf8'),context);
 vm.runInNewContext(fs.readFileSync('engines/sistani-production-adapter.js','utf8'),context);
 vm.runInNewContext(rulesSource+'\n'+decisionSource+'\nthis.decide=decisionFor;',context);
