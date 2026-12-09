@@ -172,3 +172,24 @@ assert.equal(e.bankNonAgencyProfit678({sharia_agency_granted:'no',withdrawn_from
 assert.equal(e.bankNonAgencyProfit678({sharia_agency_granted:'no',withdrawn_from_account:'yes',bank_type:'state',bank_country_islamic:'yes',half_donation_paid_to_devout_shia:'yes',authorized_half_taken_into_ownership:'yes',authorized_half_amount:100,remaining_at_year_end:'yes'}).base,100);
 assert.equal(e.bankNonAgencyProfit678({sharia_agency_granted:'no',withdrawn_from_account:'yes',bank_type:'state',bank_country_islamic:'yes',half_donation_paid_to_devout_shia:'yes',authorized_half_taken_into_ownership:'yes',authorized_half_amount:100,remaining_at_year_end:'no'}).status,'excluded');
 console.log('Sistani selected issues 676-678: PASS (13 assertions)');
+
+
+// Issues 679-683: shareholder authorization, share appreciation and corporate profits.
+assert.equal(e.corporateShareholderAuthorization679({entity_type:'joint_stock_company',company_manager_authorized:'yes',authorization_scope:'shares_and_profit',shareholder_amount:500}).status,'review');
+assert.equal(e.corporateShareholderAuthorization679({entity_type:'religious_center',company_manager_authorized:'yes',authorization_scope:'shares_and_profit',shareholder_amount:500}).status,'review');
+assert.equal(e.corporateShareholderAuthorization679({entity_type:'joint_stock_company',company_manager_authorized:'no',authorization_scope:'shares_and_profit',shareholder_amount:500}).status,'review');
+assert.equal(e.sharesBoughtWithTaxedFunds680_681({purchase_source:'taxed_or_exempt',purpose:'trade_shares',purchase_value:100,current_value:150,sale_possible:'yes',inflation_only:'no'}).base,50);
+assert.equal(e.sharesBoughtWithTaxedFunds680_681({purchase_source:'taxed_or_exempt',purpose:'trade_shares',purchase_value:100,current_value:150,sale_possible:'no',inflation_only:'no'}).status,'review');
+assert.equal(e.sharesBoughtWithTaxedFunds680_681({purchase_source:'taxed_or_exempt',purpose:'investment_not_trade',purchase_value:100,current_value:150,sold_this_year:'no'}).status,'excluded');
+assert.equal(e.sharesBoughtWithTaxedFunds680_681({purchase_source:'taxed_or_exempt',purpose:'investment_not_trade',purchase_value:100,current_value:150,sold_this_year:'yes',sale_price:150,sale_proceeds_spent_on_livelihood:'no'}).base,50);
+assert.equal(e.sharesBoughtWithTaxedFunds680_681({purchase_source:'taxed_or_exempt',purpose:'investment_not_trade',purchase_value:100,current_value:150,sold_this_year:'yes',sale_price:150,sale_proceeds_spent_on_livelihood:'yes'}).status,'excluded');
+assert.equal(e.sharesBoughtWithCurrentIncome682({purchase_source:'current_income',capital_exception_applies:'no',year_end_value:250,is_household_use:'no'}).base,250);
+assert.equal(e.sharesBoughtWithCurrentIncome682({purchase_source:'current_income',capital_exception_applies:'yes',year_end_value:250,is_household_use:'no'}).status,'review');
+assert.equal(e.corporateShareProfit683({profit_state:'received_or_credited',profit_amount:80,profit_spent_on_livelihood:'no'}).base,80);
+assert.equal(e.corporateShareProfit683({profit_state:'earned_unavailable',profit_current_value:100,pay_current_value_now:'yes'}).status,'review');
+assert.equal(e.corporateShareProfit683({profit_state:'earned_unavailable',profit_current_value:100,wait_for_receipt:'yes'}).deferredPriorYearKhums,true);
+assert.equal(e.corporateShareProfit683({profit_state:'retained_by_company',retained_purpose:'reinvestment_or_future_depreciation'}).status,'review');
+assert.equal(e.corporateShareProfit683({profit_state:'advance_not_earned'}).status,'excluded');
+assert.equal(e.corporateShareProfit683({profit_state:'advance_profit_uncertain',investigation_easy:'no'}).status,'excluded');
+assert.equal(e.corporateShareProfit683({profit_state:'advance_profit_uncertain',investigation_easy:'yes'}).status,'review');
+console.log('Sistani selected issues 679-683: PASS (16 assertions)');
