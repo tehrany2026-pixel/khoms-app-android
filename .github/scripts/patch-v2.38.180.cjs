@@ -25,6 +25,7 @@ replaceOnce(html,
 replaceOnce(html,
   "version: '2026-12-09-sistani-fiscal-ledger-2.38.178'",
   "version: '2026-12-09-sistani-fiscal-ledger-2.38.180'");
+replaceOnce(html,'نسخه ۲٫۳۸٫۱۷۹ · ثبت و ممیزی پرونده‌های خمس','نسخه ۲٫۳۸٫۱۸۰ · ثبت و ممیزی پرونده‌های خمس');
 const pkg=JSON.parse(read('package.json'));
 pkg.version='2.38.180';
 for(const f of ['app/src/main/assets/sistani-selected-engine.js','app/src/main/assets/sistani-production-adapter.js'])
