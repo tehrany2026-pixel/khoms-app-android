@@ -167,3 +167,11 @@ The official Leader.ir book explicitly distinguishes circulating and fixed capit
 - Added 16 regression assertions. Corporate allocation, manager authorization, unavailable profit and retained-profit accounting remain review-gated pending shareholder-level reconciliation.
 - Source audit: `MARJA_RULES_SISTANI_679_683_FA.md`.
 - **Not production-integrated:** no full Sistani coverage or end-to-end annual ledger claim.
+
+
+## Production integration distinction (verified against v2.38.179 source artifact)
+
+- The production HTML decision registry already contains guarded paths for gold/currency capital (668), non-gold trader benchmark (669), trade-goods valuation (670), bank investment/profit (676-678), and shares/dividends (679-683), in addition to earlier issue groups and the special 717-718 paths.
+- The additional selected helper functions for 667-670 and 676-683 are supplementary isolated test references; they are not the production calculation path for those overlapping issues.
+- The new selected functions for 659-666 and 671-675 are **not production-wired**. Production UI fields, persisted metadata, registry mapping, and end-to-end calculator tests still need to be added for those gaps.
+- All selected standalone engine tests in the latest CI audit artifact passed locally; full-source validation passed in CI. The audit artifact does not include Gradle files, so it is not sufficient for a standalone full project build.
