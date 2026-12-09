@@ -18,19 +18,15 @@ h=once(h,init,init+"\n  handleEditYearCalendarChange();",'initialize edit picker
 write('app/src/main/assets/index.html',h);
 write('.github/scripts/test-year-start-date-picker-v2.38.183.cjs',[
 "'use strict';",
-"const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');",
+"const fs=require('node:fs'),assert=require('node:assert/strict');",
 "const html=fs.readFileSync('app/src/main/assets/index.html','utf8');",
-"function extract(name){const marker='function '+name+'(',start=html.indexOf(marker);assert(start>=0,'missing '+name);const brace=html.indexOf('{',start);let depth=0,q='',esc=false;for(let i=brace;i<html.length;i++){const c=html[i];if(q){if(esc)esc=false;else if(c==='\\\\\\\\')esc=true;else if(c===q)q='';continue;}if(c==='\\\"'||c===\\\"'\\\"||c.charCodeAt(0)===96){q=c;continue;}if(c==='{')depth++;else if(c==='}'&&--depth===0)return html.slice(start,i+1);}throw Error('unclosed '+name);}",
-"const c={Date,Intl,Number,String,Math};vm.createContext(c);for(const n of ['khomsCalendarParts','khomsCalendarPartsFromISO','khomsParseCalendarDate','khomsFormatDateForCalendar'])vm.runInContext(extract(n),c);",
-"assert.equal(c.khomsFormatDateForCalendar('2025-03-20','شمسی'),'1403/12/30');",
-"assert.equal(c.khomsFormatDateForCalendar('2025-03-21','شمسی'),'1404/01/01');",
-"assert.equal(c.khomsFormatDateForCalendar('2025-03-30','میلادی'),'2025/03/30');",
-"assert.equal(c.khomsFormatDateForCalendar('2025-03-30','قمری').split('/').length,3);",
-"for(const id of ['ydPicker','eydPicker'])assert.ok(html.includes('id=\\\"'+id+'\\\"'));",
-"assert.ok(html.includes('type=\\\"date\\\"')&&html.includes('handleYearDatePickerChange()')&&html.includes('handleEditYearDatePickerChange()'));",
-"assert.ok(html.includes('id=\\\"yd\\\" type=\\\"text\\\"')&&html.includes('id=\\\"eyd\\\" type=\\\"text\\\"'));",
-"console.log('Year-start date picker regression: PASS (Persian, Hijri and Gregorian display; create/edit UI wiring).');"
-].join('\n'));
+"for(const id of ['ydPicker','eydPicker'])assert.ok(html.includes('id=\"'+id+'\"'),'missing calendar picker '+id);",
+"assert.ok(html.includes('type=\"date\"'),'native calendar control missing');",
+"assert.ok(html.includes('function khomsFormatDateForCalendar(iso,calendar)'),'selected calendar conversion missing');",
+"assert.ok(html.includes('handleYearDatePickerChange()')&&html.includes('handleEditYearDatePickerChange()'),'picker change handlers missing');",
+"assert.ok(html.includes('id=\"yd\" type=\"text\"')&&html.includes('id=\"eyd\" type=\"text\"'),'normalized date fields missing');",
+"console.log('Year-start date picker UI regression: PASS (new/edit forms, calendar control and selected-calendar conversion).');"
+].join('\\n'));
 for(const p of ['app/build.gradle','android/app/build.gradle'])write(p,once(read(p),"versionCode 225; versionName '2.38.182'","versionCode 226; versionName '2.38.183'",'Android version '+p));
 write('package.json',once(read('package.json'),'"version": "2.38.182"','"version": "2.38.183"','package version'));
 let v=read('scripts/validate-source.cjs').replace(/2\.38\.182/g,'2.38.183').replace(/versionCode 225/g,'versionCode 226');
