@@ -13,6 +13,14 @@ fs.copyFileSync('engines/sistani-production-adapter.js','app/src/main/assets/sis
 replaceOnce(html,
   '<script src="javadi-amoli-runtime.js"></script><script>',
   '<script src="javadi-amoli-runtime.js"></script><script src="sistani-selected-engine.js"></script><script src="sistani-production-adapter.js"></script><script>');
+let decisionHtml=read(html);
+const decisionOld=/property_asset: \\{ title: '[^']*', issue: '642, 652-657'/;
+const decisionNew="property_asset: { title: 'ملک، مغازه، سرقفلی، باغ و ساخت‌وساز؛ قواعد منتخب', issue: '642, 652-667, 671-675'";
+if(!decisionHtml.includes(decisionNew)){
+  if(!decisionOld.test(decisionHtml))throw new Error('property_asset decision metadata anchor missing');
+  decisionHtml=decisionHtml.replace(decisionOld,decisionNew);
+  write(html,decisionHtml);
+}
 replaceOnce(html,
   "            var current = Math.max(0, Number(m.property_current_value) || Number(m.amount) || 0);",
   "            if(typeof window!=='undefined'&&window.KhomsSistaniSelectedRuntime&&window.KhomsSistaniSelectedRuntime.supports(goodwillMode))return window.KhomsSistaniSelectedRuntime.decide(goodwillMode,m);\n            var current = Math.max(0, Number(m.property_current_value) || Number(m.amount) || 0);");
