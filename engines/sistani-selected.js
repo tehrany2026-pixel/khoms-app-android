@@ -362,6 +362,8 @@ function taxedAssetYields661_662(m = {}) {
     return review('مخمّس یا در حکم مخمّس بودن اصل مال و مؤونه نبودن آن احراز نشده است.');
   if (!['separate','attached_substantial'].includes(m.growth_type))
     return review('نوع نماء باید جداشونده/شبه‌جداشونده یا رشد متصلِ عرفاً زیادی مال باشد.');
+  if (m.growth_type === 'attached_substantial' && m.connected_wealth !== 'yes')
+    return review('رشد متصل فقط در صورت احراز زیادی مال و افزایش ثروت عرفی مشمول این قاعده است.');
   if (!money(m.growth_value) || !money(m.yearly_expenses))
     return review('ارزش نماء و هزینه‌های سالانه مرتبط باید ثبت شود.');
   const net = Number(m.growth_value) - Number(m.yearly_expenses);
