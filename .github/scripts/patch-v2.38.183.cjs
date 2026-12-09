@@ -16,7 +16,7 @@ h=once(h,oldEdit,newEdit,'edit year picker');
 const init="  if(!MARJA_PROFILES.some(function(x){return x.name===y.marja;})) document.getElementById('eymCustomWrap').classList.remove('hidden');";
 h=once(h,init,init+"\n  handleEditYearCalendarChange();",'initialize edit picker');
 h=h.replaceAll('نسخه ۲٫۳۸٫۱۸۲','نسخه ۲٫۳۸٫۱۸۳');write('app/src/main/assets/index.html',h);
-const launcherTest='.github/scripts/test-launcher-icon-v2.38.37.cjs';if(fs.existsSync(launcherTest))write(launcherTest,read(launcherTest).replaceAll('نسخه ۲٫۳۸٫۱۷۷','نسخه ۲٫۳۸٫۱۸۳').replaceAll('نسخه ۲٫۳۸٫۱۸۲','نسخه ۲٫۳۸٫۱۸۳'));
+const launcherTest='.github/scripts/test-launcher-icon-v2.38.37.cjs';if(!fs.existsSync(launcherTest))throw Error('Missing launcher icon regression test');let launcherSource=read(launcherTest).replace(/نسخه ۲٫۳۸٫[۰-۹0-9]+/g,'نسخه ۲٫۳۸٫۱۸۳');write(launcherTest,launcherSource);
 write('.github/scripts/test-year-start-date-picker-v2.38.183.cjs',[
 "'use strict';",
 "const fs=require('node:fs'),assert=require('node:assert/strict');",
