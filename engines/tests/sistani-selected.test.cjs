@@ -34,3 +34,28 @@ assert.equal(e.nonTradeAppreciation646({trade_goods:'no',capital_status:'taxed_o
 assert.equal(e.nonTradeAppreciation646({trade_goods:'no',capital_status:'taxed_or_exempt',household_use:'no',transfer_type:'exchange',sold_this_year:'yes',purchase_price:150,sale_price:100,year_end_remaining:'yes'}).status,'excluded');
 assert.equal(e.nonTradeAppreciation646({trade_goods:'no',capital_status:'taxed_or_exempt',household_use:'no',transfer_type:'exchange',sold_this_year:'yes',purchase_price:-1,sale_price:150,year_end_remaining:'yes'}).status,'review');
 console.log('Sistani selected issues 642-646: PASS (32 assertions)');
+
+
+// Issues 647-651: inflation, unpaid trade purchases, value preservation and price falls.
+assert.equal(e.inflationAppreciation647({total_gain:50,inflation_component:0}).base,50);
+assert.equal(e.inflationAppreciation647({total_gain:50,inflation_component:30}).status,'review');
+assert.equal(e.inflationAppreciation647({total_gain:20,inflation_component:30}).status,'review');
+assert.equal(e.inflationAppreciation647({total_gain:'',inflation_component:0}).status,'review');
+assert.equal(e.indebtedTradeGoods648({trade_goods:'yes',purchase_source:'credit',sale_possible:'yes',year_end_present:'yes',purchase_price:100,current_value:140,inflation_component:0}).base,40);
+assert.equal(e.indebtedTradeGoods648({trade_goods:'yes',purchase_source:'current_income',sale_possible:'yes',year_end_present:'yes',purchase_price:100,current_value:140}).base,140);
+assert.equal(e.indebtedTradeGoods648({trade_goods:'yes',purchase_source:'credit',sale_possible:'yes',year_end_present:'yes',purchase_price:100,current_value:140,inflation_component:20}).status,'review');
+assert.equal(e.indebtedTradeGoods648({trade_goods:'yes',purchase_source:'credit',sale_possible:'no',year_end_present:'yes',purchase_price:100,current_value:140,inflation_component:0}).status,'excluded');
+assert.equal(e.indebtedTradeGoods648({trade_goods:'yes',purchase_source:'credit',sale_possible:'yes',year_end_present:'yes',purchase_price:100,current_value:140,inflation_component:''}).status,'review');
+assert.equal(e.preserveValueConversion649({purpose:'preserve_value',capital_status:'taxed_or_exempt',sold_this_year:'no'}).status,'excluded');
+assert.equal(e.preserveValueConversion649({purpose:'preserve_value',capital_status:'taxed_or_exempt',sold_this_year:'yes',year_end_remaining:'yes',purchase_price:100,sale_price:150,inflation_component:0}).base,50);
+assert.equal(e.preserveValueConversion649({purpose:'preserve_value',capital_status:'taxed_or_exempt',sold_this_year:'yes',year_end_remaining:'yes',purchase_price:100,sale_price:150,inflation_component:10}).status,'review');
+assert.equal(e.preserveValueConversion649({purpose:'trade',capital_status:'taxed_or_exempt',sold_this_year:'no'}).status,'review');
+assert.equal(e.preserveValueConversion649({purpose:'preserve_value',capital_status:'taxed_or_exempt',sold_this_year:'yes',year_end_remaining:'no',purchase_price:100,sale_price:150,inflation_component:0}).status,'excluded');
+assert.equal(e.priceRiseThenFallSameYear650({sold_before_fall:'no',rise_and_fall_same_year:'yes',peak_value:180,year_end_value:140}).status,'excluded');
+assert.equal(e.priceRiseThenFallSameYear650({sold_before_fall:'yes',rise_and_fall_same_year:'yes',peak_value:180,year_end_value:140}).status,'review');
+assert.equal(e.priceRiseThenFallSameYear650({sold_before_fall:'no',rise_and_fall_same_year:'no',peak_value:180,year_end_value:140}).status,'review');
+assert.equal(e.delayedSalePriceFall651({trade_goods:'yes',sale_possible:'yes',held_for_higher_price:'yes',next_year_price_fell:'yes',purchase_price:100,prior_year_end_value:180,next_year_value:150}).base,80);
+assert.equal(e.delayedSalePriceFall651({trade_goods:'yes',sale_possible:'yes',held_for_higher_price:'yes',next_year_price_fell:'yes',purchase_price:100,prior_year_end_value:180,next_year_value:190}).status,'review');
+assert.equal(e.delayedSalePriceFall651({trade_goods:'no',purchase_source:'current_income',household_use:'no',khums_paid_for_prior_year:'no',next_year_price_fell:'yes',prior_year_end_value:180,next_year_value:150}).base,150);
+assert.equal(e.delayedSalePriceFall651({trade_goods:'no',purchase_source:'current_income',household_use:'no',khums_paid_for_prior_year:'yes',next_year_price_fell:'yes',prior_year_end_value:180,next_year_value:150}).status,'review');
+console.log('Sistani selected issues 647-651: PASS (20 assertions)');
