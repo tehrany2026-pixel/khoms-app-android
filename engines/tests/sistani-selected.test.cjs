@@ -118,3 +118,23 @@ assert.equal(e.orchardHeldForSale666({purpose:'sell_orchard_itself',original_tax
 assert.equal(e.orchardHeldForSale666({purpose:'sell_orchard_itself',original_taxable_base:100,current_value:150,annual_growth_value:20,sale_possible:'no',khums_paid_on_original:'yes'}).status,'review');
 assert.equal(e.orchardHeldForSale666({purpose:'sell_orchard_itself',original_taxable_base:100,current_value:150,annual_growth_value:20,sale_possible:'yes',khums_paid_on_original:'no'}).status,'review');
 console.log('Sistani selected issues 659-666: PASS (25 assertions)');
+
+
+// Issues 667-670: dead-land rights, gold/FX capital, benchmark accounting and fair liquidation value.
+assert.equal(e.deadLandRights667({land_type:'originally_dead',action:'before_tahjir_or_revival'}).status,'excluded');
+assert.equal(e.deadLandRights667({land_type:'originally_dead',action:'tahjir',becomes_household_use_same_year:'yes'}).status,'excluded');
+assert.equal(e.deadLandRights667({land_type:'originally_dead',action:'revival',becomes_household_use_same_year:'no',current_right_value:500,taxed_or_exempt_cost:100}).base,400);
+assert.equal(e.deadLandRights667({land_type:'originally_dead',action:'tahjir',becomes_household_use_same_year:'no',current_right_value:500,taxed_or_exempt_cost:100,consideration_paid_from_current_income:'yes',consideration_amount:50}).status,'review');
+assert.equal(e.goldCurrencyTrader668({business_type:'gold_or_currency',accounting_method:'weight_or_units',opening_units:50,closing_units:50,opening_fiat_value:500,closing_fiat_value:700}).status,'excluded');
+assert.equal(e.goldCurrencyTrader668({business_type:'gold_or_currency',accounting_method:'weight_or_units',opening_units:50,closing_units:55,opening_fiat_value:500,closing_fiat_value:500}).status,'review');
+assert.equal(e.goldCurrencyTrader668({business_type:'gold_or_currency',accounting_method:'fiat_value',opening_units:50,closing_units:50,opening_fiat_value:500,closing_fiat_value:700}).status,'review');
+assert.equal(e.goldCurrencyTrader668({business_type:'retail',accounting_method:'fiat_value',opening_units:50,closing_units:50,opening_fiat_value:500,closing_fiat_value:700}).status,'review');
+assert.equal(e.otherTraderBenchmark669({business_type:'retail',capital_converted_to_benchmark:'yes',benchmark_type:'foreign_currency',initial_khums_settled:'yes',opening_benchmark_units:20000,closing_benchmark_units:25000}).status,'review');
+assert.equal(e.otherTraderBenchmark669({business_type:'retail',capital_converted_to_benchmark:'yes',benchmark_type:'gold',initial_khums_settled:'no',opening_benchmark_units:10,closing_benchmark_units:15}).status,'review');
+assert.equal(e.otherTraderBenchmark669({business_type:'gold_or_currency',capital_converted_to_benchmark:'yes',benchmark_type:'gold',initial_khums_settled:'yes',opening_benchmark_units:10,closing_benchmark_units:15}).status,'review');
+assert.equal(e.tradeGoodsFairValuation670({owner_type:'merchant',fair_quick_sale_value:110,expected_retail_value:120,year_end_allowance:20,valuation_method:'fair_quick_sale',bulk_valuation:'yes',expert_needed:'no'}).status,'review');
+assert.equal(e.tradeGoodsFairValuation670({owner_type:'merchant',fair_quick_sale_value:130,expected_retail_value:120,year_end_allowance:20,valuation_method:'fair_quick_sale',bulk_valuation:'yes',expert_needed:'no'}).status,'review');
+assert.equal(e.tradeGoodsFairValuation670({owner_type:'merchant',fair_quick_sale_value:110,expected_retail_value:120,year_end_allowance:20,valuation_method:'retail',bulk_valuation:'yes',expert_needed:'no'}).status,'review');
+assert.equal(e.tradeGoodsFairValuation670({owner_type:'merchant',fair_quick_sale_value:110,expected_retail_value:120,year_end_allowance:20,valuation_method:'fair_quick_sale',bulk_valuation:'yes',expert_needed:'yes',trusted_expert_confirmed:'no'}).status,'review');
+assert.equal(e.tradeGoodsFairValuation670({owner_type:'non_merchant',fair_quick_sale_value:110,expected_retail_value:120,year_end_allowance:120,valuation_method:'fair_quick_sale',bulk_valuation:'yes',expert_needed:'no'}).status,'excluded');
+console.log('Sistani selected issues 667-670: PASS (17 assertions)');
