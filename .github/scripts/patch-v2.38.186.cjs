@@ -92,5 +92,16 @@ W('.github/scripts/test-release-version-v2.38.104.cjs',[
 "assert(workflow.includes('khoms-android-release-v2.38.87'),'upgrade test previous artifact must remain pinned');",
 "console.log('Release metadata regression: PASS (package, Android Gradle, validation and dynamic upgrade smoke test)');"
 ].join('\n'));
+W('.github/scripts/test-smoke-version-v2.38.124.cjs',[
+"'use strict';",
+"const fs=require('node:fs'),assert=require('node:assert/strict');",
+"const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));",
+"const smoke=fs.readFileSync('.github/scripts/smoke-test-android.sh','utf8');",
+"assert(smoke.includes('CURRENT_VERSION=\"'+pkg.version+'\"'),'smoke test must verify current package version');",
+"assert(smoke.includes('PREVIOUS_VERSION='),'smoke test must verify prior installed version');",
+"const workflow=fs.readFileSync('.github/workflows/build-current-source.yml','utf8');",
+"assert(workflow.includes('khoms-android-release-v2.38.87'),'upgrade smoke test must use previous signed APK');",
+"console.log('Android smoke-version regression: PASS (dynamic current version and prior release upgrade)');"
+].join('\n'));
 for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-release-version-')&&x.endsWith('.cjs'))){const q='.github/scripts/'+name,lines=R(q).split('\n');let changed=false;for(let i=0;i<lines.length;i++){if(lines[i].includes('versionName=')&&(lines[i].includes('smoke')||lines[i].includes('smoke-test-android.sh'))){lines[i]="assert(smoke.includes('CURRENT_VERSION=\"'+pkg.version+'\"'));";changed=true;}}if(changed)W(q,lines.join('\n'));}
 console.log('Applied v2.38.186 item registration hardening, post-calculation regression, dynamic version test and release metadata.');
