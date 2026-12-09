@@ -381,6 +381,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Sistani 717-718 engine tests failed' }
           node engines/tests/sistani-selected.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Sistani selected 642-646 engine tests failed' }
+          node engines/tests/sistani-production-adapter.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Sistani production adapter tests failed' }
           node engines/tests/javadi-amoli.test.cjs
           node engines/tests/javadi-amoli-runtime.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Javadi Amoli independent engine tests failed' }
