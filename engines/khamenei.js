@@ -6,8 +6,11 @@
  * Source: official "Ahkam Khums", Leader.ir:
  * https://www.leader.ir/fa/book/215/احکام-خمس
  * Scope is deliberately limited to the rules encoded below. Unknown or
- * under-specified facts return review; this module is NOT wired into the
- * production calculator until its complete source matrix and UI mapping pass.
+ * under-specified facts return review. The limited regular-income runtime
+ * is connected to production through khamenei-adapter.js and
+ * khamenei-runtime.js; the capital, share, debt, gift and insurance helpers
+ * in this file are not thereby enabled in the production annual ledger.
+ * This is not a complete Khamenei engine.
  */
 
 function amount(value) {
