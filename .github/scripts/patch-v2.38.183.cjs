@@ -31,6 +31,7 @@ write('.github/scripts/test-year-start-date-picker-v2.38.183.cjs',[
 for(const p of ['app/build.gradle','android/app/build.gradle'])write(p,once(read(p),"versionCode 225; versionName '2.38.182'","versionCode 226; versionName '2.38.183'",'Android version '+p));
 write('package.json',once(read('package.json'),'"version": "2.38.182"','"version": "2.38.183"','package version'));
 let v=read('scripts/validate-source.cjs').replace(/2\.38\.182/g,'2.38.183').replace(/versionCode 225/g,'versionCode 226');
+v=v.replaceAll('نسخه ۲٫۳۸٫۱۸۲','نسخه ۲٫۳۸٫۱۸۳');
 const pv="assert.equal(pkg.version, '2.38.183');";
 if(v.includes(pv)&&!v.includes('year-start date picker'))v=v.replace(pv,pv+"\nconst yearStartPickerTest=fs.readFileSync('.github/scripts/test-year-start-date-picker-v2.38.183.cjs','utf8');assert(yearStartPickerTest.includes('handleYearDatePickerChange')&&yearStartPickerTest.includes('native calendar control missing'),'year-start date picker regression missing');");
 write('scripts/validate-source.cjs',v);
