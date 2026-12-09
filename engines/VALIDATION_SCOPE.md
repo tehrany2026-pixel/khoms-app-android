@@ -110,3 +110,12 @@ A new regression guard, `.github/scripts/test-marja-activation-safety-v2.38.178.
 The official Leader.ir book explicitly distinguishes circulating and fixed capital, the first year-end valuation, real appreciation after inflation, sale timing, installment-purchased capital, and the livelihood-sufficiency exception. These are not safely represented by a generic annual-income formula. See the official book sections on capital and capital goods, especially questions 178–184, 237–260, and 282–313: https://www.leader.ir/fa/book/215/احکام-خمس .
 
 **Result:** the routing guard is now regression-protected; the app is still not an all-marja final release. The next substantive implementation work remains source-to-form mapping and independently tested adapter branches, beginning with the outstanding Sistani coverage and Khamenei capital/receivable/debt ledgers.
+
+
+## Sistani issues 647-651 — isolated source-audited tranche (2026-12-09)
+
+- Added independent rules for inflation-related appreciation (647), trade goods bought on credit/current-year income (648), conversion of taxed funds solely to preserve value (649), same-year price rise and fall (650), and next-year price decline after year-end appreciation (651).
+- Added 20 positive, negative, boundary, and incomplete-input assertions in `engines/tests/sistani-selected.test.cjs`; prior 642-646 cases remain.
+- The inflation branch and issue 651's obligatory precaution do not yield an unconditional payable result. Ambiguous source amounts, dates, sale ability, or purpose return review.
+- Official issue-by-issue source extraction and decision boundaries are recorded in `MARJA_RULES_SISTANI_647_651_FA.md`.
+- **Not production-integrated:** these rules remain isolated testable functions. The annual UI ledger, full source coverage, and end-to-end reconciliation remain incomplete; do not activate or describe the Sistani engine as complete.
