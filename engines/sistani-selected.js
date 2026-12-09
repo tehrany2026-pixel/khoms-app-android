@@ -402,8 +402,16 @@ function orchardForProduce665(m = {}) {
   if (!['taxed_or_exempt','aged_unpaid','current_income'].includes(m.orchard_source))
     return review('منبع تهیه یا احداث باغ مشخص نیست.');
   if (m.orchard_source === 'taxed_or_exempt') {
-    if (m.orchard_appreciation_after_taxed_purchase === 'yes')
-      return excluded('طبق مسئله 665، افزایش قیمت باغی که با مال مخمّس یا در حکم مخمّس احداث شده، خمس ندارد مگر فروش به بیش از ارزش مخمّس‌شده.');
+    if (m.sold_above_taxed_value === 'yes') {
+      if (!money(m.taxed_value_basis) || !money(m.sale_price))
+        return review('ارزش مخمّس‌شده باغ و مبلغ فروش باید ثبت شود.');
+      if (Number(m.sale_price) <= Number(m.taxed_value_basis))
+        return review('فروش بالاتر از ارزش مخمّس‌شده با ارقام ثبت‌شده سازگار نیست.');
+      return review('طبق مسئله 665، تفاوت قیمت مخمّس و قیمت فروش درآمد سال فروش است؛ پس از ثبت در دفتر فروش و بررسی مصرف در مؤونه، خمس تعیین می‌شود.', { issue: 665, candidateBase: Number(m.sale_price) - Number(m.taxed_value_basis), valuation: 'sale_price_less_taxed_basis' });
+    }
+    if (m.sold_above_taxed_value === 'no' || m.orchard_appreciation_after_taxed_purchase === 'yes')
+      return excluded('طبق مسئله 665، افزایش قیمت باغی که با مال مخمّس یا در حکم مخمّس احداث شده، تا زمانی که به بیش از ارزش مخمّس‌شده فروخته نشده، خمس ندارد.');
+    return review('فروش باغ به بیش از ارزش مخمّس‌شده یا عدم فروش باید مشخص شود.');
   }
   if (m.orchard_source === 'aged_unpaid') {
     if (!money(m.purchase_price)) return review('قیمت خرید باغ و زمین ثبت نشده است.');
