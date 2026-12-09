@@ -99,7 +99,7 @@ assert.equal(e.shroudInscriptionAppreciation660({shroud_source:'taxed_or_exempt'
 assert.equal(e.shroudInscriptionAppreciation660({shroud_source:'taxed_or_exempt',held_for_sale:'no',household_use:'no',appreciation_amount:40,materials_source:'current_income'}).base,40);
 assert.equal(e.shroudInscriptionAppreciation660({shroud_source:'taxed_or_exempt',held_for_sale:'no',household_use:'no',appreciation_amount:40,materials_source:'unknown'}).status,'review');
 assert.equal(e.taxedAssetYields661_662({asset_status:'taxed_or_exempt',asset_is_household_use:'no',growth_type:'separate',growth_value:100,yearly_expenses:30,growth_sold:'no'}).base,70);
-assert.equal(e.taxedAssetYields661_662({asset_status:'taxed_or_exempt',asset_is_household_use:'no',growth_type:'attached_substantial',growth_value:100,yearly_expenses:30,growth_sold:'yes',proceeds_remaining_at_year_end:'no'}).status,'excluded');
+assert.equal(e.taxedAssetYields661_662({asset_status:'taxed_or_exempt',asset_is_household_use:'no',growth_type:'attached_substantial',connected_wealth:'yes',growth_value:100,yearly_expenses:30,growth_sold:'yes',proceeds_remaining_at_year_end:'no'}).status,'excluded');
 assert.equal(e.taxedAssetYields661_662({asset_status:'taxed_or_exempt',asset_is_household_use:'yes',growth_type:'separate',growth_value:100,yearly_expenses:30,growth_sold:'no'}).status,'review');
 assert.equal(e.taxedAssetYields661_662({asset_status:'taxed_or_exempt',asset_is_household_use:'no',growth_type:'minor_attached',growth_value:100,yearly_expenses:30,growth_sold:'no'}).status,'review');
 assert.equal(e.timberTrees663({purpose:'commercial_timber',purchase_source:'current_income',year_stage:'first',seedling_value:50,annual_growth_value:20}).base,70);
