@@ -104,7 +104,7 @@ write('app/src/main/assets/sistani-production-adapter.js',read('engines/sistani-
 write('engines/tests/sistani-reconciliation.test.cjs',unitTests);
 write('.github/scripts/test-sistani-reconciliation-719-723-v2.38.182.cjs',regression);
 const oldRegression=path.join(root,'.github/scripts/test-sistani-reconciliation-719-723-v2.38.181.cjs');if(fs.existsSync(oldRegression))fs.unlinkSync(oldRegression);
-let pkg=read('package.json');pkg=once(pkg,'"version": "2.38.181"','"version": "2.38.182"','package version');pkg=once(pkg,'"app/src/main/assets/sistani-production-adapter.js"','"app/src/main/assets/sistani-production-adapter.js",\n      "app/src/main/assets/sistani-reconciliation.js"','Windows packaged asset');write('package.json',pkg);
+let pkg=read('package.json');pkg=once(pkg,'"version": "2.38.181"','"version": "2.38.182"','package version');pkg=once(pkg,'"app/src/main/assets/javadi-amoli-runtime.js"','"app/src/main/assets/javadi-amoli-runtime.js",\n      "app/src/main/assets/sistani-selected-engine.js",\n      "app/src/main/assets/sistani-production-adapter.js",\n      "app/src/main/assets/sistani-reconciliation.js"','Windows packaged Sistani assets');write('package.json',pkg);
 for(const rel of ['app/build.gradle','android/app/build.gradle']){let g=read(rel);g=once(g,"versionCode 224; versionName '2.38.181'","versionCode 225; versionName '2.38.182'",'Android version '+rel);write(rel,g);}
 let validator=read('scripts/validate-source.cjs');validator=validator.replace(/2\.38\.181/g,'2.38.182').replace(/versionCode 224/g,'versionCode 225').replace(/نسخه ۲٫۳۸٫۱۸۱/g,'نسخه ۲٫۳۸٫۱۸۲');
 const adapterAssert="assert(html.includes('sistani-production-adapter.js'), 'Sistani production adapter asset must be loaded');";
