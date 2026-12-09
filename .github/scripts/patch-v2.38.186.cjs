@@ -37,7 +37,33 @@ for(const f of ['app/build.gradle','android/app/build.gradle']){let s=R(f);s=onc
 
 let sv=R('.github/scripts/test-sistani-rule-version-v2.38.96.cjs');sv=sv.replace(/2026-12-09-sistani-fiscal-ledger-2\.38\.\d+/g,'2026-12-09-sistani-fiscal-ledger-2.38.181');W('.github/scripts/test-sistani-rule-version-v2.38.96.cjs',sv);
 let v=R('scripts/validate-source.cjs').replaceAll('2.38.185','2.38.186').replaceAll('نسخه ۲٫۳۸٫۱۸۵','نسخه ۲٫۳۸٫۱۸۶').replaceAll('versionCode 228','versionCode 229');W('scripts/validate-source.cjs',v);
-const smoke='.github/scripts/smoke-test-android.sh';if(fs.existsSync(smoke))W(smoke,R(smoke).replaceAll('2.38.178','2.38.186').replaceAll('2.38.185','2.38.186'));
+const smoke='.github/scripts/smoke-test-android.sh';if(fs.existsSync(smoke))W(smoke,[
+"#!/usr/bin/env bash",
+"set -euo pipefail",
+"PREVIOUS_APK=\"previous-release/app-release.apk\"",
+"CURRENT_APK=\"android/app/build/outputs/apk/release/app-release.apk\"",
+"PACKAGE=\"ir.khoms.app\"",
+"CURRENT_VERSION=\"2.38.186\"",
+"test -s \"$PREVIOUS_APK\"",
+"test -s \"$CURRENT_APK\"",
+"adb install \"$PREVIOUS_APK\"",
+"adb shell pm path \"$PACKAGE\"",
+"PREVIOUS_VERSION=\"$(adb shell dumpsys package \"$PACKAGE\" | sed -n 's/.*versionName=\\([^ ]*\\).*/\\1/p' | head -n 1 | tr -d '\\r')\"",
+"if [[ -z \"$PREVIOUS_VERSION\" || \"$PREVIOUS_VERSION\" == \"$CURRENT_VERSION\" ]]; then echo \"Could not verify an older installed version before upgrade: $PREVIOUS_VERSION\" >&2; adb shell dumpsys package \"$PACKAGE\"; exit 1; fi",
+"echo \"Previous installed version: $PREVIOUS_VERSION\"",
+"adb install -r \"$CURRENT_APK\"",
+"adb shell am start -W -n \"$PACKAGE/.MainActivity\"",
+"CURRENT_INSTALLED=\"$(adb shell dumpsys package \"$PACKAGE\" | sed -n 's/.*versionName=\\([^ ]*\\).*/\\1/p' | head -n 1 | tr -d '\\r')\"",
+"if [[ \"$CURRENT_INSTALLED\" != \"$CURRENT_VERSION\" ]]; then echo \"Installed version mismatch: $CURRENT_INSTALLED\" >&2; adb shell dumpsys package \"$PACKAGE\"; exit 1; fi",
+"sleep 10",
+"APP_PID=\"$(adb shell pidof \"$PACKAGE\" | tr -d '\\r' | tr -d ' ')\"",
+"if [[ -z \"$APP_PID\" ]]; then APP_PID=\"$(adb shell ps -A | awk -v pkg=\"$PACKAGE\" '$NF == pkg { print $2; exit }' | tr -d '\\r')\"; fi",
+"if [[ -z \"$APP_PID\" ]]; then adb logcat -d -t 2500 > /tmp/khoms-logcat.txt; tail -n 250 /tmp/khoms-logcat.txt; echo \"Application process did not stay alive after launch\" >&2; exit 1; fi",
+"adb logcat -d --pid=\"$APP_PID\" -t 2500 > /tmp/khoms-logcat.txt",
+"if grep -E 'FATAL EXCEPTION|Fatal signal' /tmp/khoms-logcat.txt; then echo \"Fatal application error detected in logcat\" >&2; exit 1; fi",
+"adb shell ps -A | grep -F \"$PACKAGE\"",
+"echo \"Android upgrade/install/launch smoke test: PASS ($PREVIOUS_VERSION -> $CURRENT_VERSION)\""
+].join('\\n'));
 for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){const q='.github/scripts/'+name;let t=R(q);if(t.includes('2.38.185')||t.includes('نسخه ۲٫۳۸٫۱۸۵')||t.includes('2\\.38\\.185')||t.includes('versionCode 228'))W(q,t.replaceAll('2.38.185','2.38.186').replaceAll('نسخه ۲٫۳۸٫۱۸۵','نسخه ۲٫۳۸٫۱۸۶').replaceAll('2\\.38\\.185','2\\.38\\.186').replaceAll('versionCode 228','versionCode 229'));}
 for(const f of ['README.md','BUILD_STATUS.md','PROJECT_CHECKPOINT_FA.md'])if(fs.existsSync(f))W(f,R(f).replaceAll('2.38.185','2.38.186').replaceAll('versionCode 228','versionCode 229'));
 W('PROJECT_CHECKPOINT_2026-12-09_V2.38.186.md',[
