@@ -39,11 +39,12 @@ replaceOnce('.github/scripts/smoke-test-android.sh','versionName=2.38.179','vers
 let v=read('scripts/validate-source.cjs')
   .replaceAll("versionCode 222; versionName '2.38.179'","versionCode 223; versionName '2.38.180'")
   .replaceAll("pkg.version, '2.38.179'","pkg.version, '2.38.180'")
-  .replaceAll('Khoms 2.38.179 source validation: PASS','Khoms 2.38.180 source validation: PASS');
+  .replaceAll('Khoms 2.38.179 source validation: PASS','Khoms 2.38.180 source validation: PASS')
+  .replaceAll('نسخه ۲٫۳۸٫۱۷۹','نسخه ۲٫۳۸٫۱۸۰');
 if(!v.includes('sistani-production-adapter.js')){
   const anchor="assert(html.includes('khamenei-runtime.js')";
   const i=v.indexOf(anchor);
-  if(i>=0)v=v.slice(0,i)+"assert(html.includes('sistani-selected-engine.js'), 'Sistani selected rules asset must be loaded');\nassert(html.includes('sistani-production-adapter.js'), 'Sistani production adapter asset must be loaded');\n"+v.slice(i);
+  if(i>=0)v=v.slice(0,i)+"assert(html.includes('sistani-selected-engine.js'), 'Sistani selected rules asset must be loaded');\nassert(html.includes('sistani-production-adapter.js'), 'Sistani production adapter asset must be loaded');\nassert(html.includes('window.KhomsSistaniSelectedRuntime.decide(goodwillMode,m)'), 'Sistani property decisions must use the independent selected-rule adapter');\n"+v.slice(i);
 }
 write('scripts/validate-source.cjs',v);
 for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){
