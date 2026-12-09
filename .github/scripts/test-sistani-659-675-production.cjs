@@ -41,7 +41,7 @@ assert.equal(decide({property_mode:'deferred_service_wages_671',wage_671_work_pe
 r=decide({property_mode:'multi_year_sale_rent_672_674',multi_672_type:'orchard',multi_672_property_taxed:'yes',multi_672_period:'contract_year',multi_672_contract_amount:1000,multi_672_contract_year_spent:100,multi_672_total_value_decrease:200});
 assert.equal(r.status,'review');assert.equal(r.candidateBase,700);
 r=decide({property_mode:'multi_year_sale_rent_672_674',multi_672_type:'rental_property',multi_672_property_taxed:'yes',multi_672_period:'contract_year',multi_672_contract_amount:1000,multi_672_contract_year_spent:100,multi_672_total_value_decrease:200});
-assert.equal(r.status,'taxable');assert.equal(r.base,700);
+assert.equal(r.status,'review');assert.equal(r.candidateBase,700);
 r=decide({property_mode:'multi_year_sale_rent_672_674',multi_672_type:'orchard',multi_672_property_taxed:'yes',multi_672_period:'later_year',multi_672_yearly_decrease_release:80,multi_672_actual_depreciation:40,multi_672_release_spent:10});
 assert.equal(r.status,'review');assert.equal(r.candidateIncome,30);
 r=decide({property_mode:'tenant_prepaid_rent_675',tenant_675_prepaid:'yes',tenant_675_payment_source:'current_income',tenant_675_total_rent:1000,tenant_675_total_months:12,tenant_675_remaining_months:6,tenant_675_remaining_benefit_value:500,tenant_675_hardship_exception:'no'});
