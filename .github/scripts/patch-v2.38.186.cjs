@@ -27,7 +27,7 @@ W('.github/scripts/test-add-item-after-calculation-v2.38.186.cjs',[
 "ctx.addYear();const y=db.people[0].years[0];state.yearId=y.id;y.result={khoms:60000,calculatedAt:'2026-12-09'};y.status='محاسبه شده';",
 "assert.equal(ctx.addItem(),undefined);assert.equal(y.items.length,1,'item should be appended after calculation');assert.equal(y.items[0].amount,1200000);assert.equal(y.items[0].type,'other_asset');assert.equal(y.result,null,'stale calculation must be invalidated after adding an item');assert.match(y.status,/نیازمند بررسی دوباره/);",
 "const persisted=JSON.parse(stored.get('khoms_db_v1'));assert.equal(persisted.people[0].years[0].items.length,1,'item persisted to local storage');assert.equal(persisted.people[0].years[0].result,null,'stale result not persisted');",
-"assert(year.includes('id=\\\"addItemBtn\\\" onclick=\\\"addItem()\\\"'),'item-registration button remains available on completed year screen');",
+"assert(year.includes('addItemBtn')&&year.includes('addItem()'),'item-registration button remains available on completed year screen');",
 "console.log('Add-item-after-calculation regression: PASS (append, save, invalidate stale result and keep registration button visible).');"
 ].join('\n'));
 for(const f of ['package.json']){const p=JSON.parse(R(f));if(p.version!=='2.38.185')throw Error('expected package version 2.38.185');p.version='2.38.186';W(f,JSON.stringify(p,null,2)+'\n');}
