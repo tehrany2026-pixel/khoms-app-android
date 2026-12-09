@@ -2,6 +2,7 @@
 # v2.38.186 workflow includes Sistani production routing, Persian voice and private status regressions.
 # Final checks also verify that no internal item or receipt identifiers are displayed.
 # v2.38.186 issue-674 candidate income uses the released reserve less actual use.
+# Internal Sistani rule registry remains independently versioned and is not shown in result screens.
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
