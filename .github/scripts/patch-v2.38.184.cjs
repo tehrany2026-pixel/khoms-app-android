@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs');
 const R=p=>fs.readFileSync(p,'utf8'),W=(p,s)=>fs.writeFileSync(p,s,'utf8');
-function once(s,a,b,n){const c=s.split(a).length-1;if(c===0&&s.includes(b))return s;if(c!==1)throw Error(n+': '+c);return s.replace(a,b);}
+function once(s,a,b,n){if(s.includes(b))return s;const c=s.split(a).length-1;if(c!==1)throw Error(n+': '+c);return s.replace(a,b);}
 let h=R('app/src/main/assets/index.html');
 const enhance=h.match(/function enhanceNumberInputs\(\)\{[\s\S]*?\n(?=function parsePersianSpokenNumber)/);
 if(!enhance)throw Error('enhanceNumberInputs missing');
@@ -22,7 +22,7 @@ h=h.replace(parser[0],[
 "s=s.toLowerCase().replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[ك]/g,'ک').replace(/[ي]/g,'ی').replace(/تومن|تومان|ریال|ريال|واحد|لطفا|لطفاً/g,' ').replace(/[،,]/g,' ').trim();",
 "var n=s.replace(/[٬\\s]/g,'');if(/^[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(n))return Number(n);",
 "var u={'صفر':0,'یک':1,'یه':1,'اول':1,'دو':2,'سه':3,'چهار':4,'پنج':5,'شش':6,'شیش':6,'هفت':7,'هشت':8,'نه':9,'ده':10,'یازده':11,'دوازده':12,'سیزده':13,'چهارده':14,'پانزده':15,'شانزده':16,'هفده':17,'هجده':18,'بیست':20,'سی':30,'چهل':40,'پنجاه':50,'شصت':60,'هفتاد':70,'هشتاد':80,'نود':90,'صد':100,'یکصد':100,'دویست':200,'سیصد':300,'چهارصد':400,'پانصد':500,'ششصد':600,'هفتصد':700,'هشتصد':800,'نهصد':900};",
-"var words=s.split(/[\\s‌]+/).filter(Boolean),total=0,cur=0,found=false;for(var i=0;i<words.length;i++){var w=words[i];if(w==='و')continue;if(/^\\d+(?:\\.\\d+)?$/.test(w)){cur+=Number(w);found=true;continue;}if(w==='نیم'||w==='نصف'){cur+=0.5;found=true;continue;}if(Object.prototype.hasOwnProperty.call(u,w)){cur+=u[w];found=true;continue;}var scale=w==='هزار'?1000:w==='میلیون'?1000000:w==='میلیارد'?1000000000:w==='تریلیون'?1000000000000:0;if(scale){total+=(cur||1)*scale;cur=0;found=true;continue;}return null;}return found?total+cur:null;}",
+"var words=s.split(/[\\s‌]+/).filter(Boolean),total=0,cur=0,found=false;for(var i=0;i<words.length;i++){var w=words[i];if(w==='و')continue;if(/^\\d+(?:\\.\\d+)?$/.test(w)){cur+=Number(w);found=true;continue;}if(w==='نیم'||w==='نصف'){cur+=0.5;found=true;continue;}if(Object.prototype.hasOwnProperty.call(u,w)){cur+=u[w];found=true;continue;}var scale=w==='هزار'?1000:w==='میلیون'?1000000:w==='میلیارد'?1000000000:w==='تریلیون'?1000000000000:0;if(scale){total+=(cur||1)*scale;cur=0;found=true;continue;}return null;}return found?total+cur:null;",
 "}"
 ].join('\n')+'\n');
 const cb=h.match(/window\.onKhomsSpeechResult=function\(text,error\)\{[\s\S]*?\nfunction applyPlainLanguageLabels/);
@@ -36,7 +36,7 @@ h=h.replace(cb[0],[
 h=once(h,"expenseAudits.map(function(a){return '<div class=\"item\"><b>هزینه '+esc(a.itemId)+' — '+esc(a.status)+'</b>","expenseAudits.map(function(a,i){return '<div class=\"item\"><b>هزینه شماره '+(i+1)+' — '+khomsStatusLabel(a.status)+'</b>",'hide internal IDs/status');
 h=once(h,"function renderResult(r, y) {","function khomsStatusLabel(v){return v==='review'?'نیازمند بررسی':v==='excluded'?'خارج از محاسبه':v==='taxable'?'مشمول بررسی خمس':'وضعیت ثبت‌شده';}\nfunction renderResult(r, y) {",'Persian status');
 h=h.replace(/نسخه قواعد: /g,'').replace(/\\u0646\\u0633\\u062E\\u0647 \\u0642\\u0648\\u0627\\u0639\\u062F: /g,'').replace(/snapshot/g,'سوابق ثبت‌شده');
-h=h.replace(/\.concat\(esc\(r\.ruleVersion \|\| '-'\), "<\/div><div>"\)/g,'.concat("</div><div>")');
+h=h.replace(/\.concat\(esc\(r\.ruleVersion \|\| '-'\), "<\/div><div>"\)/g,'.concat("</div><div>")');h=h.replaceAll('esc(r.ruleVersion)',"''");
 h=h.replace("'درآمد فرعی با حساب جدا یا نوع متفاوت ('+g.name+')'","'درآمد مربوط به رشته کسب: '+g.name");
 h=once(h,"    var m = Object.assign({amount:amount}, meta || {});","    var m = Object.assign({amount:amount}, meta || {});\n    if(m.__marja==='آیت‌الله سیستانی' && type==='property_asset' && typeof window!=='undefined' && window.KhomsSistaniSelectedRuntime && window.KhomsSistaniSelectedRuntime.supports(m.property_mode)) return window.KhomsSistaniSelectedRuntime.decide(m.property_mode,m);",'connect selected Sistani runtime');
 h=once(h,'var d = decisionFor(x.type, x.meta || {}, x.amount);','var d = decisionFor(x.type, Object.assign({}, x.meta || {}, {__marja:y.marja}), x.amount);','route selected marja to calculation');
