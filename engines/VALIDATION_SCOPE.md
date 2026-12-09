@@ -115,7 +115,7 @@ The official Leader.ir book explicitly distinguishes circulating and fixed capit
 ## Sistani issues 647-651 — isolated source-audited tranche (2026-12-09)
 
 - Added independent rules for inflation-related appreciation (647), trade goods bought on credit/current-year income (648), conversion of taxed funds solely to preserve value (649), same-year price rise and fall (650), and next-year price decline after year-end appreciation (651).
-- Added 20 positive, negative, boundary, and incomplete-input assertions in `engines/tests/sistani-selected.test.cjs`; prior 642-646 cases remain.
+- Added 22 positive, negative, boundary, and incomplete-input assertions in `engines/tests/sistani-selected.test.cjs`; prior 642-646 cases remain.
 - The inflation branch and issue 651's obligatory precaution do not yield an unconditional payable result. Ambiguous source amounts, dates, sale ability, or purpose return review.
 - Official issue-by-issue source extraction and decision boundaries are recorded in `MARJA_RULES_SISTANI_647_651_FA.md`.
 - **Not production-integrated:** these rules remain isolated testable functions. The annual UI ledger, full source coverage, and end-to-end reconciliation remain incomplete; do not activate or describe the Sistani engine as complete.
