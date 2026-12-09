@@ -510,6 +510,73 @@ function tradeGoodsFairValuation670(m = {}) {
   return review('طبق مسئله 670، مبنای قیمت‌گذاری، ارزش منصفانه فروش سریع و بدون هزینه عرضه و سود انتظاری است؛ تعیین خمس نهایی نیازمند تطبیق کالاهای مشمول و دفتر مؤونه است.', { issue: 670, candidateBase: surplus, valuation: 'fair_quick_sale_value_less_allowance' });
 }
 
+
+
+// Official source tranche: Sistani Comprehensive Rulings, vol. 2 (1403), issues 671-675.
+function hiredWorkAcrossYears671(m = {}) {
+  if (!money(m.total_contract_fee) || !money(m.work_value_current_year) || !money(m.work_value_total))
+    return review('مبلغ کل قرارداد و ارزش کار انجام‌شده در سال جاری و کل کار باید ثبت شود.');
+  if (Number(m.work_value_total) <= 0 || Number(m.work_value_current_year) > Number(m.work_value_total))
+    return review('ارزش کار سال جاری با کل کار قرارداد سازگار نیست.');
+  if (m.payment_received !== 'yes' && m.payment_received !== 'no')
+    return review('دریافت یا عدم دریافت اجرت باید مشخص شود.');
+  const earned = Number(m.total_contract_fee) * Number(m.work_value_current_year) / Number(m.work_value_total);
+  if (m.payment_received === 'no')
+    return review('سهم اجرت مربوط به کار انجام‌شده در سال جاری، درآمد همان سال است؛ وضعیت طلب و وصول باید در دفتر مطالبات نیز ثبت شود.', { issue: 671, candidateIncome: earned, valuation: 'pro_rata_work_performed' });
+  if (!money(m.amount_received)) return review('مبلغ دریافتی ثبت نشده است.');
+  if (Number(m.amount_received) < earned)
+    return review('مبلغ دریافتی کمتر از سهم اجرت کار انجام‌شده است؛ نحوه تخصیص دریافت‌ها باید روشن شود.');
+  return review('طبق مسئله 671، اجرت به نسبت کار انجام‌شده در هر سال به درآمد همان سال تعلق دارد؛ سهم سال جاری باید با مؤونه و دریافت‌های واقعی تطبیق شود.', { issue: 671, candidateIncome: earned, valuation: 'pro_rata_work_performed' });
+}
+
+function multiyearOrchardSale672(m = {}) {
+  if (m.orchard_status !== 'taxed_or_exempt' || m.sale_type !== 'multi_year_produce')
+    return review('این حکم مخصوص فروش چندساله محصول باغ مخمّس یا در حکم مخمّس است.');
+  if (!money(m.total_contract_price) || !money(m.orchard_depreciation_or_price_drop) || !money(m.current_year_allowance))
+    return review('کل مبلغ قرارداد، افت قیمت/استهلاک باغ و مؤونه سال باید ثبت شود.');
+  const net = Number(m.total_contract_price) - Number(m.orchard_depreciation_or_price_drop) - Number(m.current_year_allowance);
+  if (net <= 0) return excluded('پس از کسر افت قیمت/استهلاک و مؤونه سال، مازاد مثبت باقی نمانده است.');
+  return review('طبق مسئله 672، تمام ثمن قرارداد در سال فروش درآمد محسوب می‌شود؛ ابتدا افت قیمت باغ و سپس مؤونه کسر می‌شود. تخصیص افت به دوره‌های بعد و جلوگیری از کسر تکراری باید در دفتر قرارداد ثبت شود.', { issue: 672, candidateBase: net, valuation: 'contract_price_less_depreciation_and_allowance' });
+}
+
+function multiyearRentalContract673(m = {}) {
+  if (m.property_status !== 'taxed_or_exempt' || !['house','shop','orchard','farmland'].includes(m.property_type))
+    return review('این حکم مخصوص اجاره چندساله ملک مخمّس یا در حکم مخمّس است.');
+  if (!money(m.total_rent) || !money(m.property_value_drop_during_lease) || !money(m.current_year_allowance))
+    return review('کل اجاره‌بها، افت قیمت ملک در مدت اجاره و مؤونه سال باید ثبت شود.');
+  const net = Number(m.total_rent) - Number(m.property_value_drop_during_lease) - Number(m.current_year_allowance);
+  if (net <= 0) return excluded('پس از کسر افت قیمت ملک و مؤونه سال، مازاد مثبت باقی نمانده است.');
+  return review('طبق مسئله 673، کل اجاره‌بها حتی اگر اقساط در سال‌های بعد وصول شود، درآمد سال انعقاد قرارداد است؛ افت قیمت و استهلاک قابل احتساب باید فقط یک‌بار کسر شود.', { issue: 673, candidateBase: net, valuation: 'rent_contract_less_depreciation_and_allowance' });
+}
+
+function deferredDepreciationAllowance674(m = {}) {
+  if (!money(m.depreciation_allowance_remaining) || !money(m.current_year_depreciation) || !money(m.amount_spent_on_livelihood))
+    return review('مانده مبلغ کسرشده بابت افت قیمت، استهلاک سال جاری و مبلغ مصرف‌شده در مؤونه باید ثبت شود.');
+  const allowance = Number(m.depreciation_allowance_remaining);
+  const depreciation = Number(m.current_year_depreciation);
+  const spent = Number(m.amount_spent_on_livelihood);
+  if (spent > allowance) return review('مبلغ مصرف‌شده از مانده ذخیره استهلاک بیشتر است.');
+  const released = allowance - spent;
+  if (released <= 0) return excluded('تمام مبلغ ذخیره‌شده در مؤونه مصرف شده است.');
+  if (released === depreciation)
+    return excluded('طبق مسئله 674، اگر مبلغ آزادشده برابر استهلاک همان سال باشد، خمس ندارد.');
+  return review('طبق مسئله 674، بخش مصرف‌نشده ذخیره افت قیمت پس از گذشت هر سال به نسبت کاهش قیمت همان سال درآمد آن سال می‌شود؛ تطبیق مانده و استهلاک واقعی لازم است.', { issue: 674, candidateIncome: released, currentYearDepreciation: depreciation });
+}
+
+function prepaidTenantRent675(m = {}) {
+  if (m.paid_full_rent_from_current_income !== 'yes' || !money(m.remaining_lease_benefit_value))
+    return review('پرداخت کامل اجاره از درآمد بین سال و ارزش منفعت باقیمانده در سر سال باید مشخص شود.');
+  if (m.prepayment_necessary_for_dignity === 'yes')
+    return excluded('طبق استثنای مسئله 675، اگر تهیه منزل در حد شأن جز با پرداخت کامل اجاره در ابتدا ممکن نبوده و ترک آن موجب کسر شأن و تقصیر در حق خانواده باشد، خمس منفعت باقیمانده لازم نیست.');
+  if (m.prepayment_necessary_for_dignity !== 'no')
+    return review('ضرورت پرداخت یکجای اجاره برای حفظ شأن و حق خانواده باید احراز شود.');
+  if (m.remaining_lease_benefit_consumed === 'yes')
+    return excluded('منفعت باقیمانده تا سر سال خمسی باقی نمانده است.');
+  if (m.remaining_lease_benefit_consumed !== 'no')
+    return review('باقی ماندن منفعت اجاره در سر سال مشخص نیست.');
+  return taxable(Number(m.remaining_lease_benefit_value), 'طبق مسئله 675، منفعت باقیمانده اجاره‌ای که از درآمد بین سال یکجا پرداخت شده، در سر سال خمس دارد؛ مگر استثنای حفظ شأن و حق خانواده احراز شود.', { issue: 675, valuation: 'remaining_lease_benefit' });
+}
+
 module.exports = {
   goodwill642, livestock643_644, tradeAppreciation645, nonTradeAppreciation646,
   inflationAppreciation647, indebtedTradeGoods648, preserveValueConversion649,
@@ -519,5 +586,7 @@ module.exports = {
   shopRenovationAppreciation657, commercialPermitAppreciation658,
   rentalHomeConstruction659, shroudInscriptionAppreciation660, taxedAssetYields661_662,
   timberTrees663, staggeredHarvest664, orchardForProduce665, orchardHeldForSale666,
-  deadLandRights667, goldCurrencyTrader668, otherTraderBenchmark669, tradeGoodsFairValuation670
+  deadLandRights667, goldCurrencyTrader668, otherTraderBenchmark669, tradeGoodsFairValuation670,
+  hiredWorkAcrossYears671, multiyearOrchardSale672, multiyearRentalContract673,
+  deferredDepreciationAllowance674, prepaidTenantRent675
 };
