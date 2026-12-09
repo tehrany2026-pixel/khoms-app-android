@@ -151,6 +151,7 @@ assert.equal(e.multiyearRentalContract673({property_status:'not_taxed',property_
 assert.equal(e.deferredDepreciationAllowance674({depreciation_allowance_remaining:100,current_year_depreciation:40,amount_spent_on_livelihood:100}).status,'excluded');
 assert.equal(e.deferredDepreciationAllowance674({depreciation_allowance_remaining:100,current_year_depreciation:40,amount_spent_on_livelihood:60}).status,'excluded');
 assert.equal(e.deferredDepreciationAllowance674({depreciation_allowance_remaining:100,current_year_depreciation:30,amount_spent_on_livelihood:20}).status,'review');
+assert.equal(e.deferredDepreciationAllowance674({depreciation_allowance_remaining:100,current_year_depreciation:30,amount_spent_on_livelihood:20}).candidateIncome,10);
 assert.equal(e.prepaidTenantRent675({paid_full_rent_from_current_income:'yes',remaining_lease_benefit_value:500,prepayment_necessary_for_dignity:'yes'}).status,'excluded');
 assert.equal(e.prepaidTenantRent675({paid_full_rent_from_current_income:'yes',remaining_lease_benefit_value:500,prepayment_necessary_for_dignity:'no',remaining_lease_benefit_consumed:'no'}).base,500);
 assert.equal(e.prepaidTenantRent675({paid_full_rent_from_current_income:'yes',remaining_lease_benefit_value:500,prepayment_necessary_for_dignity:'no',remaining_lease_benefit_consumed:'yes'}).status,'excluded');
