@@ -48,6 +48,8 @@ for(const f of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')
  "assert.ok(profiles.filter(x=>!['sistani','khamenei','javadi'].includes(x.id)).every(x=>x.status==='not_verified'),'all other marjas remain blocked');");changed=true;}
  if(changed)write(p,lines.join(String.fromCharCode(10)));
 }
+const routingTest='.github/scripts/test-sistani-runtime-routing.cjs';
+replaceOnce(routingTest,"const calcCtx={...profileCtx,db:{people:[{id:'p1',years:[year]}]},state:{personId:'p1',yearId:'y1'},alert:m=>alerts.push(m)};","const calcCtx={...profileCtx,db:{people:[{id:'p1',years:[year]}]},state:{personId:'p1',yearId:'y1'},alert:m=>alerts.push(m),window:{KhomsKhameneiRuntime:{calculate(){alerts.push('موتور مستقل خامنه‌ای در آزمون بارگذاری نشده است.');}},KhomsJavadiAmoliRuntime:{calculate(){alerts.push('موتور مستقل جوادی آملی در آزمون بارگذاری نشده است.');}}}};");
 let sistaniCoverage='.github/scripts/test-sistani-rule-coverage-v2.38.39.cjs';let sc=read(sistaniCoverage).split(String.fromCharCode(10));
 const scGuard=sc.findIndex(line=>line.includes('html.slice(cs,ce).includes('));
 if(scGuard>=0)sc[scGuard]="assert.ok(html.slice(cs,ce).includes(\"if(selectedMarjaId==='javadi')return window.KhomsJavadiAmoliRuntime.calculate(y)\"),'Javadi runtime must be routed independently');";
