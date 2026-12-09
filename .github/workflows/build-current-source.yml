@@ -106,8 +106,9 @@ jobs:
           node .github/scripts/patch-v2.38.180.cjs
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs .github/scripts/test-property-issues-636-637-v2.38.58.cjs .github/scripts/test-sistani-rule-version-v2.38.96.cjs .github/scripts/test-sistani-659-675-production.cjs
           node .github/scripts/patch-v2.38.181.cjs
-          node .github/scripts/patch-v2.38.184.cjs
+          node .github/scripts/patch-v2.38.182.cjs
           node .github/scripts/patch-v2.38.183.cjs
+          node .github/scripts/patch-v2.38.184.cjs
           node .github/scripts/patch-v2.38.184.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
@@ -139,8 +140,9 @@ jobs:
           set -euo pipefail
           npm run verify
           node --test engines/tests/*.test.cjs
-          node .github/scripts/test-sistani-reconciliation-719-723-v2.38.184.cjs
+          node .github/scripts/test-sistani-reconciliation-719-723-v2.38.182.cjs
           node .github/scripts/test-year-start-date-picker-v2.38.183.cjs
+          node .github/scripts/test-voice-and-private-status-v2.38.184.cjs
           node .github/scripts/test-voice-and-private-status-v2.38.184.cjs
           node engines/tests/khamenei.test.cjs
           node engines/tests/khamenei-adapter.test.cjs
@@ -380,14 +382,17 @@ jobs:
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs .github/scripts/test-property-issues-636-637-v2.38.58.cjs .github/scripts/test-sistani-rule-version-v2.38.96.cjs .github/scripts/test-sistani-659-675-production.cjs
           node .github/scripts/patch-v2.38.181.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.181 source patch failed' }
-          node .github/scripts/patch-v2.38.184.cjs
+          node .github/scripts/patch-v2.38.182.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.182 source patch failed' }
           node .github/scripts/patch-v2.38.183.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.183 source patch failed' }
+          node .github/scripts/patch-v2.38.184.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.184 source patch failed' }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
           node --test engines/tests/*.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Engine unit tests failed' }
-          node .github/scripts/test-sistani-reconciliation-719-723-v2.38.184.cjs
+          node .github/scripts/test-sistani-reconciliation-719-723-v2.38.182.cjs
           node .github/scripts/test-year-start-date-picker-v2.38.183.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Sistani reconciliation 719-723 regression failed' }
           node engines/tests/khamenei.test.cjs
