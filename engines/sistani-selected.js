@@ -366,13 +366,16 @@ function taxedAssetYields661_662(m = {}) {
     return review('ارزش نماء و هزینه‌های سالانه مرتبط باید ثبت شود.');
   const net = Number(m.growth_value) - Number(m.yearly_expenses);
   if (net <= 0) return excluded('نماء پس از کسر هزینه‌های سالانه مازاد مثبت ندارد.');
+  let base = net;
   if (m.growth_sold === 'yes') {
-    if (m.proceeds_remaining_at_year_end !== 'yes' && m.proceeds_remaining_at_year_end !== 'no')
-      return review('باقی ماندن درآمد فروش نماء تا پایان سال مشخص نیست.');
-    if (m.proceeds_remaining_at_year_end === 'no')
-      return excluded('درآمد فروش نماء تا پایان سال در مؤونه مصرف شده است.');
+    if (!money(m.year_end_remaining_value))
+      return review('مقدار درآمد فروش نماء که تا پایان سال باقی مانده ثبت نشده است.');
+    const remaining = Number(m.year_end_remaining_value);
+    if (remaining > net) return review('مانده درآمد فروش نماء از ارزش نماء پس از کسر مؤونه بیشتر است.');
+    if (remaining === 0) return excluded('درآمد فروش نماء تا پایان سال در مؤونه مصرف شده است.');
+    base = remaining;
   } else if (m.growth_sold !== 'no') return review('وضعیت فروش نماء مشخص نیست.');
-  return taxable(net, 'طبق مسائل 661 و 662، نماء مال مخمّس یا در حکم مخمّس که مؤونه نیست، پس از کسر مؤونه سال در پایان سال خمس دارد.', { issue: m.issue === 662 ? 662 : 661, valuation: 'net_annual_growth' });
+  return taxable(base, 'طبق مسائل 661 و 662، نماء مال مخمّس یا در حکم مخمّس که مؤونه نیست، پس از کسر مؤونه سال در پایان سال خمس دارد.', { issue: m.issue === 662 ? 662 : 661, valuation: 'net_annual_growth' });
 }
 
 function timberTrees663(m = {}) {
