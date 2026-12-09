@@ -11,7 +11,7 @@ W('app/src/main/assets/index.html',h);
 let t=R('.github/scripts/test-rule-source-dialog-v2.38.76.cjs');
 const oldVersion="assert.ok(html.includes('نسخه ۲٫۳۸٫۷۶'),'in-app version mismatch');";
 const dynamicVersion="const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));const faVersion=pkg.version.replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]).replace(/\\./g,'٫');assert.ok(html.includes('نسخه '+faVersion),'in-app version mismatch');";
-t=once(t,oldVersion,dynamicVersion,'make rule dialog version test follow release version');
+if(t.includes(oldVersion))t=t.replace(oldVersion,dynamicVersion);else if(!t.includes('expectedInAppVersion185')&&!t.includes('faVersion'))throw Error('rule dialog version assertion missing or not dynamic');
 W('.github/scripts/test-rule-source-dialog-v2.38.76.cjs',t);
 W('.github/scripts/test-add-item-after-calculation-v2.38.186.cjs',[
 "'use strict';",
