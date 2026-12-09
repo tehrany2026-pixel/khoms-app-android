@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           node .github/scripts/patch-v2.38.179.cjs
           node .github/scripts/patch-v2.38.180.cjs
-          git checkout HEAD -- engines/sistani-selected.js engines/sistani-production-adapter.js engines/tests/sistani-selected.test.cjs engines/tests/sistani-production-adapter.test.cjs .github/scripts/test-sistani-multi-year-sale-rent-672-674-v2.38.153.cjs .github/scripts/test-property-issues-636-637-v2.38.58.cjs .github/scripts/test-sistani-rule-version-v2.38.96.cjs .github/scripts/test-sistani-659-675-production.cjs
+          git checkout HEAD -- engines/sistani-selected.js engines/sistani-production-adapter.js engines/tests/sistani-selected.test.cjs engines/tests/sistani-production-adapter.test.cjs .github/scripts/test-sistani-multi-year-sale-rent-672-674-v2.38.153.cjs .github/scripts/test-property-issues-636-637-v2.38.58.cjs .github/scripts/test-sistani-rule-version-v2.38.96.cjs .github/scripts/test-sistani-659-675-production.cjs .github/scripts/test-sistani-rental-house-659-v2.38.141.cjs
           node .github/scripts/patch-v2.38.181.cjs
           node .github/scripts/patch-v2.38.182.cjs
           node .github/scripts/patch-v2.38.183.cjs
@@ -59,7 +59,7 @@ jobs:
             package.json
             scripts/validate-source.cjs
             .github/scripts/test-sistani-rule-version-v2.38.96.cjs
-            .github/scripts/test-sistani-659-675-production.cjs
+            .github/scripts/test-sistani-659-675-production.cjs .github/scripts/test-sistani-rental-house-659-v2.38.141.cjs
             engines/
             MARJA_AUDIT_*.md
             MARJA_RULES_*.md
@@ -232,7 +232,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.179 source patch failed' }
           node .github/scripts/patch-v2.38.180.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.180 source patch failed' }
-          git checkout HEAD -- engines/sistani-selected.js engines/sistani-production-adapter.js engines/tests/sistani-selected.test.cjs engines/tests/sistani-production-adapter.test.cjs .github/scripts/test-sistani-multi-year-sale-rent-672-674-v2.38.153.cjs .github/scripts/test-property-issues-636-637-v2.38.58.cjs .github/scripts/test-sistani-rule-version-v2.38.96.cjs .github/scripts/test-sistani-659-675-production.cjs
+          git checkout HEAD -- engines/sistani-selected.js engines/sistani-production-adapter.js engines/tests/sistani-selected.test.cjs engines/tests/sistani-production-adapter.test.cjs .github/scripts/test-sistani-multi-year-sale-rent-672-674-v2.38.153.cjs .github/scripts/test-property-issues-636-637-v2.38.58.cjs .github/scripts/test-sistani-rule-version-v2.38.96.cjs .github/scripts/test-sistani-659-675-production.cjs .github/scripts/test-sistani-rental-house-659-v2.38.141.cjs
           node .github/scripts/patch-v2.38.181.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.181 source patch failed' }
           node .github/scripts/patch-v2.38.182.cjs
