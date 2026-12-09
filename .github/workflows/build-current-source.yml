@@ -396,10 +396,10 @@ jobs:
           if ($latest -notmatch '(?m)^version:\s*2\.38\.178\s*$') { throw 'Windows update metadata version mismatch' }
           if ($latest -notmatch '(?m)^path:\s*(.+)$') { throw 'Windows update metadata has no installer path' }
           $installerName = $Matches[1].Trim()
-          if ($installerName -ne 'khoms-desktop-setup-2.38.178.exe') { throw "Unexpected Windows installer name: $installerName" }
+          if ($installerName -ne 'khoms-desktop-setup-2.38.179.exe') { throw "Unexpected Windows installer name: $installerName" }
           $installer = Join-Path 'dist' $installerName
           if (!(Test-Path $installer)) { throw "Windows update metadata points to missing file: $installer" }
-          if (!(Test-Path 'dist/khoms-desktop-portable-2.38.178.exe')) { throw 'Windows portable executable is missing' }
+          if (!(Test-Path 'dist/khoms-desktop-portable-2.38.179.exe')) { throw 'Windows portable executable is missing' }
           if ($latest -notmatch '(?m)^sha512:\s*(.+)$') { throw 'Windows update metadata has no SHA-512' }
           $expectedSha = $Matches[1].Trim()
           $sha = [System.Security.Cryptography.SHA512]::Create()
