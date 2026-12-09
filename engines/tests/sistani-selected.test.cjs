@@ -62,3 +62,30 @@ assert.equal(e.delayedSalePriceFall651({trade_goods:'yes',sale_possible:'yes',he
 assert.equal(e.delayedSalePriceFall651({trade_goods:'no',purchase_source:'current_income',household_use:'no',khums_paid_for_prior_year:'no',next_year_price_fell:'yes',prior_year_end_value:180,next_year_value:150}).base,150);
 assert.equal(e.delayedSalePriceFall651({trade_goods:'no',purchase_source:'current_income',household_use:'no',khums_paid_for_prior_year:'yes',next_year_price_fell:'yes',prior_year_end_value:180,next_year_value:150}).status,'review');
 console.log('Sistani selected issues 647-651: PASS (22 assertions)');
+
+
+// Issues 652-658: gifted residences, taxed basis, construction and business premises.
+assert.equal(e.saleOfGiftedResidence652({was_household_use:'yes',gift_type:'gifted_house'}).status,'excluded');
+assert.equal(e.saleOfGiftedResidence652({was_household_use:'yes',gift_type:'gifted_purchase_money',sold_after_year:'yes',year_end_remaining:'yes',purchase_price:100,sale_price:150,inflation_component:0}).base,50);
+assert.equal(e.saleOfGiftedResidence652({was_household_use:'yes',gift_type:'gifted_purchase_money',sold_after_year:'yes',year_end_remaining:'no',purchase_price:100,sale_price:150,inflation_component:0}).status,'excluded');
+assert.equal(e.saleOfGiftedResidence652({was_household_use:'yes',gift_type:'gifted_purchase_money',sold_after_year:'yes',year_end_remaining:'yes',purchase_price:100,sale_price:150,inflation_component:10}).status,'review');
+assert.equal(e.saleOfGiftedResidence652({was_household_use:'no',gift_type:'gifted_house'}).status,'review');
+assert.equal(e.taxedValueBasis653({combinedKhumsPaid:'yes',valueAtKhumsPayment:100,currentValue:130}).additionalAppreciation,30);
+assert.equal(e.taxedValueBasis653({combinedKhumsPaid:'yes',valueAtKhumsPayment:100,currentValue:90}).additionalAppreciation,0);
+assert.equal(e.taxedValueBasis653({combinedKhumsPaid:'no',valueAtKhumsPayment:100,currentValue:130}).status,'review');
+assert.equal(e.constructionLandAppreciation654({land_source:'taxed_or_exempt',construction_for_sale:'yes',sale_after_completion:'yes',land_sold_before_completion:'no',sold_completed_units:'no'}).status,'excluded');
+assert.equal(e.constructionLandAppreciation654({land_source:'taxed_or_exempt',construction_for_sale:'yes',sale_after_completion:'yes',land_sold_before_completion:'no',sold_completed_units:'yes'}).status,'review');
+assert.equal(e.exchangedBusinessPremises655({old_shop_status:'taxed_or_exempt',old_shop_held_for_sale:'no',new_shop_business_use:'yes',direct_exchange:'yes',old_shop_value:100,new_shop_value:150,cash_difference:0}).base,50);
+assert.equal(e.exchangedBusinessPremises655({old_shop_status:'taxed_or_exempt',old_shop_held_for_sale:'no',new_shop_business_use:'yes',direct_exchange:'yes',old_shop_value:100,new_shop_value:150,cash_difference:50,cash_source:'taxed_or_exempt'}).status,'excluded');
+assert.equal(e.exchangedBusinessPremises655({old_shop_status:'taxed_or_exempt',old_shop_held_for_sale:'no',new_shop_business_use:'yes',direct_exchange:'yes',old_shop_value:100,new_shop_value:150,cash_difference:50,cash_source:'current_income'}).base,50);
+assert.equal(e.exchangedBusinessPremises655({old_shop_status:'taxed_or_exempt',old_shop_held_for_sale:'no',new_shop_business_use:'yes',direct_exchange:'yes',old_shop_value:100,new_shop_value:100,cash_difference:0}).status,'excluded');
+assert.equal(e.homeForApartmentsContractor656({old_home_household_use:'yes',land_transfer_to_contractor:'yes',transferred_land_value:200,apartment_value_at_agreement:200}).status,'excluded');
+assert.equal(e.homeForApartmentsContractor656({old_home_household_use:'yes',land_transfer_to_contractor:'yes',transferred_land_value:200,apartment_value_at_agreement:220}).status,'review');
+assert.equal(e.shopRenovationAppreciation657({shop_status:'taxed_or_exempt',shop_held_for_sale:'no',appreciation_amount:30,renovation_source:'current_income'}).base,30);
+assert.equal(e.shopRenovationAppreciation657({shop_status:'taxed_or_exempt',shop_held_for_sale:'no',appreciation_amount:30,renovation_source:'taxed_or_exempt'}).status,'excluded');
+assert.equal(e.shopRenovationAppreciation657({shop_status:'taxed_or_exempt',shop_held_for_sale:'no',appreciation_amount:30,renovation_source:'loan',loan_unpaid_at_year_end:'yes'}).status,'excluded');
+assert.equal(e.shopRenovationAppreciation657({shop_status:'taxed_or_exempt',shop_held_for_sale:'no',appreciation_amount:30,renovation_source:'loan',loan_unpaid_at_year_end:'no',loan_repayment_source:'current_income'}).base,30);
+assert.equal(e.shopRenovationAppreciation657({shop_status:'taxed_or_exempt',shop_held_for_sale:'no',appreciation_amount:30,renovation_source:'loan',loan_unpaid_at_year_end:'no',loan_repayment_source:'taxed_or_exempt'}).status,'excluded');
+assert.equal(e.commercialPermitAppreciation658({shop_status:'taxed_or_exempt',shop_held_for_sale:'no',permit_fee_source:'current_income',appreciation_amount:40}).base,40);
+assert.equal(e.commercialPermitAppreciation658({shop_status:'taxed_or_exempt',shop_held_for_sale:'no',permit_fee_source:'taxed_or_exempt',appreciation_amount:40}).status,'review');
+console.log('Sistani selected issues 652-658: PASS (23 assertions)');
