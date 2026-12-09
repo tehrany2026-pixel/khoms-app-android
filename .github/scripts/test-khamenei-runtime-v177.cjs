@@ -22,7 +22,7 @@ function env(confirmValue,saveValue=true){
 }
 const y={id:'y1',marja:'آیت‌الله خامنه‌ای',items:[{id:'i1',type:'income',amount:1000},{id:'e1',type:'expense',amount:200}]};
 let e=env(true,true),ok=runtime.calculate(y,e.context);
-assert.equal(ok,true);assert.equal(y.khameneiSourceAuditConfirmed,true);assert.equal(y.result.khums,160);assert.equal(y.result.audit.sourceAuditComplete,true);assert.equal(e.saves,2);assert.equal(e.apps,1);
+assert.equal(ok,true);assert.equal(y.khameneiSourceAuditConfirmed,true);assert.equal(y.result.khums,160);assert.equal(y.result.ruleVersion,'Khamenei-independent-2.38.178');assert.equal(y.result.audit.sourceAuditComplete,true);assert.equal(e.saves,2);assert.equal(e.apps,1);
 const cancelled={id:'y2',items:[{id:'i1',type:'income',amount:1000}]};e=env(false,true);ok=runtime.calculate(cancelled,e.context);
 assert.equal(ok,false);assert.equal(cancelled.khameneiSourceAuditConfirmed,undefined);assert.equal(cancelled.result,undefined);assert.equal(e.saves,0);
 const saveFailed={id:'y3',items:[{id:'i1',type:'income',amount:1000}]};e=env(true,false);ok=runtime.calculate(saveFailed,e.context);
@@ -32,4 +32,5 @@ assert(html.includes("window.KhomsKhameneiRuntime.calculate(y)"));
 assert(packageJson.build.files.includes('app/src/main/assets/khamenei-engine.js'));
 assert(packageJson.build.files.includes('app/src/main/assets/khamenei-adapter.js'));
 assert(packageJson.build.files.includes('app/src/main/assets/khamenei-runtime.js'));
+assert.equal(packageJson.version,'2.38.178','release metadata and engine rule version must match');
 console.log('Khamenei runtime production gate: PASS (15 assertions)');
