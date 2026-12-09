@@ -5,7 +5,7 @@
   if(root)root.KhomsJavadiAmoliRuntime=api;
 })(typeof window!=='undefined'?window:null,function(){
   function review(message,env){(env.alert||function(){ })(message);return false;}
-  function validISO(v){if(typeof v!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;const [y,m,d]=v.split('-').map(Number),dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d;}
+  function validISO(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const [y,m,d]=v.split('-').map(Number),dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d;}
   function calculate(year,env){
     const g=env||(typeof window!=='undefined'?window:{}),engine=g.KhomsJavadiAmoliEngine;
     if(!year||!engine||typeof engine.annualSurplus!=='function')return review('موتور مستقل جوادی آملی بارگذاری نشده است؛ محاسبه متوقف شد.',g);
