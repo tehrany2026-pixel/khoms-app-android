@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.180 with Sistani production adapter integration
+# Release validation trigger for v2.38.182 with Sistani production adapter integration
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
@@ -103,8 +103,12 @@ jobs:
           node .github/scripts/patch-v2.38.177.cjs
           node .github/scripts/patch-v2.38.178.cjs
           node .github/scripts/patch-v2.38.179.cjs
-          node .github/scripts/patch-v2.38.180.cjs
+          node .github/scripts/patch-v2.38.182.cjs
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs .github/scripts/test-property-issues-636-637-v2.38.58.cjs .github/scripts/test-sistani-rule-version-v2.38.96.cjs .github/scripts/test-sistani-659-675-production.cjs
+          node .github/scripts/patch-v2.38.181.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.181 source patch failed' }
+          node .github/scripts/patch-v2.38.182.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.182 source patch failed' }
       - name: Export patched source for independent engine implementation audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -134,6 +138,11 @@ jobs:
         run: |
           set -euo pipefail
           npm run verify
+          if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
+          node --test engines/tests/*.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Engine unit tests failed' }
+          node .github/scripts/test-sistani-reconciliation-719-723-v2.38.182.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Sistani reconciliation 719-723 regression failed' }
           node engines/tests/khamenei.test.cjs
           node engines/tests/khamenei-adapter.test.cjs
           node engines/tests/khamenei-fiscal-period.test.cjs
@@ -207,7 +216,7 @@ jobs:
       - name: Publish signed APK after signature check (emulator test is separate)
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.180-pre-emulator
+          name: khoms-android-release-v2.38.182-pre-emulator
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
@@ -243,13 +252,13 @@ jobs:
           tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.178.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.180
+          name: khoms-android-release-v2.38.182
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-tested-source-v2.38.180
+          name: khoms-tested-source-v2.38.182
           path: audit-source/khoms-patched-source-v2.38.178.tar.gz
           if-no-files-found: error
           retention-days: 30
@@ -367,12 +376,21 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
           node .github/scripts/patch-v2.38.178.cjs
           node .github/scripts/patch-v2.38.179.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.180 source patch failed' }
-          node .github/scripts/patch-v2.38.180.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.180 source patch failed' }
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.182 source patch failed' }
+          node .github/scripts/patch-v2.38.182.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.182 source patch failed' }
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs .github/scripts/test-property-issues-636-637-v2.38.58.cjs .github/scripts/test-sistani-rule-version-v2.38.96.cjs .github/scripts/test-sistani-659-675-production.cjs
+          node .github/scripts/patch-v2.38.181.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.181 source patch failed' }
+          node .github/scripts/patch-v2.38.182.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.182 source patch failed' }
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
           npm run verify
+          if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
+          node --test engines/tests/*.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Engine unit tests failed' }
+          node .github/scripts/test-sistani-reconciliation-719-723-v2.38.182.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Sistani reconciliation 719-723 regression failed' }
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
           node engines/tests/khamenei.test.cjs
           node engines/tests/khamenei-adapter.test.cjs
@@ -398,13 +416,13 @@ jobs:
         shell: pwsh
         run: |
           $latest = Get-Content 'dist/latest.yml' -Raw
-          if ($latest -notmatch '(?m)^version:\s*2\.38\.180\s*$') { throw 'Windows update metadata version mismatch' }
+          if ($latest -notmatch '(?m)^version:\s*2\.38\.182\s*$') { throw 'Windows update metadata version mismatch' }
           if ($latest -notmatch '(?m)^path:\s*(.+)$') { throw 'Windows update metadata has no installer path' }
           $installerName = $Matches[1].Trim()
-          if ($installerName -ne 'khoms-desktop-setup-2.38.180.exe') { throw "Unexpected Windows installer name: $installerName" }
+          if ($installerName -ne 'khoms-desktop-setup-2.38.182.exe') { throw "Unexpected Windows installer name: $installerName" }
           $installer = Join-Path 'dist' $installerName
           if (!(Test-Path $installer)) { throw "Windows update metadata points to missing file: $installer" }
-          if (!(Test-Path 'dist/khoms-desktop-portable-2.38.180.exe')) { throw 'Windows portable executable is missing' }
+          if (!(Test-Path 'dist/khoms-desktop-portable-2.38.182.exe')) { throw 'Windows portable executable is missing' }
           if ($latest -notmatch '(?m)^sha512:\s*(.+)$') { throw 'Windows update metadata has no SHA-512' }
           $expectedSha = $Matches[1].Trim()
           $sha = [System.Security.Cryptography.SHA512]::Create()
@@ -412,7 +430,7 @@ jobs:
           if ($actual -ne $expectedSha) { throw 'Windows installer SHA-512 does not match latest.yml' }
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.180
+          name: khoms-windows-v2.38.182
           path: dist/*
           if-no-files-found: error
           retention-days: 30
