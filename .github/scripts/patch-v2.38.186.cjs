@@ -14,6 +14,7 @@ const oldVersion="assert.ok(html.includes('نسخه ۲٫۳۸٫۷۶'),'in-app ver
 const dynamicVersion="const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));const faVersion=pkg.version.replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]).replace(/\\./g,'٫');assert.ok(html.includes('نسخه '+faVersion),'in-app version mismatch');";
 if(t.includes(oldVersion))t=t.replace(oldVersion,dynamicVersion);else if(!t.includes('expectedInAppVersion185')&&!t.includes('faVersion'))throw Error('rule dialog version assertion missing or not dynamic');
 W('.github/scripts/test-rule-source-dialog-v2.38.76.cjs',t);
+const voice185='.github/scripts/test-voice-and-private-status-v2.38.185.cjs';if(fs.existsSync(voice185))W('.github/scripts/test-voice-and-private-status-v2.38.186.cjs',R(voice185));
 W('.github/scripts/test-add-item-after-calculation-v2.38.186.cjs',[
 "'use strict';",
 "const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');",
