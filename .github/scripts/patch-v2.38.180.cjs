@@ -49,7 +49,8 @@ if(!v.includes('sistani-production-adapter.js')){
 write('scripts/validate-source.cjs',v);
 for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){
   const p='.github/scripts/'+name;
-  let s=read(p).replaceAll('2.38.179','2.38.180').replaceAll('2\\.38\\.179','2\\.38\\.180').replaceAll('versionCode 222','versionCode 223').replaceAll('نسخه ۲٫۳۸٫۱۷۹','نسخه ۲٫۳۸٫۱۸۰');
+  let s=read(p).replaceAll('2.38.179','2.38.180').replaceAll('2\\.38\\.179','2\\.38\\.180').replaceAll('versionCode 222','versionCode 223').replaceAll('نسخه ۲٫۳۸٫۱۷۹','نسخه ۲٫۳۸٫۱۸۰')
+    .replaceAll("issue: '636-637, 652-657', when: 'property_asset'","issue: '636-637, 642-644, 652-667, 671-675'");
   write(p,s);
 }
 console.log('Khoms v2.38.180: production adapter wired for Sistani issues 659-667 and 671-675');
