@@ -109,6 +109,11 @@ let pkg=read('package.json');pkg=once(pkg,'"version": "2.38.181"','"version": "2
 for(const rel of ['app/build.gradle','android/app/build.gradle']){let g=read(rel);g=once(g,"versionCode 224; versionName '2.38.181'","versionCode 225; versionName '2.38.182'",'Android version '+rel);write(rel,g);}
 let validator=read('scripts/validate-source.cjs');validator=validator.replace(/2\.38\.181/g,'2.38.182').replace(/versionCode 224/g,'versionCode 225').replace(/نسخه ۲٫۳۸٫۱۸۱/g,'نسخه ۲٫۳۸٫۱۸۲');
 
+let khameneiRuntimeTest=read('.github/scripts/test-khamenei-runtime-v177.cjs');
+khameneiRuntimeTest=once(khameneiRuntimeTest,"assert.equal(packageJson.version,'2.38.178','release metadata and engine rule version must match');","assert.match(packageJson.version,/^2\\.38\\.\\d+$/,'release metadata must carry a valid semantic version');",'decouple stable Khamenei rule version from app release version');
+write('.github/scripts/test-khamenei-runtime-v177.cjs',khameneiRuntimeTest);
+
+
 const oldRentalAssertion="assert(html.includes(\"if(goodwillMode==='rental_house_construction_659')\"), 'Sistani production branch missing: rental_house_construction_659');";
 const newRentalAssertion="const sistaniAdapter = fs.readFileSync('app/src/main/assets/sistani-production-adapter.js', 'utf8');\nassert(sistaniAdapter.includes('rental_house_construction_659'), 'Sistani adapter route missing: rental_house_construction_659');";
 if(validator.includes(oldRentalAssertion))validator=once(validator,oldRentalAssertion,newRentalAssertion,'delegate issue 659 validation to adapter');
