@@ -41,7 +41,7 @@ assert.equal(r.status,'review');
 r=decide({property_mode:'gold_currency_dealer_668'});
 assert.equal(r.status,'review');
 const fallbackContext={Object,Number,Math,String,Array,Set,window:{}};
-vm.runInNewContext(rulesSource+'\\n'+decisionSource+'\\nthis.decide=decisionFor;',fallbackContext);
+vm.runInNewContext(rulesSource+'\n'+decisionSource+'\nthis.decide=decisionFor;',fallbackContext);
 assert.equal(fallbackContext.decide('property_asset',{property_mode:'tenant_prepaid_rent_675'},100).status,'review');
 assert(html.includes('sistani-selected-engine.js'));
 assert(html.includes('sistani-production-adapter.js'));
