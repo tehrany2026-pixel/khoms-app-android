@@ -89,3 +89,30 @@ assert.equal(e.shopRenovationAppreciation657({shop_status:'taxed_or_exempt',shop
 assert.equal(e.commercialPermitAppreciation658({shop_status:'taxed_or_exempt',shop_held_for_sale:'no',permit_fee_source:'current_income',appreciation_amount:40}).base,40);
 assert.equal(e.commercialPermitAppreciation658({shop_status:'taxed_or_exempt',shop_held_for_sale:'no',permit_fee_source:'taxed_or_exempt',appreciation_amount:40}).status,'review');
 console.log('Sistani selected issues 652-658: PASS (23 assertions)');
+
+
+// Issues 659-666: rental construction, shroud enhancement, yields, timber and orchards.
+assert.equal(e.rentalHomeConstruction659({household_use:'no',rental_intent:'yes',land_and_materials_source:'taxed_or_exempt',depreciation_cost_from_income:20,total_project_cost:100,current_property_value:500}).status,'review');
+assert.equal(e.rentalHomeConstruction659({household_use:'yes',rental_intent:'yes'}).status,'review');
+assert.equal(e.rentalHomeConstruction659({household_use:'no',rental_intent:'yes',land_and_materials_source:'taxed_or_exempt',depreciation_cost_from_income:120,total_project_cost:100,current_property_value:500}).status,'review');
+assert.equal(e.shroudInscriptionAppreciation660({shroud_source:'taxed_or_exempt',held_for_sale:'no',household_use:'no',appreciation_amount:40,materials_source:'taxed_or_exempt'}).status,'excluded');
+assert.equal(e.shroudInscriptionAppreciation660({shroud_source:'taxed_or_exempt',held_for_sale:'no',household_use:'no',appreciation_amount:40,materials_source:'current_income'}).base,40);
+assert.equal(e.shroudInscriptionAppreciation660({shroud_source:'taxed_or_exempt',held_for_sale:'no',household_use:'no',appreciation_amount:40,materials_source:'unknown'}).status,'review');
+assert.equal(e.taxedAssetYields661_662({asset_status:'taxed_or_exempt',asset_is_household_use:'no',growth_type:'separate',growth_value:100,yearly_expenses:30,growth_sold:'no'}).base,70);
+assert.equal(e.taxedAssetYields661_662({asset_status:'taxed_or_exempt',asset_is_household_use:'no',growth_type:'attached_substantial',growth_value:100,yearly_expenses:30,growth_sold:'yes',proceeds_remaining_at_year_end:'no'}).status,'excluded');
+assert.equal(e.taxedAssetYields661_662({asset_status:'taxed_or_exempt',asset_is_household_use:'yes',growth_type:'separate',growth_value:100,yearly_expenses:30,growth_sold:'no'}).status,'review');
+assert.equal(e.taxedAssetYields661_662({asset_status:'taxed_or_exempt',asset_is_household_use:'no',growth_type:'minor_attached',growth_value:100,yearly_expenses:30,growth_sold:'no'}).status,'review');
+assert.equal(e.timberTrees663({purpose:'commercial_timber',purchase_source:'current_income',year_stage:'first',seedling_value:50,annual_growth_value:20}).base,70);
+assert.equal(e.timberTrees663({purpose:'commercial_timber',purchase_source:'current_income',year_stage:'later',seedling_value:50,annual_growth_value:20}).base,20);
+assert.equal(e.timberTrees663({purpose:'household',purchase_source:'current_income',year_stage:'first',seedling_value:50,annual_growth_value:20}).status,'review');
+assert.equal(e.staggeredHarvest664({harvest_state:'mixed',ripe_value:100,unripe_current_value:40,year_end_allowance:110}).base,30);
+assert.equal(e.staggeredHarvest664({harvest_state:'mixed',ripe_value:100,unripe_current_value:40,year_end_allowance:150}).status,'excluded');
+assert.equal(e.staggeredHarvest664({harvest_state:'mixed',ripe_value:100,unripe_current_value:'',year_end_allowance:20}).status,'review');
+assert.equal(e.orchardForProduce665({purpose:'produce_not_orchard_sale',orchard_source:'aged_unpaid',purchase_price:200,transaction_type:'debt_in_dhimma'}).base,200);
+assert.equal(e.orchardForProduce665({purpose:'produce_not_orchard_sale',orchard_source:'aged_unpaid',purchase_price:200,transaction_type:'cash'}).status,'review');
+assert.equal(e.orchardForProduce665({purpose:'produce_not_orchard_sale',orchard_source:'current_income',current_orchard_value:500,establishment_costs:100}).base,400);
+assert.equal(e.orchardForProduce665({purpose:'sell_orchard_itself',orchard_source:'current_income'}).status,'review');
+assert.equal(e.orchardHeldForSale666({purpose:'sell_orchard_itself',original_taxable_base:100,current_value:150,annual_growth_value:20,sale_possible:'yes',khums_paid_on_original:'yes'}).base,70);
+assert.equal(e.orchardHeldForSale666({purpose:'sell_orchard_itself',original_taxable_base:100,current_value:150,annual_growth_value:20,sale_possible:'no',khums_paid_on_original:'yes'}).status,'review');
+assert.equal(e.orchardHeldForSale666({purpose:'sell_orchard_itself',original_taxable_base:100,current_value:150,annual_growth_value:20,sale_possible:'yes',khums_paid_on_original:'no'}).status,'review');
+console.log('Sistani selected issues 659-666: PASS (23 assertions)');
