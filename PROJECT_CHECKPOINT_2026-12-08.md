@@ -220,3 +220,12 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Added Persian source audit `MARJA_RULES_SISTANI_671_675_FA.md`.
 - Corrected issue 674 candidate income: only current-year depreciation not consumed in current-year livelihood is a candidate; cases requiring depreciation/contract reconciliation remain review-gated.
 - New functions remain isolated and not connected to the production annual ledger. Next: verify CI, continue official issues after 675, and reconcile production ledger mappings.
+
+
+## Continuation checkpoint — 2026-12-09, Sistani issues 676-678
+
+- Official source audit continued at issues 676-678, Comprehensive Rulings vol. 2 (1403), official page 6381.
+- Added selected functions to `engines/sistani-selected.js` and 13 regression assertions to `engines/tests/sistani-selected.test.cjs`.
+- Added Persian source audit `MARJA_RULES_SISTANI_676_678_FA.md`.
+- Bank investment principal points to business-capital issue 640; realized/advance profits and non-agency withdrawals have separate gates. Private-bank consent/ownership remains unresolved review.
+- New functions remain isolated, not connected to the production annual ledger. Next: verify CI, continue official rulings, and map each input to production records before activation.
