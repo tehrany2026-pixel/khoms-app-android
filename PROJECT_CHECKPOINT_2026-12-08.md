@@ -184,3 +184,12 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Added the Persian source/rule audit `MARJA_RULES_SISTANI_647_651_FA.md` and updated `engines/VALIDATION_SCOPE.md`.
 - Changes are isolated rule-engine work only. The new rules are not yet wired to the production annual ledger/UI; no claim of complete Sistani coverage or final all-marja calculation is made.
 - Next: verify the automatically triggered Android/Windows CI for these exact commits; then continue official issue extraction after 651 and separately audit production ledger mappings before any activation.
+
+
+## Continuation checkpoint — 2026-12-09, Sistani issues 652-658
+
+- Continued the official issue-by-issue audit after issue 651 using the Sistani Comprehensive Rulings, volume 2 (1403), official pages 6362-6368.
+- Added isolated rule functions for issues 652-658 and 23 regression assertions; all changes are in `engines/sistani-selected.js` and `engines/tests/sistani-selected.test.cjs`.
+- Added Persian source audit `MARJA_RULES_SISTANI_652_658_FA.md`; audit source is included by the existing `MARJA_RULES_*.md` CI artifact glob.
+- These rules remain isolated and not connected to the production annual calculator. Cases that require sale-year ledger allocation, unresolved contractual facts, or unsupported valuation remain review-gated.
+- Next: verify CI for the latest engine/test commits; then continue issue extraction after 658 and separately map these rule paths to the actual production item schema before activation.
