@@ -79,3 +79,34 @@ This directory contains independent rule implementations and tests. Production a
 - **Imam Khomeini:** two selected branches with 10 assertions; isolated from production UI and annual ledger.
 - **Seyyed Sadegh Shirazi, Behjat, Fazel Lankarani and Makarem Shirazi:** no complete independently audited and tested engine is available.
 - Passing CI, APK installation and desktop packaging verifies the build pipeline, not jurisprudential completeness. The overall all-marja release remains blocked until every requested marja meets the source, mapping, boundary-test and end-to-end criteria.
+
+## Production routing audit — 2026-12-09 (tested source v2.38.177)
+
+The production app is not in the same state as the original note above. Current verified routing is:
+
+| Marja | Production status | Actual route | Safe interpretation |
+|---|---|---|---|
+| Ayatollah Sistani | `verified_partial` | Existing Sistani decision registry, income ledger and guarded special-item handlers | Partial coverage only; the complete risalah is not yet proven issue-by-issue. Review flags block definitive payment when unresolved. |
+| Ayatollah Khamenei | `limited_verified` | `KhomsKhameneiRuntime` → `KhomsKhameneiAdapter` → `KhomsKhameneiEngine` | A narrow annual-income route only: one matured regular-income period, with supported and qualified expenses. Explicit source-scope confirmation is required. Any unsupported item, unclassified income pattern, multiple-business case, invalid date, or unresolved expense blocks the calculation. |
+| Javadi Amoli | `not_verified` | Selected-rule module in `engines/javadi-amoli.js`; no production calculation route | Unit-tested selected rules are not a complete engine and must not be described as active. |
+| Imam Khomeini | `not_verified` | Selected-rule module in `engines/imam-khomeini.js`; no production calculation route | Unit-tested selected rules are not a complete engine and must not be described as active. |
+| Sadeq Shirazi | `not_verified` | Source audit only; no complete production rule module | Keep distinct from Makarem Shirazi. |
+| Bahjat and remaining listed marjas | `not_verified` | Profile/source records only | No automatic result may be emitted. |
+
+The earlier sentence saying the Khamenei module is “deliberately not wired into the production UI” is obsolete. It is wired through the independent runtime, but only for the narrow scope above. This correction does **not** upgrade its coverage status.
+
+### Required guard invariants
+
+- Only `sistani` and `khamenei` may expose a calculation action in this build.
+- Khamenei must route to `KhomsKhameneiRuntime` before the Sistani calculation code; it must never call `RULES.sistani`.
+- All other profiles must stop before the Sistani rule registry and must not reuse another marja's rulings.
+- Khamenei adapter must reject all item types except its explicitly mapped income and expense types until their own source-to-form mappings and tests are completed.
+- A user confirmation is not a substitute for missing input mappings: unsupported items still force `review`.
+
+A new regression guard, `.github/scripts/test-marja-activation-safety-v2.38.178.cjs`, checks profile statuses, route isolation, source-audit confirmation, and fail-closed handling of debt and trade-asset records. It runs automatically in the workflow's `test-*.cjs` loop.
+
+### Source basis for Khamenei's distinct capital rules
+
+The official Leader.ir book explicitly distinguishes circulating and fixed capital, the first year-end valuation, real appreciation after inflation, sale timing, installment-purchased capital, and the livelihood-sufficiency exception. These are not safely represented by a generic annual-income formula. See the official book sections on capital and capital goods, especially questions 178–184, 237–260, and 282–313: https://www.leader.ir/fa/book/215/احکام-خمس .
+
+**Result:** the routing guard is now regression-protected; the app is still not an all-marja final release. The next substantive implementation work remains source-to-form mapping and independently tested adapter branches, beginning with the outstanding Sistani coverage and Khamenei capital/receivable/debt ledgers.
