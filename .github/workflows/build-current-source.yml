@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.178 with selected Sistani production parity
+# Release validation trigger for v2.38.179 with Sistani reconciliation 719-723 coverage
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
@@ -237,7 +237,7 @@ jobs:
       - name: Package exact tested source
         run: |
           mkdir -p audit-source
-          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.178.tar.gz .
+          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.179.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
           name: khoms-android-release-v2.38.179
@@ -247,7 +247,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: khoms-tested-source-v2.38.179
-          path: audit-source/khoms-patched-source-v2.38.178.tar.gz
+          path: audit-source/khoms-patched-source-v2.38.179.tar.gz
           if-no-files-found: error
           retention-days: 30
   windows:
