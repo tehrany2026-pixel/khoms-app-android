@@ -3,8 +3,9 @@ const fs=require('node:fs');
 const R=p=>fs.readFileSync(p,'utf8'),W=(p,s)=>fs.writeFileSync(p,s,'utf8');
 function once(s,a,b,label){const n=s.split(a).length-1;if(n===0&&s.includes(b))return s;if(n<1)throw Error(label+': missing anchor');return s.replaceAll(a,b);}
 let h=R('app/src/main/assets/index.html');
-h=once(h,'سوابق ثبت‌شدهChanged','recordsChanged','repair renderResult identifier');
+if(h.includes('سوابق ثبت‌شدهChanged'))h=h.replaceAll('سوابق ثبت‌شدهChanged','recordsChanged');else if(h.includes('snapshotChanged'))h=h.replaceAll('snapshotChanged','recordsChanged');else if(!h.includes('recordsChanged'))throw Error('renderResult change-tracking identifier missing');
 if(h.includes('ثبت‌شدهChanged'))throw Error('invalid identifier fragment remains');
+h=h.replaceAll('نسخه ۲٫۳۸٫۱۸۴','نسخه ۲٫۳۸٫۱۸۵');
 W('app/src/main/assets/index.html',h);
 const p=JSON.parse(R('package.json'));
 if(p.version!=='2.38.184')throw Error('expected package version 2.38.184, got '+p.version);
