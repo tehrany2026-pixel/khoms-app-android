@@ -138,3 +138,20 @@ assert.equal(e.tradeGoodsFairValuation670({owner_type:'merchant',fair_quick_sale
 assert.equal(e.tradeGoodsFairValuation670({owner_type:'merchant',fair_quick_sale_value:110,expected_retail_value:120,year_end_allowance:20,valuation_method:'fair_quick_sale',bulk_valuation:'yes',expert_needed:'yes',trusted_expert_confirmed:'no'}).status,'review');
 assert.equal(e.tradeGoodsFairValuation670({owner_type:'non_merchant',fair_quick_sale_value:110,expected_retail_value:120,year_end_allowance:120,valuation_method:'fair_quick_sale',bulk_valuation:'yes',expert_needed:'no'}).status,'excluded');
 console.log('Sistani selected issues 667-670: PASS (17 assertions)');
+
+
+// Issues 671-675: work performed by year, multiyear sales/rent, depreciation and prepaid rent.
+assert.equal(e.hiredWorkAcrossYears671({total_contract_fee:1000,work_value_current_year:40,work_value_total:100,payment_received:'no'}).status,'review');
+assert.equal(e.hiredWorkAcrossYears671({total_contract_fee:1000,work_value_current_year:40,work_value_total:100,payment_received:'yes',amount_received:500}).candidateIncome,400);
+assert.equal(e.hiredWorkAcrossYears671({total_contract_fee:1000,work_value_current_year:120,work_value_total:100,payment_received:'yes',amount_received:1200}).status,'review');
+assert.equal(e.multiyearOrchardSale672({orchard_status:'taxed_or_exempt',sale_type:'multi_year_produce',total_contract_price:1000,orchard_depreciation_or_price_drop:200,current_year_allowance:300}).candidateBase,500);
+assert.equal(e.multiyearOrchardSale672({orchard_status:'taxed_or_exempt',sale_type:'multi_year_produce',total_contract_price:1000,orchard_depreciation_or_price_drop:700,current_year_allowance:400}).status,'excluded');
+assert.equal(e.multiyearRentalContract673({property_status:'taxed_or_exempt',property_type:'house',total_rent:1200,property_value_drop_during_lease:200,current_year_allowance:300}).candidateBase,700);
+assert.equal(e.multiyearRentalContract673({property_status:'not_taxed',property_type:'house',total_rent:1200,property_value_drop_during_lease:200,current_year_allowance:300}).status,'review');
+assert.equal(e.deferredDepreciationAllowance674({depreciation_allowance_remaining:100,current_year_depreciation:40,amount_spent_on_livelihood:100}).status,'excluded');
+assert.equal(e.deferredDepreciationAllowance674({depreciation_allowance_remaining:100,current_year_depreciation:40,amount_spent_on_livelihood:60}).status,'excluded');
+assert.equal(e.deferredDepreciationAllowance674({depreciation_allowance_remaining:100,current_year_depreciation:30,amount_spent_on_livelihood:20}).status,'review');
+assert.equal(e.prepaidTenantRent675({paid_full_rent_from_current_income:'yes',remaining_lease_benefit_value:500,prepayment_necessary_for_dignity:'yes'}).status,'excluded');
+assert.equal(e.prepaidTenantRent675({paid_full_rent_from_current_income:'yes',remaining_lease_benefit_value:500,prepayment_necessary_for_dignity:'no',remaining_lease_benefit_consumed:'no'}).base,500);
+assert.equal(e.prepaidTenantRent675({paid_full_rent_from_current_income:'yes',remaining_lease_benefit_value:500,prepayment_necessary_for_dignity:'no',remaining_lease_benefit_consumed:'yes'}).status,'excluded');
+console.log('Sistani selected issues 671-675: PASS (13 assertions)');
