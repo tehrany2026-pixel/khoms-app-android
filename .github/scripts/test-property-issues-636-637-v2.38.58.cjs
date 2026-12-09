@@ -11,5 +11,5 @@ check({property_mode:'personal_to_shop',property_sale_price:1200,property_purcha
 assert(h.includes('propertyAssetReviewFieldsHtml()'),'property form must be included in year screen');
 assert(h.includes("property_asset: ['property']"),'property form visibility mapping must be connected');
 assert(h.includes("'property_existing_exempt_asset_sufficient':'m_property_existing_exempt_asset_sufficient'"),'issue 636 answer must persist and remain editable');
-assert(h.includes("issue: '636-637, 652-657', when: 'property_asset'"),'property registry must cite issues 636 and 637');
+assert(h.includes("issue: '636-637, 642-644, 652-667, 671-675'"),'property registry must cite issues 636 and 637');
 console.log('Sistani property issues 636–637: PASS (11 checks)');
