@@ -715,7 +715,7 @@ function corporateShareProfit683(m = {}) {
   return review('وضعیت سود دریافت‌شده، قطعی ولی غیرقابل دریافت، سود انباشته یا علی‌الحساب مشخص نیست.');
 }
 
-const api = {
+const sistaniSelectedRulesApi = {
   goodwill642, livestock643_644, tradeAppreciation645, nonTradeAppreciation646,
   inflationAppreciation647, indebtedTradeGoods648, preserveValueConversion649,
   priceRiseThenFallSameYear650, delayedSalePriceFall651,
@@ -731,5 +731,5 @@ const api = {
   corporateShareholderAuthorization679, sharesBoughtWithTaxedFunds680_681,
   sharesBoughtWithCurrentIncome682, corporateShareProfit683
 };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-if (typeof window !== 'undefined') window.KhomsSistaniSelectedRules = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = sistaniSelectedRulesApi;
+if (typeof window !== 'undefined') window.KhomsSistaniSelectedRules = sistaniSelectedRulesApi;
