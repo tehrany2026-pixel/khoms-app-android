@@ -202,3 +202,12 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Added Persian audit `MARJA_RULES_SISTANI_659_666_FA.md`.
 - Conservative boundaries: issue 659's proportional cost basis and issue 665's realized gain above the taxed basis remain review-gated. All selected rules remain isolated, not connected to the production annual ledger.
 - Next: verify CI for these exact commits; continue official Sistani rulings after 666, then audit production data mappings and integration before enabling any additional branch.
+
+
+## Continuation checkpoint — 2026-12-09, Sistani issues 667-670
+
+- Official source audit continued at issues 667-670, Comprehensive Rulings vol. 2 (1403), official pages 6375-6378.
+- Added selected functions to `engines/sistani-selected.js` and 17 regression assertions to `engines/tests/sistani-selected.test.cjs`.
+- Added Persian source audit `MARJA_RULES_SISTANI_667_670_FA.md`.
+- The new selected branches are isolated, not wired to the production annual ledger. Incomplete accounting method selection, expenses, legal conversion to benchmark, and expert valuation remain fail-closed/review.
+- Next: verify CI for these exact changes, then continue official source extraction after 670 and audit integration of the selected rules with the production item schema.
