@@ -78,4 +78,18 @@ W('PROJECT_CHECKPOINT_2026-12-09_V2.38.186.md',[
 '- Do not call this release final until Android and Windows validation, signed APK, emulator launch, and installer checks all pass.',
 '- Existing marja engines remain subject to their own audited scope; no claim of full all-marja fiqh coverage is made by this patch.'
 ].join('\n')+'\n');
+W('.github/scripts/test-release-version-v2.38.104.cjs',[
+"'use strict';",
+"const fs=require('node:fs'),assert=require('node:assert/strict');",
+"const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));",
+"for(const path of ['android/app/build.gradle','app/build.gradle'])assert(fs.readFileSync(path,'utf8').includes(\"versionName '\"+pkg.version+\"'\"),path+' must carry the package release version');",
+"assert(fs.readFileSync('scripts/validate-source.cjs','utf8').includes(\"versionName '\"+pkg.version+\"'\"));",
+"const smoke=fs.readFileSync('.github/scripts/smoke-test-android.sh','utf8');",
+"assert(smoke.includes('CURRENT_VERSION=\"'+pkg.version+'\"'),'Android smoke test must check the current release version');",
+"assert(smoke.includes('PREVIOUS_VERSION='),'Android upgrade test must verify a previous installation');",
+"const workflow=fs.readFileSync('.github/workflows/build-current-source.yml','utf8');",
+"assert(workflow.includes('run-id: 47738906369'),'upgrade test must download a known previous release');",
+"assert(workflow.includes('khoms-android-release-v2.38.87'),'upgrade test previous artifact must remain pinned');",
+"console.log('Release metadata regression: PASS (package, Android Gradle, validation and dynamic upgrade smoke test)');"
+].join('\n'));
 console.log('Applied v2.38.186 item registration hardening, post-calculation regression, dynamic version test and release metadata.');
