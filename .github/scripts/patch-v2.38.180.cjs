@@ -61,6 +61,7 @@ for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test
 const goodwillTest='.github/scripts/test-sistani-goodwill-642-v2.38.127.cjs';
 let goodwillSource=read(goodwillTest)
   .replaceAll("issue: '636-637, 642, 652-657'","issue: '636-637, 642-644, 652-667, 671-675'")
-  .replaceAll('26576/6354/','26576/6355/');
+  .replaceAll('26576/6354/','26576/6355/')
+  .replaceAll("issue: '636-637, 642-644, 652-657'","issue: '636-637, 642-644, 652-667, 671-675'");
 write(goodwillTest,goodwillSource);
 console.log('Khoms v2.38.180: audited Sistani property rules 659-667 and 671-675 remain on the existing production decision path');
