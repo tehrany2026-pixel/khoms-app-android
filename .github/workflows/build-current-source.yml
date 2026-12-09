@@ -102,7 +102,7 @@ jobs:
           node .github/scripts/patch-v2.38.176.cjs
           node .github/scripts/patch-v2.38.177.cjs
           node .github/scripts/patch-v2.38.178.cjs
-          node .github/scripts/patch-v2.38.180.cjs
+          node .github/scripts/patch-v2.38.179.cjs
           node .github/scripts/patch-v2.38.180.cjs
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs .github/scripts/test-property-issues-636-637-v2.38.58.cjs .github/scripts/test-sistani-rule-version-v2.38.96.cjs .github/scripts/test-sistani-659-675-production.cjs
       - name: Export patched source for independent engine implementation audit
@@ -366,7 +366,7 @@ jobs:
           node .github/scripts/patch-v2.38.177.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
           node .github/scripts/patch-v2.38.178.cjs
-          node .github/scripts/patch-v2.38.180.cjs
+          node .github/scripts/patch-v2.38.179.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.180 source patch failed' }
           node .github/scripts/patch-v2.38.180.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.180 source patch failed' }
