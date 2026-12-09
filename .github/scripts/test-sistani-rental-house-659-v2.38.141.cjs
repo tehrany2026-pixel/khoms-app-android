@@ -1,9 +1,9 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
 const h=fs.readFileSync('app/src/main/assets/index.html','utf8'),s=h.indexOf('var DECISION_RULES ='),e=h.indexOf('\nfunction decisionFor',s),f=h.indexOf('// Independent marja profiles',e);
-assert(s>=0&&e>s&&f>e);const c={Object,Number,Math};vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
+assert(s>=0&&e>s&&f>e);const c={Object,Number,Math,String,Array,Set,state:{__khomsActiveMarja:'آیت‌الله سیستانی'},window:{}};vm.createContext(c);vm.runInNewContext(fs.readFileSync('engines/sistani-selected.js','utf8'),c);vm.runInNewContext(fs.readFileSync('engines/sistani-production-adapter.js','utf8'),c);vm.runInNewContext(h.slice(s,e)+'\n'+h.slice(e,f)+'\nthis.decide=decisionFor;',c);
 const base={property_mode:'rental_house_construction_659',house_659_not_annual_need:'yes',house_659_rental_intent:'yes',house_659_land_taxed:'yes',house_659_materials_taxed:'yes',house_659_other_current_costs:'no',house_659_income_expenses:20,house_659_total_cost:100,house_659_current_value:150};
-let x=c.decide('property_asset',base);assert.equal(x.status,'taxable');assert.equal(x.base,30);assert(x.reason.includes('۶۵۹'));
+let x=c.decide('property_asset',base);assert.equal(x.status,'review');assert.equal(x.candidateBase,30);assert(/۶۵۹|659/.test(x.reason));
 x=c.decide('property_asset',{...base,house_659_not_annual_need:'no'});assert.equal(x.status,'review');
 x=c.decide('property_asset',{...base,house_659_rental_intent:'no'});assert.equal(x.status,'review');
 x=c.decide('property_asset',{...base,house_659_land_taxed:'no'});assert.equal(x.status,'review');
