@@ -156,7 +156,7 @@
         remaining_lease_benefit_consumed:'no'
       });
     }
-    if(['gold_currency_dealer_668','other_trade_capital_benchmark_669','inventory_valuation_670'].includes(mode))
+    if(['gold_currency_dealer_668','other_trade_capital_benchmark_669','inventory_valuation_670','bank_investment_676_678','stock_tax_679_683'].includes(mode))
       return review('این مورد در نوع قلم مستقل خودش ثبت شود: طلافروش/ارزفروش، سرمایه کسب با معیار طلا/ارز، یا مال‌التجاره و قیمت‌گذاری؛ از مسیر ملک استفاده نشود.');
     return review('این حالت در موتور مستقل منتخب سیستانی نگاشت نشده است؛ محاسبه قطعی متوقف شد.');
   }
@@ -165,7 +165,7 @@
     'commercial_timber_trees_663','mixed_maturity_crops_664','orchard_for_fruit_665',
     'orchard_as_trade_asset_666','barren_land_tahjir_667','deferred_service_wages_671',
     'multi_year_sale_rent_672_674','tenant_prepaid_rent_675','gold_currency_dealer_668',
-    'other_trade_capital_benchmark_669','inventory_valuation_670'
+    'other_trade_capital_benchmark_669','inventory_valuation_670','bank_investment_676_678','stock_tax_679_683'
   ].includes(mode);}
   return {supports,decide};
 });
