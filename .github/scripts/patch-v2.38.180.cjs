@@ -14,7 +14,7 @@ replaceOnce(html,
   '<script src="javadi-amoli-runtime.js"></script><script>',
   '<script src="javadi-amoli-runtime.js"></script><script src="sistani-selected-engine.js"></script><script src="sistani-production-adapter.js"></script><script>');
 let decisionHtml=read(html);
-const decisionOld=/property_asset: \\{ title: '[^']*', issue: '642, 652-657'/;
+const decisionOld=/property_asset: \{ title: '[^']*', issue: '642, 652-657'/;
 const decisionNew="property_asset: { title: 'ملک، مغازه، سرقفلی، باغ و ساخت‌وساز؛ قواعد منتخب', issue: '642, 652-667, 671-675'";
 if(!decisionHtml.includes(decisionNew)){
   if(!decisionOld.test(decisionHtml))throw new Error('property_asset decision metadata anchor missing');
