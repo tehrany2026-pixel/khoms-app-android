@@ -389,7 +389,7 @@ jobs:
         shell: pwsh
         run: |
           $latest = Get-Content 'dist/latest.yml' -Raw
-          if ($latest -notmatch '(?m)^version:\s*2\.38\.177\s*$') { throw 'Windows update metadata version mismatch' }
+          if ($latest -notmatch '(?m)^version:\s*2\.38\.178\s*$') { throw 'Windows update metadata version mismatch' }
           if ($latest -notmatch '(?m)^path:\s*(.+)$') { throw 'Windows update metadata has no installer path' }
           $installerName = $Matches[1].Trim()
           if ($installerName -ne 'khoms-desktop-setup-2.38.178.exe') { throw "Unexpected Windows installer name: $installerName" }
