@@ -6,7 +6,7 @@ function env(overrides={}){const e={KhomsJavadiAmoliEngine:engine,todayISO:'2026
 function year(items){return {marja:'آیت‌الله جوادی آملی',fiscalProfile:'employed',calendar:'میلادی',startISO:'2024-01-01',items};}
 const income={id:'i1',type:'income',amount:1000,incomeKind:'business',incomeOwnedDateISO:'2024-02-01'};
 const expense={id:'e1',type:'expense',amount:200,meta:{expense_category:'annual_consumable',expense_funding_source:'current_income',expense_use_status:'yes',expense_lawful:'yes',expense_within_shan:'yes',expense_date:'2024-06-01'}};
-let y=year([income,expense]),g=env();assert.equal(runtime.calculate(y,g),true);assert.equal(y.result.base,800);assert.equal(y.result.khums,160);assert.equal(y.result.marjaId,'javadi');assert.equal(y.result.audit.fullMarjaCoverage,false);assert.equal(y.result.audit.paymentBlocked,false);assert.equal(g.alerts.length,0);
+let y=year([income,expense]),g=env();assert.equal(runtime.calculate(y,g),true);assert.equal(y.result.base,800);assert.equal(y.result.khums,160);assert.equal(y.result.marjaId,'javadi');assert.equal(y.result.audit.fullMarjaCoverage,false);assert.equal(y.result.audit.paymentBlocked,true);assert.equal(y.result.audit.preliminaryIncomePeriod,true);assert.equal(y.result.audit.unresolvedReviewCount,1);assert.equal(g.alerts.length,0);
 y=year([income,{id:'d',type:'debt',amount:100}]);g=env();assert.equal(runtime.calculate(y,g),false);assert.equal(y.result,undefined);assert.match(g.alerts[0],/بدهی/);
 y=year([{...income,incomeKind:'occasional'}]);g=env();assert.equal(runtime.calculate(y,g),false);assert.match(g.alerts[0],/اتفاقی/);
 y=year([income,{...expense,meta:{...expense.meta,expense_within_shan:'no'}}]);g=env();assert.equal(runtime.calculate(y,g),false);assert.match(g.alerts[0],/تناسب/);
