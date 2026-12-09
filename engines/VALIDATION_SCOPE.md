@@ -1,6 +1,6 @@
 # Engine validation scope
 
-This directory contains independent rule implementations and tests. The production Android/desktop calculator must not activate a marja engine until its source matrix, input mapping, annual-period ledger, special cases, and integration tests are complete. Current Khamenei module covers only annual income/eligible expense/debt windows and limited circulating/fixed capital branches; it is deliberately not wired into the production UI.
+This directory contains independent rule implementations and tests. Production activation is permitted only for an explicitly bounded, source-audited path; it must not be represented as complete marja coverage. As of 2026-12-09, the Khamenei engine has a narrow production runtime for one matured regular-income period and qualified current-income expenses. Unsupported ledgers and income patterns remain fail-closed. Sistani's selected rules and the Javadi Amoli and Imam Khomeini modules remain partly isolated and do not establish complete coverage.
 
 
 ## Sistani issues 717-718 — isolated test tranche
@@ -69,3 +69,13 @@ This directory contains independent rule implementations and tests. The producti
 - Added `imam-khomeini.js` with conservative handling of the official cited durable-asset exit-from-household-use rule and a review-only path for legitimate goodwill where valuation basis is not established.
 - Added 10 unit assertions in `tests/imam-khomeini.test.cjs`; both Android and Windows validation workflows execute the suite.
 - The module is not integrated into the production UI or annual ledger. It is not a complete Imam Khomeini engine; full Tahrir al-Wasilah khums chapter extraction and source reconciliation remain release blockers.
+
+
+## Verified project boundary — 2026-12-09
+
+- **Khamenei:** the limited runtime is connected to the production Android/desktop calculator. It accepts only one matured regular-income period (daily business or periodic income), with narrowly qualified current-year expenses and explicit user confirmation. It is not a complete Khamenei engine; unsupported debts, assets, receivables, family funds, multiple businesses, occasional income, agriculture and cheque patterns must remain blocked.
+- **Sistani:** selected production paths exist, while additional selected rules (including 642–646 and 717–718) are isolated modules. Full issue-by-issue coverage, complete input mapping and end-to-end annual-ledger reconciliation remain unfinished.
+- **Javadi Amoli:** eight selected branches with 24 assertions; isolated from production UI and annual ledger.
+- **Imam Khomeini:** two selected branches with 10 assertions; isolated from production UI and annual ledger.
+- **Seyyed Sadegh Shirazi, Behjat, Fazel Lankarani and Makarem Shirazi:** no complete independently audited and tested engine is available.
+- Passing CI, APK installation and desktop packaging verifies the build pipeline, not jurisprudential completeness. The overall all-marja release remains blocked until every requested marja meets the source, mapping, boundary-test and end-to-end criteria.
