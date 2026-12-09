@@ -20,8 +20,8 @@ replaceOnce(html,
   "property_asset: { title: 'ملک، خانه، مغازه، سرقفلی و ساخت‌وساز؛ ترقی قیمت', issue: '642, 652-657'",
   "property_asset: { title: 'ملک، مغازه، سرقفلی، باغ و ساخت‌وساز؛ قواعد منتخب', issue: '642, 652-667, 671-675'");
 replaceOnce(html,
-  "issue: '636-637, 642-644, 652-657', when: 'property_asset'",
-  "issue: '636-637, 642-644, 652-667, 671-675', when: 'property_asset'");
+  "issue: '636-637, 642-644, 652-657', related_source: 'https://www.sistani.org/persian/book/26576/6355/', when: 'property_asset'",
+  "issue: '636-637, 642-644, 652-667, 671-675', related_source: 'https://www.sistani.org/persian/book/26576/6355/', when: 'property_asset'");
 replaceOnce(html,
   'ملک، خانه، مغازه، سرقفلی و تبدیل مؤونه ـ مسائل ۶۳۶، ۶۳۷، ۶۴۲ و ۶۵۲ تا ۶۵۷',
   'ملک، خانه، مغازه، سرقفلی، باغ و تبدیل مؤونه ـ مسائل ۶۳۶، ۶۳۷، ۶۴۲، ۶۵۲ تا ۶۶۷ و ۶۷۱ تا ۶۷۵');
