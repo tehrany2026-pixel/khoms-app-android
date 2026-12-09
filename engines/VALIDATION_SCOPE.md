@@ -175,3 +175,11 @@ The official Leader.ir book explicitly distinguishes circulating and fixed capit
 - The additional selected helper functions for 667-670 and 676-683 are supplementary isolated test references; they are not the production calculation path for those overlapping issues.
 - The new selected functions for 659-666 and 671-675 are **not production-wired**. Production UI fields, persisted metadata, registry mapping, and end-to-end calculator tests still need to be added for those gaps.
 - All selected standalone engine tests in the latest CI audit artifact passed locally; full-source validation passed in CI. The audit artifact does not include Gradle files, so it is not sufficient for a standalone full project build.
+
+
+## v2.38.180 production parity clarification (2026-12-09)
+
+- The actual application already contains production branches in `DECISION_RULES.property_asset` for issues 659-667 and 671-675. Version 2.38.180 preserves those existing rules; it does **not** inject or load the experimental `sistani-production-adapter.js`.
+- The v2.38.180 patch expands the property rule registry and visible coverage label to include issues 652-667 and 671-675, and adds a 21-decision end-to-end regression suite against the actual production `decisionFor('property_asset', meta)` path, including UI metadata persistence and source registry guards.
+- Existing separate production item types for 668-670 and 676-683 remain unchanged.
+- `engines/sistani-selected.js` remains an independent auditable/testable rule reference. `engines/sistani-production-adapter.js` is experimental and is not included in Android or Windows app assets.
