@@ -210,8 +210,126 @@ function delayedSalePriceFall651(m = {}) {
   return taxable(Number(m.next_year_value), 'طبق مسئله 651، در مال غیرتجاریِ ذخیره‌شده برای استفاده آینده، پس از کاهش قیمت در سال بعد، پرداخت خمس به قیمت فعلی کافی است و افزایش قیمت سال قبل جداگانه مطالبه نمی‌شود.', { issue: 651, valuation: 'current_value_after_decline' });
 }
 
+
+
+// Official source tranche: Sistani Comprehensive Rulings, vol. 2 (1403), issues 652-658.
+function saleOfGiftedResidence652(m = {}) {
+  if (m.was_household_use !== 'yes')
+    return review('مؤونه بودن منزل در سال تحصیل/استفاده احراز نشده است.');
+  if (!['gifted_house','gifted_purchase_money'].includes(m.gift_type))
+    return review('باید روشن شود خود منزل هدیه شده یا پول خرید آن.');
+  if (m.gift_type === 'gifted_house')
+    return excluded('طبق مسئله 652، منزل هدیه‌شده که در سال تحصیل مؤونه شده، هنگام فروش با افزایش قیمت نیز خمس ندارد.');
+  if (m.sold_after_year !== 'yes')
+    return review('برای حکم افزایش قیمت، فروش پس از گذشت سال خمسی باید مشخص شود.');
+  if (m.year_end_remaining !== 'yes' && m.year_end_remaining !== 'no')
+    return review('باقی ماندن افزایش قیمت تا پایان سال فروش مشخص نیست.');
+  if (m.year_end_remaining === 'no')
+    return excluded('افزایش قیمت فروش تا پایان سال فروش در مؤونه مصرف شده است.');
+  if (!money(m.purchase_price) || !money(m.sale_price))
+    return review('قیمت خرید منزل و مبلغ فروش باید ثبت شود.');
+  const gain = Number(m.sale_price) - Number(m.purchase_price);
+  if (gain <= 0) return excluded('افزایش قیمت مثبت نسبت به قیمت خرید وجود ندارد.');
+  if (!money(m.inflation_component)) return review('سهم احتمالی افزایش ناشی از تورم باید طبق مسئله 647 بررسی شود.');
+  const inflation = Number(m.inflation_component);
+  if (inflation > gain) return review('سهم تورمی از کل افزایش قیمت بیشتر است.');
+  if (inflation > 0) return review('بخش ناشی از تورم به مسئله 647 و احتیاط واجب ارجاع دارد.', { issue: 652, inflationReviewAmount: inflation, clearlyNonInflationaryGain: gain - inflation });
+  return taxable(gain, 'طبق مسئله 652، در فرض هدیه پول برای خرید منزل، بهای خرید خمس ندارد و افزایش قیمت درآمد سال فروش است؛ در صورت باقی‌ماندن تا پایان سال خمس دارد.', { issue: 652, valuation: 'realized_gain' });
+}
+
+function taxedValueBasis653(m = {}) {
+  if (m.combinedKhumsPaid !== 'yes')
+    return review('پرداخت خمس بر مجموع ارزش کالا و درآمد نقدی در سال مبنا احراز نشده است.');
+  if (!money(m.valueAtKhumsPayment) || !money(m.currentValue))
+    return review('ارزش مال در زمان پرداخت خمس و ارزش فعلی باید ثبت شود.');
+  const basis = Number(m.valueAtKhumsPayment), current = Number(m.currentValue);
+  if (current <= basis)
+    return { status: 'basis', basisValue: basis, additionalAppreciation: 0, reason: 'افزایش قیمت بیش از ارزش مخمّس‌شده وجود ندارد.' };
+  return { status: 'basis', basisValue: basis, additionalAppreciation: current - basis, issue: 653,
+    reason: 'طبق مسئله 653، ارزش مخمّس‌شده در زمان پرداخت خمس مبنای محاسبه افزایش قیمت‌های بعدی است؛ بهای خرید اولیه دوباره مبنا قرار نمی‌گیرد.' };
+}
+
+function constructionLandAppreciation654(m = {}) {
+  if (m.land_source !== 'taxed_or_exempt')
+    return review('مخمّس یا در حکم مخمّس بودن زمین احراز نشده است.');
+  if (m.construction_for_sale !== 'yes' || m.sale_after_completion !== 'yes')
+    return review('قصد ساخت واحدها و فروش پس از تکمیل باید احراز شود.');
+  if (m.land_sold_before_completion !== 'no')
+    return review('فروخته نشدن زمین پیش از تکمیل ساخت باید احراز شود.');
+  if (m.sold_completed_units !== 'yes')
+    return excluded('طبق مسئله 654، افزایش قیمت زمین در دوره ساخت، پیش از فروش واحدهای تکمیل‌شده، خمس ندارد.');
+  return review('پس از فروش واحدها، سهم افزایش قیمت زمین باید در درآمد سال فروش و با لحاظ تورم و مؤونه محاسبه شود؛ این قاعده منتخب به‌تنهایی مبلغ قطعی را تعیین نمی‌کند.');
+}
+
+function exchangedBusinessPremises655(m = {}) {
+  if (m.old_shop_status !== 'taxed_or_exempt' || m.old_shop_held_for_sale !== 'no' || m.new_shop_business_use !== 'yes')
+    return review('مخمّس یا در حکم مخمّس بودن مغازه قبلی، قصد نگهداری برای استفاده کسبی و قصد استفاده از مغازه جدید باید احراز شود.');
+  if (m.direct_exchange !== 'yes')
+    return review('این حکم درباره معاوضه مستقیم بدون فروش مغازه قبلی و خرید جداگانه است.');
+  if (!money(m.old_shop_value) || !money(m.new_shop_value) || !money(m.cash_difference))
+    return review('ارزش هر دو مغازه و مبلغ پرداختیِ اضافه باید ثبت شود.');
+  const difference = Number(m.new_shop_value) - Number(m.old_shop_value);
+  const cash = Number(m.cash_difference);
+  if (difference <= 0 && cash === 0)
+    return excluded('در معاوضه بدون ارفاق مالی، مغازه جدید خمس ندارد.');
+  if (cash > 0 && !['current_income','taxed_or_exempt'].includes(m.cash_source))
+    return review('منبع پرداخت مابه‌التفاوت مشخص نیست.');
+  if (cash > 0 && m.cash_source === 'taxed_or_exempt')
+    return excluded('مابه‌التفاوت از مال مخمّس یا در حکم مخمّس پرداخت شده و افزایش مشمول خمس نیست.');
+  if (difference > 0)
+    return taxable(difference, 'طبق مسئله 655، ارفاق مالی یا مابه‌التفاوت تأمین‌شده از درآمد بین سال، به مقدار تفاوت و به نرخ روز خمس دارد.', { issue: 655, valuation: 'difference_at_current_value' });
+  if (cash > 0 && m.cash_source === 'current_income')
+    return taxable(cash, 'طبق مسئله 655، مابه‌التفاوت پرداخت‌شده از درآمد بین سال مشمول خمس است.', { issue: 655, valuation: 'cash_difference' });
+  return review('جزئیات معاوضه با حکم مسئله 655 تطبیق ندارد.');
+}
+
+function homeForApartmentsContractor656(m = {}) {
+  if (m.old_home_household_use !== 'yes' || m.land_transfer_to_contractor !== 'yes')
+    return review('مؤونه بودن منزل قدیمی و واگذاری سهم زمین به پیمانکار احراز نشده است.');
+  if (!money(m.transferred_land_value) || !money(m.apartment_value_at_agreement))
+    return review('ارزش سهم واگذارشده زمین و ارزش واحدهای توافق‌شده در زمان قرارداد باید ثبت شود.');
+  if (Number(m.transferred_land_value) === Number(m.apartment_value_at_agreement))
+    return excluded('طبق مسئله 656، اگر ارزش سهم زمین واگذارشده با ارزش واحدهای توافق‌شده برابر باشد، واحدهای دریافتی خمس ندارد.');
+  return review('در فرض نابرابری ارزش زمین و واحدهای توافق‌شده، این قاعده منتخب برای تعیین مابه‌التفاوت کافی نیست.');
+}
+
+function shopRenovationAppreciation657(m = {}) {
+  if (m.shop_status !== 'taxed_or_exempt' || m.shop_held_for_sale !== 'no')
+    return review('مخمّس یا در حکم مخمّس بودن مغازه و نگهداری آن برای استفاده، نه فروش، باید احراز شود.');
+  if (!money(m.appreciation_amount)) return review('مقدار افزایش قیمت ناشی از تغییرات باید مشخص شود.');
+  const gain = Number(m.appreciation_amount);
+  if (gain === 0) return excluded('افزایش قیمت ناشی از تغییرات وجود ندارد.');
+  if (m.renovation_source === 'current_income')
+    return taxable(gain, 'طبق مسئله 657، افزایش قیمت ناشی از تغییرات انجام‌شده با درآمد بین سال خمس دارد.', { issue: 657 });
+  if (m.renovation_source === 'taxed_or_exempt')
+    return excluded('طبق مسئله 657، افزایش قیمت ناشی از تغییرات انجام‌شده با مال مخمّس یا در حکم مخمّس خمس ندارد.');
+  if (m.renovation_source !== 'loan') return review('منبع هزینه تغییرات مشخص نیست.');
+  if (m.loan_unpaid_at_year_end === 'yes')
+    return excluded('طبق مسئله 657، مبلغ قرضی که تا پایان سال پرداخت نشده، در این فرض موجب خمس افزایش قیمت نیست.');
+  if (m.loan_unpaid_at_year_end !== 'no' || m.loan_repayment_source === undefined)
+    return review('وضعیت پرداخت قرض و منبع ادای آن باید مشخص شود.');
+  if (m.loan_repayment_source === 'taxed_or_exempt')
+    return excluded('قرض با مال مخمّس یا در حکم مخمّس پرداخت شده و افزایش قیمت خمس ندارد.');
+  if (m.loan_repayment_source === 'current_income')
+    return taxable(gain, 'طبق مسئله 657، اگر قرض هزینه تغییرات با درآمد بین سال ادا شود، افزایش قیمت ناشی از آن خمس دارد.', { issue: 657 });
+  return review('منبع ادای قرض مشخص نیست.');
+}
+
+function commercialPermitAppreciation658(m = {}) {
+  if (m.shop_status !== 'taxed_or_exempt' || m.shop_held_for_sale !== 'no')
+    return review('مخمّس بودن مغازه و نگهداری آن برای استفاده، نه فروش، باید احراز شود.');
+  if (m.permit_fee_source !== 'current_income')
+    return review('این قاعده ناظر به هزینه مجوز تجاری از درآمد بین سال است.');
+  if (!money(m.appreciation_amount)) return review('مقدار افزایش قیمت ناشی از دریافت مجوز باید ثبت شود.');
+  if (Number(m.appreciation_amount) === 0) return excluded('افزایش قیمت ناشی از مجوز تجاری احراز نشده است.');
+  return taxable(Number(m.appreciation_amount), 'طبق مسئله 658، افزایش قیمت مغازه ناشی از هزینه دریافت مجوز تجاری از درآمد بین سال خمس دارد.', { issue: 658 });
+}
+
 module.exports = {
   goodwill642, livestock643_644, tradeAppreciation645, nonTradeAppreciation646,
   inflationAppreciation647, indebtedTradeGoods648, preserveValueConversion649,
-  priceRiseThenFallSameYear650, delayedSalePriceFall651
+  priceRiseThenFallSameYear650, delayedSalePriceFall651,
+  saleOfGiftedResidence652, taxedValueBasis653, constructionLandAppreciation654,
+  exchangedBusinessPremises655, homeForApartmentsContractor656,
+  shopRenovationAppreciation657, commercialPermitAppreciation658
 };
