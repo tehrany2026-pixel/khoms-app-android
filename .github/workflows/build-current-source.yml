@@ -21,89 +21,24 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Download latest tested v2.38.112 source
+      - name: Download latest successful v2.38.178 source
         uses: actions/download-artifact@v4
         with:
-          name: khoms-tested-source-v2.38.112
+          name: khoms-tested-source-v2.38.178
           repository: ${{ github.repository }}
-          run-id: 47776610185
+          run-id: 48279873161
           github-token: ${{ github.token }}
           path: latest-source
-      - name: Restore tested v2.38.112 source
+      - name: Restore tested v2.38.178 source
         run: |
           set -euo pipefail
-          SOURCE_ARCHIVE=$(find latest-source -name 'khoms-patched-source-v2.38.112.tar.gz' -print -quit)
+          SOURCE_ARCHIVE=$(find latest-source -name 'khoms-patched-source-v2.38.178.tar.gz' -print -quit)
           test -n "$SOURCE_ARCHIVE"
           tar -xzf "$SOURCE_ARCHIVE" -C .
           git checkout HEAD -- .github/workflows/build-current-source.yml
       - name: Apply v2.38.113 source patch
         run: |
           set -euo pipefail
-          node .github/scripts/patch-v2.38.113.cjs
-          node .github/scripts/patch-v2.38.114.cjs
-          node .github/scripts/patch-v2.38.115.cjs
-          node .github/scripts/patch-v2.38.116.cjs
-          node .github/scripts/patch-v2.38.117.cjs
-          node .github/scripts/patch-v2.38.118.cjs
-          node .github/scripts/patch-v2.38.119.cjs
-          node .github/scripts/patch-v2.38.120.cjs
-          node .github/scripts/patch-v2.38.121.cjs
-          node .github/scripts/patch-v2.38.122.cjs
-          node .github/scripts/patch-v2.38.123.cjs
-          node .github/scripts/patch-v2.38.124.cjs
-          node .github/scripts/patch-v2.38.125.cjs
-          node .github/scripts/patch-v2.38.126.cjs
-          node .github/scripts/patch-v2.38.127.cjs
-          node .github/scripts/patch-v2.38.129.cjs
-          node .github/scripts/patch-v2.38.130.cjs
-          node .github/scripts/patch-v2.38.131.cjs
-          node .github/scripts/patch-v2.38.132.cjs
-          node .github/scripts/patch-v2.38.133.cjs
-          node .github/scripts/patch-v2.38.134.cjs
-          node .github/scripts/patch-v2.38.135.cjs
-          node .github/scripts/patch-v2.38.136.cjs
-          node .github/scripts/patch-v2.38.137.cjs
-          node .github/scripts/patch-v2.38.138.cjs
-          node .github/scripts/patch-v2.38.139.cjs
-          node .github/scripts/patch-v2.38.140.cjs
-          node .github/scripts/patch-v2.38.141.cjs
-          node .github/scripts/patch-v2.38.142.cjs
-          node .github/scripts/patch-v2.38.143.cjs
-          node .github/scripts/patch-v2.38.144.cjs
-          node .github/scripts/patch-v2.38.145.cjs
-          node .github/scripts/patch-v2.38.146.cjs
-          node .github/scripts/patch-v2.38.147.cjs
-          node .github/scripts/patch-v2.38.148.cjs
-          node .github/scripts/patch-v2.38.149.cjs
-          node .github/scripts/patch-v2.38.150.cjs
-          node .github/scripts/patch-v2.38.151.cjs
-          node .github/scripts/patch-v2.38.152.cjs
-          node .github/scripts/patch-v2.38.153.cjs
-          node .github/scripts/patch-v2.38.154.cjs
-          node .github/scripts/patch-v2.38.155.cjs
-          node .github/scripts/patch-v2.38.156.cjs
-          node .github/scripts/patch-v2.38.157.cjs
-          node .github/scripts/patch-v2.38.158.cjs
-          node .github/scripts/patch-v2.38.159.cjs
-          node .github/scripts/patch-v2.38.160.cjs
-          node .github/scripts/patch-v2.38.161.cjs
-          node .github/scripts/patch-v2.38.162.cjs
-          node .github/scripts/patch-v2.38.163.cjs
-          node .github/scripts/patch-v2.38.164.cjs
-          node .github/scripts/patch-v2.38.165.cjs
-          node .github/scripts/patch-v2.38.166.cjs
-          node .github/scripts/patch-v2.38.167.cjs
-          node .github/scripts/patch-v2.38.168.cjs
-          node .github/scripts/patch-v2.38.169.cjs
-          node .github/scripts/patch-v2.38.170.cjs
-          node .github/scripts/patch-v2.38.171.cjs
-          node .github/scripts/patch-v2.38.172.cjs
-          node .github/scripts/patch-v2.38.173.cjs
-          node .github/scripts/patch-v2.38.174.cjs
-          node .github/scripts/patch-v2.38.175.cjs
-          node .github/scripts/patch-v2.38.176.cjs
-          node .github/scripts/patch-v2.38.177.cjs
-          node .github/scripts/patch-v2.38.178.cjs
           node .github/scripts/patch-v2.38.179.cjs
           node .github/scripts/patch-v2.38.180.cjs
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs .github/scripts/test-property-issues-636-637-v2.38.58.cjs .github/scripts/test-sistani-rule-version-v2.38.96.cjs .github/scripts/test-sistani-659-675-production.cjs
@@ -111,7 +46,7 @@ jobs:
           node .github/scripts/patch-v2.38.182.cjs
           node .github/scripts/patch-v2.38.183.cjs
           node .github/scripts/patch-v2.38.184.cjs
-          node .github/scripts/patch-v2.38.186.cjs
+          node .github/scripts/patch-v2.38.185.cjs
           node .github/scripts/patch-v2.38.186.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
@@ -271,18 +206,18 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Download latest tested v2.38.112 source
+      - name: Download latest successful v2.38.178 source
         uses: actions/download-artifact@v4
         with:
-          name: khoms-tested-source-v2.38.112
+          name: khoms-tested-source-v2.38.178
           repository: ${{ github.repository }}
-          run-id: 47776610185
+          run-id: 48279873161
           github-token: ${{ github.token }}
           path: latest-source
-      - name: Restore tested v2.38.112 source
+      - name: Restore tested v2.38.178 source
         shell: pwsh
         run: |
-          $archive = Get-ChildItem -Path 'latest-source' -Filter 'khoms-patched-source-v2.38.112.tar.gz' -Recurse | Select-Object -First 1
+          $archive = Get-ChildItem -Path 'latest-source' -Filter 'khoms-patched-source-v2.38.178.tar.gz' -Recurse | Select-Object -First 1
           if (!$archive) { throw 'Tested v2.38.112 source archive is missing' }
           tar -xzf $archive.FullName -C .
           git checkout HEAD -- .github/workflows/build-current-source.yml
@@ -292,93 +227,8 @@ jobs:
       - name: Apply patches and validate all regression tests
         shell: pwsh
         run: |
-          node .github/scripts/patch-v2.38.113.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.113 source patch failed' }
-          node .github/scripts/patch-v2.38.114.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.114 source patch failed' }
-          node .github/scripts/patch-v2.38.115.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.115 source patch failed' }
-          node .github/scripts/patch-v2.38.116.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.116 source patch failed' }
-          node .github/scripts/patch-v2.38.117.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.117 source patch failed' }
-          node .github/scripts/patch-v2.38.118.cjs
-          node .github/scripts/patch-v2.38.119.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.119 source patch failed' }
-          node .github/scripts/patch-v2.38.120.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.120 source patch failed' }
-          node .github/scripts/patch-v2.38.121.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.121 source patch failed' }
-          node .github/scripts/patch-v2.38.122.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.122 source patch failed' }
-          node .github/scripts/patch-v2.38.123.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.123 source patch failed' }
-          node .github/scripts/patch-v2.38.124.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.124 source patch failed' }
-          node .github/scripts/patch-v2.38.125.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.125 source patch failed' }
-          node .github/scripts/patch-v2.38.126.cjs
-          node .github/scripts/patch-v2.38.127.cjs
-          node .github/scripts/patch-v2.38.129.cjs
-          node .github/scripts/patch-v2.38.130.cjs
-          node .github/scripts/patch-v2.38.131.cjs
-          node .github/scripts/patch-v2.38.132.cjs
-          node .github/scripts/patch-v2.38.133.cjs
-          node .github/scripts/patch-v2.38.134.cjs
-          node .github/scripts/patch-v2.38.135.cjs
-          node .github/scripts/patch-v2.38.136.cjs
-          node .github/scripts/patch-v2.38.137.cjs
-          node .github/scripts/patch-v2.38.138.cjs
-          node .github/scripts/patch-v2.38.139.cjs
-          node .github/scripts/patch-v2.38.140.cjs
-          node .github/scripts/patch-v2.38.141.cjs
-          node .github/scripts/patch-v2.38.142.cjs
-          node .github/scripts/patch-v2.38.143.cjs
-          node .github/scripts/patch-v2.38.144.cjs
-          node .github/scripts/patch-v2.38.145.cjs
-          node .github/scripts/patch-v2.38.146.cjs
-          node .github/scripts/patch-v2.38.147.cjs
-          node .github/scripts/patch-v2.38.148.cjs
-          node .github/scripts/patch-v2.38.149.cjs
-          node .github/scripts/patch-v2.38.150.cjs
-          node .github/scripts/patch-v2.38.151.cjs
-          node .github/scripts/patch-v2.38.152.cjs
-          node .github/scripts/patch-v2.38.153.cjs
-          node .github/scripts/patch-v2.38.154.cjs
-          node .github/scripts/patch-v2.38.155.cjs
-          node .github/scripts/patch-v2.38.156.cjs
-          node .github/scripts/patch-v2.38.157.cjs
-          node .github/scripts/patch-v2.38.158.cjs
-          node .github/scripts/patch-v2.38.159.cjs
-          node .github/scripts/patch-v2.38.160.cjs
-          node .github/scripts/patch-v2.38.161.cjs
-          node .github/scripts/patch-v2.38.162.cjs
-          node .github/scripts/patch-v2.38.163.cjs
-          node .github/scripts/patch-v2.38.164.cjs
-          node .github/scripts/patch-v2.38.165.cjs
-          node .github/scripts/patch-v2.38.166.cjs
-          node .github/scripts/patch-v2.38.167.cjs
-          node .github/scripts/patch-v2.38.168.cjs
-          node .github/scripts/patch-v2.38.169.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.169 source patch failed' }
-          node .github/scripts/patch-v2.38.170.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.170 source patch failed' }
-          node .github/scripts/patch-v2.38.171.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.171 source patch failed' }
-          node .github/scripts/patch-v2.38.172.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.172 source patch failed' }
-          node .github/scripts/patch-v2.38.173.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.173 source patch failed' }
-          node .github/scripts/patch-v2.38.174.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.174 source patch failed' }
-          node .github/scripts/patch-v2.38.175.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.175 source patch failed' }
-          node .github/scripts/patch-v2.38.176.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.176 source patch failed' }
-          node .github/scripts/patch-v2.38.177.cjs
-          node .github/scripts/patch-v2.38.178.cjs
           node .github/scripts/patch-v2.38.179.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.180 source patch failed' }
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.179 source patch failed' }
           node .github/scripts/patch-v2.38.180.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.180 source patch failed' }
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs .github/scripts/test-property-issues-636-637-v2.38.58.cjs .github/scripts/test-sistani-rule-version-v2.38.96.cjs .github/scripts/test-sistani-659-675-production.cjs
@@ -390,6 +240,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.183 source patch failed' }
           node .github/scripts/patch-v2.38.184.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.184 source patch failed' }
+          node .github/scripts/patch-v2.38.185.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.185 source patch failed' }
           node .github/scripts/patch-v2.38.186.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.186 source patch failed' }
           npm run verify
