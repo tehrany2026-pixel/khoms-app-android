@@ -2,7 +2,8 @@
 'use strict';
 
 // Isolated conservative rules for selected Sistani issues 642-645.
-// NOT connected to the production calculator. Cross-referenced rules return review.
+// Production wiring for selected property modes is isolated in sistani-production-adapter.js.
+// Other helpers remain audit/test references; unresolved fact patterns return review.
 const review = (reason, details = {}) => ({ status: 'review', reason, ...details });
 const excluded = reason => ({ status: 'excluded', base: 0, reason });
 const taxable = (base, reason, extra = {}) => ({ status: 'taxable', base, reason, ...extra });
