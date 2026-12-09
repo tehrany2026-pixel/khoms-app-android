@@ -54,4 +54,5 @@ W('PROJECT_CHECKPOINT_2026-12-09_V2.38.185.md',[
 '- This patch does not complete all fiqh branches or all requested marja engines. Keep unsupported branches in review status and do not claim a complete all-marja release.'
 ].join('\n')+'\n');
 // v2.38.185 also synchronizes every Persian version-label fixture before running the full regression loop.
+// v2.38.185 synchronizes the release metadata and all active-version fixtures before packaging.
 console.log('Applied v2.38.185: repair renderResult identifier, syntax regression test, version metadata and checkpoint.');
