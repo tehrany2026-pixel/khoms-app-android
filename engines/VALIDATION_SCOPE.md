@@ -143,3 +143,11 @@ The official Leader.ir book explicitly distinguishes circulating and fixed capit
 - Added 17 regression assertions. Profit bases and valuation cases requiring expense allocation, legal conversion, expert valuation, or annual-ledger reconciliation remain review-gated.
 - Source audit: `MARJA_RULES_SISTANI_667_670_FA.md`.
 - **Not production-integrated:** no full Sistani coverage or final annual calculator claim.
+
+
+## Sistani issues 671-675 — isolated source-audited tranche (2026-12-09)
+
+- Added selected rules for income allocation by work performed (671), multi-year orchard produce contracts (672), multi-year rental contracts (673), depreciation allowance release (674), and prepaid residential rent (675).
+- Added 14 regression assertions; corrected issue 674 so only the unspent portion of the current-year depreciation amount is a candidate income.
+- Source audit: `MARJA_RULES_SISTANI_671_675_FA.md`.
+- **Not production-integrated:** contract-level allocation and depreciation reserve reconciliation remain review-gated.
