@@ -114,6 +114,8 @@ jobs:
             app/src/main/assets/index.html
             package.json
             scripts/validate-source.cjs
+            .github/scripts/test-sistani-rule-version-v2.38.96.cjs
+            .github/scripts/test-sistani-659-675-production.cjs
             engines/
             MARJA_AUDIT_*.md
             MARJA_RULES_*.md
