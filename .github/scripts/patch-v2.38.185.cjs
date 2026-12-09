@@ -6,6 +6,7 @@ let h=R('app/src/main/assets/index.html');
 if(h.includes('سوابق ثبت‌شدهChanged'))h=h.replaceAll('سوابق ثبت‌شدهChanged','recordsChanged');else if(h.includes('snapshotChanged'))h=h.replaceAll('snapshotChanged','recordsChanged');else if(!h.includes('recordsChanged'))throw Error('renderResult change-tracking identifier missing');
 if(h.includes('ثبت‌شدهChanged'))throw Error('invalid identifier fragment remains');
 h=h.replaceAll('نسخه ۲٫۳۸٫۱۸۴','نسخه ۲٫۳۸٫۱۸۵').replaceAll('snapshot قبلی','اطلاعات ثبت‌شده قبلی');
+h=h.replaceAll("+' — '+it.id",'');h=h.replaceAll("شماره رسید: '+esc(e.id)+'<br>",'');h=h.replaceAll("شماره رسید: '+esc(e.id)+'</p>",'');
 W('app/src/main/assets/index.html',h);
 const p=JSON.parse(R('package.json'));
 if(p.version!=='2.38.184')throw Error('expected package version 2.38.184, got '+p.version);
@@ -29,6 +30,8 @@ W('.github/scripts/test-render-result-identifier-v2.38.185.cjs',[
 "const h=fs.readFileSync('app/src/main/assets/index.html','utf8');",
 "assert(!h.includes('ثبت‌شدهChanged'),'invalid Persian identifier containing whitespace remains');",
 "assert(!h.includes('snapshot قبلی'),'internal English snapshot label must not be visible');",
+"assert(!h.includes(\"+' — '+it.id\"),'internal item id must not be visible in previous-year selector');",
+"assert(!h.includes(\"شماره رسید: '+esc(e.id)\"),'internal receipt identifier must not be visible');",
 "assert(h.includes('recordsChanged'),'renderResult change-tracking identifier is missing');",
 "const scripts=[...h.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());",
 "assert(scripts.length>0,'inline scripts not found');",
