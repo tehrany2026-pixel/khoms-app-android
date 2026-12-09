@@ -1,5 +1,5 @@
-# Release validation trigger for v2.38.185 with Sistani production adapter integration
-# v2.38.185 workflow includes Sistani production routing, Persian voice and private status regressions.
+# Release validation trigger for v2.38.186 with Sistani production adapter integration
+# v2.38.186 workflow includes Sistani production routing, Persian voice and private status regressions.
 # Final checks also verify that no internal item or receipt identifiers are displayed.
 name: Khoms full validation and installable builds
 on:
@@ -111,7 +111,8 @@ jobs:
           node .github/scripts/patch-v2.38.182.cjs
           node .github/scripts/patch-v2.38.183.cjs
           node .github/scripts/patch-v2.38.184.cjs
-          node .github/scripts/patch-v2.38.185.cjs
+          node .github/scripts/patch-v2.38.186.cjs
+          node .github/scripts/patch-v2.38.186.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -144,7 +145,7 @@ jobs:
           node --test engines/tests/*.test.cjs
           node .github/scripts/test-sistani-reconciliation-719-723-v2.38.182.cjs
           node .github/scripts/test-year-start-date-picker-v2.38.183.cjs
-          node .github/scripts/test-voice-and-private-status-v2.38.185.cjs
+          node .github/scripts/test-voice-and-private-status-v2.38.186.cjs
           node engines/tests/khamenei.test.cjs
           node engines/tests/khamenei-adapter.test.cjs
           node engines/tests/khamenei-fiscal-period.test.cjs
@@ -218,7 +219,7 @@ jobs:
       - name: Publish signed APK after signature check (emulator test is separate)
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.185-pre-emulator
+          name: khoms-android-release-v2.38.186-pre-emulator
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
@@ -251,17 +252,17 @@ jobs:
       - name: Package exact tested source
         run: |
           mkdir -p audit-source
-          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.185.tar.gz .
+          tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.186.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.185
+          name: khoms-android-release-v2.38.186
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-tested-source-v2.38.185
-          path: audit-source/khoms-patched-source-v2.38.185.tar.gz
+          name: khoms-tested-source-v2.38.186
+          path: audit-source/khoms-patched-source-v2.38.186.tar.gz
           if-no-files-found: error
           retention-days: 30
   windows:
@@ -389,8 +390,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.183 source patch failed' }
           node .github/scripts/patch-v2.38.184.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.184 source patch failed' }
-          node .github/scripts/patch-v2.38.185.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'v2.38.185 source patch failed' }
+          node .github/scripts/patch-v2.38.186.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.186 source patch failed' }
           npm run verify
           if ($LASTEXITCODE -ne 0) { throw 'Source validation failed' }
           node --test engines/tests/*.test.cjs
@@ -425,10 +426,10 @@ jobs:
           if ($latest -notmatch '(?m)^version:\s*2\.38\.184\s*$') { throw 'Windows update metadata version mismatch' }
           if ($latest -notmatch '(?m)^path:\s*(.+)$') { throw 'Windows update metadata has no installer path' }
           $installerName = $Matches[1].Trim()
-          if ($installerName -ne 'khoms-desktop-setup-2.38.185.exe') { throw "Unexpected Windows installer name: $installerName" }
+          if ($installerName -ne 'khoms-desktop-setup-2.38.186.exe') { throw "Unexpected Windows installer name: $installerName" }
           $installer = Join-Path 'dist' $installerName
           if (!(Test-Path $installer)) { throw "Windows update metadata points to missing file: $installer" }
-          if (!(Test-Path 'dist/khoms-desktop-portable-2.38.185.exe')) { throw 'Windows portable executable is missing' }
+          if (!(Test-Path 'dist/khoms-desktop-portable-2.38.186.exe')) { throw 'Windows portable executable is missing' }
           if ($latest -notmatch '(?m)^sha512:\s*(.+)$') { throw 'Windows update metadata has no SHA-512' }
           $expectedSha = $Matches[1].Trim()
           $sha = [System.Security.Cryptography.SHA512]::Create()
@@ -436,7 +437,7 @@ jobs:
           if ($actual -ne $expectedSha) { throw 'Windows installer SHA-512 does not match latest.yml' }
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.185
+          name: khoms-windows-v2.38.186
           path: dist/*
           if-no-files-found: error
           retention-days: 30
