@@ -238,3 +238,13 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Added Persian source audit `MARJA_RULES_SISTANI_679_683_FA.md`.
 - Corporate authorization, share purpose, sale/realization, accumulated profit and per-shareholder reconciliation remain review-gated where required. These functions are still isolated and not connected to the production annual ledger.
 - Next: verify CI for these exact commits, continue official source extraction after 683, and map each rule to persisted production item fields before enabling.
+
+
+## Verification update — 2026-12-09, Sistani selected tranche 642-683
+
+- Downloaded the exact `khoms-engine-audit-source` artifact from CI run 629 (`48289882268`) and ran all standalone engine test files in the extracted artifact.
+- Passed locally: Imam Khomeini selected tests (10), Javadi Amoli engine (24) and runtime (20), Khamenei adapter and fiscal-period tests (19), Sistani selected issues 642-646 (32), 647-651 (22), 652-658 (23), 659-666 (25), 667-670 (17), 671-675 (13), 676-678 (13), and Sistani special issues 717-718 (19).
+- The audit-source artifact intentionally omits Gradle project files, so `npm run verify` cannot be run from that partial artifact; the corresponding full-source validation step in CI run 629 completed successfully on both Android and Windows jobs.
+- Android/Windows build and emulator/installer steps for run 629 were still running at the last status check; no new final APK/installer is declared here.
+- Critical coverage distinction: the new 659-666 and 671-675 functions are isolated helpers and are **not production-wired**. The production HTML already has guarded rules for 668-670 and 676-683 (including the existing gold/FX, bank investment, and share decision paths). Selected helper additions for those overlapping issues are supplementary test references, not a replacement for the production rules.
+- Next: complete end-to-end production form-to-rule parity for the missing 659-666 and 671-675 paths, verify production guards and persisted metadata, then resume Sistani source coverage and the other marja engines. Do not mark the release complete.
