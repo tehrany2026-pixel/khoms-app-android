@@ -38,4 +38,7 @@ const pv="assert.equal(pkg.version, '2.38.183');";
 if(v.includes(pv)&&!v.includes('year-start date picker'))v=v.replace(pv,pv+"\nconst yearStartPickerTest=fs.readFileSync('.github/scripts/test-year-start-date-picker-v2.38.183.cjs','utf8');assert(yearStartPickerTest.includes('handleYearDatePickerChange')&&yearStartPickerTest.includes('Persian, Hijri and Gregorian display'),'year-start date picker regression missing');");
 write('scripts/validate-source.cjs',v);
 for(const p of ['README.md','BUILD_STATUS.md','PROJECT_CHECKPOINT_FA.md'])if(fs.existsSync(p))write(p,read(p).replaceAll('2.38.182','2.38.183').replaceAll('versionCode 225','versionCode 226'));
+let wf=read('.github/workflows/build-current-source.yml');wf=wf.replaceAll('2.38.182','2.38.183');write('.github/workflows/build-current-source.yml',wf);
+for(const name of fs.readdirSync('.github/scripts').filter(x=>/^test-release-version-v2\\.38\\..*\\.cjs$/.test(x))){const p='.github/scripts/'+name;write(p,read(p).replaceAll('2.38.182','2.38.183').replaceAll('versionCode 225','versionCode 226'));}
+const smoke='.github/scripts/smoke-test-android.sh';if(fs.existsSync(smoke))write(smoke,read(smoke).replaceAll('2.38.182','2.38.183'));
 console.log('Applied v2.38.183 year-start calendar picker.');
