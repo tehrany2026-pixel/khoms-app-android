@@ -21,7 +21,7 @@ W('scripts/validate-source.cjs',v);
 const smoke='.github/scripts/smoke-test-android.sh';
 if(fs.existsSync(smoke))W(smoke,R(smoke).replaceAll('2.38.184','2.38.185'));
 const voice184='.github/scripts/test-voice-and-private-status-v2.38.184.cjs';if(fs.existsSync(voice184))W('.github/scripts/test-voice-and-private-status-v2.38.185.cjs',R(voice184));
-for(const f of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){const q='.github/scripts/'+f;let t=R(q);if(t.includes('2.38.184')||t.includes('versionCode 227'))W(q,t.replaceAll('2.38.184','2.38.185').replaceAll('versionCode 227','versionCode 228'));}
+for(const f of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){const q='.github/scripts/'+f;let t=R(q);if(t.includes('2.38.184')||t.includes('نسخه ۲٫۳۸٫۱۸۴')||t.includes('versionCode 227'))W(q,t.replaceAll('2.38.184','2.38.185').replaceAll('نسخه ۲٫۳۸٫۱۸۴','نسخه ۲٫۳۸٫۱۸۵').replaceAll('versionCode 227','versionCode 228'));}
 W('.github/scripts/test-render-result-identifier-v2.38.185.cjs',[
 "'use strict';",
 "const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');",
