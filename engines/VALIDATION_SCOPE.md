@@ -151,3 +151,11 @@ The official Leader.ir book explicitly distinguishes circulating and fixed capit
 - Added 14 regression assertions; corrected issue 674 so only the unspent portion of the current-year depreciation amount is a candidate income.
 - Source audit: `MARJA_RULES_SISTANI_671_675_FA.md`.
 - **Not production-integrated:** contract-level allocation and depreciation reserve reconciliation remain review-gated.
+
+
+## Sistani issues 676-678 — isolated source-audited tranche (2026-12-09)
+
+- Added selected rules for Islamic-agency bank investment principal (676), realized/advance investment profit (677), and withdrawn non-agency bank profit (678).
+- Added 13 regression assertions. Bank principal routes to capital rule 640; non-agency private-bank ownership/consent remains review-gated.
+- Source audit: `MARJA_RULES_SISTANI_676_678_FA.md`.
+- **Not production-integrated:** these functions do not establish complete Sistani annual accounting.
