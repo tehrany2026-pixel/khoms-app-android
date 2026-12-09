@@ -1,4 +1,4 @@
-# Release validation trigger for v2.38.178 with selected Sistani production parity
+# Release validation trigger for v2.38.180 with Sistani production adapter integration
 name: Khoms full validation and installable builds
 on:
   workflow_dispatch:
