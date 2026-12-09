@@ -103,6 +103,7 @@ jobs:
           node .github/scripts/patch-v2.38.177.cjs
           node .github/scripts/patch-v2.38.178.cjs
           node .github/scripts/patch-v2.38.179.cjs
+          node .github/scripts/patch-sistani-reconciliation-719-723.cjs
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
@@ -364,6 +365,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
           node .github/scripts/patch-v2.38.178.cjs
           node .github/scripts/patch-v2.38.179.cjs
+          node .github/scripts/patch-sistani-reconciliation-719-723.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.179 source patch failed' }
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
