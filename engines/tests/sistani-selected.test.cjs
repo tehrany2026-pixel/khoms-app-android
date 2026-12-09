@@ -110,9 +110,11 @@ assert.equal(e.staggeredHarvest664({harvest_state:'mixed',ripe_value:100,unripe_
 assert.equal(e.staggeredHarvest664({harvest_state:'mixed',ripe_value:100,unripe_current_value:'',year_end_allowance:20}).status,'review');
 assert.equal(e.orchardForProduce665({purpose:'produce_not_orchard_sale',orchard_source:'aged_unpaid',purchase_price:200,transaction_type:'debt_in_dhimma'}).base,200);
 assert.equal(e.orchardForProduce665({purpose:'produce_not_orchard_sale',orchard_source:'aged_unpaid',purchase_price:200,transaction_type:'cash'}).status,'review');
+assert.equal(e.orchardForProduce665({purpose:'produce_not_orchard_sale',orchard_source:'taxed_or_exempt',sold_above_taxed_value:'no'}).status,'excluded');
+assert.equal(e.orchardForProduce665({purpose:'produce_not_orchard_sale',orchard_source:'taxed_or_exempt',sold_above_taxed_value:'yes',taxed_value_basis:300,sale_price:360}).status,'review');
 assert.equal(e.orchardForProduce665({purpose:'produce_not_orchard_sale',orchard_source:'current_income',current_orchard_value:500,establishment_costs:100}).base,400);
 assert.equal(e.orchardForProduce665({purpose:'sell_orchard_itself',orchard_source:'current_income'}).status,'review');
 assert.equal(e.orchardHeldForSale666({purpose:'sell_orchard_itself',original_taxable_base:100,current_value:150,annual_growth_value:20,sale_possible:'yes',khums_paid_on_original:'yes'}).base,70);
 assert.equal(e.orchardHeldForSale666({purpose:'sell_orchard_itself',original_taxable_base:100,current_value:150,annual_growth_value:20,sale_possible:'no',khums_paid_on_original:'yes'}).status,'review');
 assert.equal(e.orchardHeldForSale666({purpose:'sell_orchard_itself',original_taxable_base:100,current_value:150,annual_growth_value:20,sale_possible:'yes',khums_paid_on_original:'no'}).status,'review');
-console.log('Sistani selected issues 659-666: PASS (23 assertions)');
+console.log('Sistani selected issues 659-666: PASS (25 assertions)');
