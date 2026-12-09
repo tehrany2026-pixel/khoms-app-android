@@ -20,5 +20,5 @@ r=ctx.decide('property_asset',{property_mode:'home_with_existing_taxed_asset',pr
 for(const id of ['m_goodwill_purchase_source','m_goodwill_financial_value','m_goodwill_remaining_at_year_end','m_goodwill_purchase_price','m_goodwill_year_end_value'])assert(html.includes('id="'+id+'"'),'missing goodwill UI field '+id);
 for(const key of ['goodwill_purchase_source','goodwill_financial_value','goodwill_remaining_at_year_end','goodwill_purchase_price','goodwill_year_end_value'])assert(html.includes("'"+key+"':'m_"+key+"'"),'missing persisted goodwill metadata '+key);
 assert(html.includes('value="goodwill_right"'),'goodwill mode must be selectable');
-assert(html.includes("issue: '636-637, 642, 652-657', related_source: 'https://www.sistani.org/persian/book/26576/6354/'"),'property registry must cite issue 642');
+assert(html.includes("issue: '636-637, 642-644, 652-667, 671-675', related_source: 'https://www.sistani.org/persian/book/26576/6355/'"),'property registry must cite issue 642');
 console.log('Sistani goodwill issue 642: PASS (21 assertions)');
