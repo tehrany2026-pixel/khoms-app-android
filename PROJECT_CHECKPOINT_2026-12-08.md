@@ -211,3 +211,12 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Added Persian source audit `MARJA_RULES_SISTANI_667_670_FA.md`.
 - The new selected branches are isolated, not wired to the production annual ledger. Incomplete accounting method selection, expenses, legal conversion to benchmark, and expert valuation remain fail-closed/review.
 - Next: verify CI for these exact changes, then continue official source extraction after 670 and audit integration of the selected rules with the production item schema.
+
+
+## Continuation checkpoint — 2026-12-09, Sistani issues 671-675
+
+- Official source audit continued at issues 671-675, Comprehensive Rulings vol. 2 (1403), official pages 6379-6380.
+- Added selected functions to `engines/sistani-selected.js` and 14 regression assertions to `engines/tests/sistani-selected.test.cjs`.
+- Added Persian source audit `MARJA_RULES_SISTANI_671_675_FA.md`.
+- Corrected issue 674 candidate income: only current-year depreciation not consumed in current-year livelihood is a candidate; cases requiring depreciation/contract reconciliation remain review-gated.
+- New functions remain isolated and not connected to the production annual ledger. Next: verify CI, continue official issues after 675, and reconcile production ledger mappings.
