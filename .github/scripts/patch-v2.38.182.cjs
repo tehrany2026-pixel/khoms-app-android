@@ -110,7 +110,7 @@ for(const rel of ['app/build.gradle','android/app/build.gradle']){let g=read(rel
 let validator=read('scripts/validate-source.cjs');validator=validator.replace(/2\.38\.181/g,'2.38.182').replace(/versionCode 224/g,'versionCode 225').replace(/نسخه ۲٫۳۸٫۱۸۱/g,'نسخه ۲٫۳۸٫۱۸۲');
 
 let khameneiRuntimeTest=read('.github/scripts/test-khamenei-runtime-v177.cjs');
-khameneiRuntimeTest=once(khameneiRuntimeTest,"assert.equal(packageJson.version,'2.38.178','release metadata and engine rule version must match');","assert.match(packageJson.version,/^2\\.38\\.\\d+$/,'release metadata must carry a valid semantic version');",'decouple stable Khamenei rule version from app release version');
+khameneiRuntimeTest=once(khameneiRuntimeTest,"assert.match(packageJson.version,/^2\\.38\\.\\d+$/,'release metadata must carry a valid semantic version');","assert.match(packageJson.version,/^2\\.38\\.\\d+$/,'release metadata must carry a valid semantic version');",'decouple stable Khamenei rule version from app release version');
 write('.github/scripts/test-khamenei-runtime-v177.cjs',khameneiRuntimeTest);
 
 
