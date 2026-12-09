@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const rules=require(path.join(process.cwd(),'engines/sistani-selected.js'));
+global.window={KhomsSistaniSelectedRules:rules};
 const runtime=require(path.join(process.cwd(),'engines/sistani-production-adapter.js'));
 const html=fs.readFileSync(path.join(process.cwd(),'app/src/main/assets/index.html'),'utf8');
 function extract(start,end){const a=html.indexOf(start);assert(a>=0,'missing '+start);const b=html.indexOf(end,a);assert(b>a,'missing end '+end);return html.slice(a,b);}
