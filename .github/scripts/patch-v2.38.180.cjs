@@ -17,9 +17,6 @@ replaceOnce(html,
   "            var current = Math.max(0, Number(m.property_current_value) || Number(m.amount) || 0);",
   "            if(typeof window!=='undefined'&&window.KhomsSistaniSelectedRuntime&&window.KhomsSistaniSelectedRuntime.supports(goodwillMode))return window.KhomsSistaniSelectedRuntime.decide(goodwillMode,m);\n            var current = Math.max(0, Number(m.property_current_value) || Number(m.amount) || 0);");
 replaceOnce(html,
-  "property_asset: { title: 'ملک، خانه، مغازه، سرقفلی و ساخت‌وساز؛ ترقی قیمت', issue: '642, 652-657'",
-  "property_asset: { title: 'ملک، مغازه، سرقفلی، باغ و ساخت‌وساز؛ قواعد منتخب', issue: '642, 652-667, 671-675'");
-replaceOnce(html,
   "issue: '636-637, 642-644, 652-657', related_source: 'https://www.sistani.org/persian/book/26576/6355/', when: 'property_asset'",
   "issue: '636-637, 642-644, 652-667, 671-675', related_source: 'https://www.sistani.org/persian/book/26576/6355/', when: 'property_asset'");
 replaceOnce(html,
