@@ -626,6 +626,90 @@ function bankNonAgencyProfit678(m = {}) {
   return taxable(Number(m.authorized_half_amount), 'طبق مسئله 678، نصف مجازِ قبض و تملک‌شده درآمد بین سال است و اگر تا پایان سال باقی بماند و در مؤونه مصرف نشود خمس دارد.', { issue: 678, valuation: 'authorized_half_taken_into_ownership' });
 }
 
+
+
+// Official source tranche: Sistani Comprehensive Rulings, vol. 2 (1403), issues 679-683.
+function corporateShareholderAuthorization679(m = {}) {
+  if (m.entity_type !== 'joint_stock_company')
+    return review('این حکم درباره شرکت سهامی حاصل از تجمّع اشخاص حقیقی است.');
+  if (m.company_manager_authorized !== 'yes')
+    return review('بدون اذن یا وکالت سهامداران به مدیران، هر سهامدار باید خمس سهم یا سود خود را جداگانه محاسبه کند.');
+  if (m.authorization_scope !== 'shares_and_profit')
+    return review('دامنه اذن مدیران برای پرداخت خمس اصل سهام یا سود شرکت روشن نیست.');
+  if (!money(m.shareholder_amount)) return review('مبلغ سهم یا سود متعلق به سهامدار ثبت نشده است.');
+  return review('طبق مسئله 679، مدیران فقط با اذن یا وکالت سهامداران می‌توانند خمس سهام یا سود شرکت را از طرف آنان بپردازند؛ مبلغ و نوع مال باید در دفتر هر سهامدار جداگانه تطبیق شود.', { issue: 679, candidateAmount: Number(m.shareholder_amount) });
+}
+
+function sharesBoughtWithTaxedFunds680_681(m = {}) {
+  if (m.purchase_source !== 'taxed_or_exempt')
+    return review('این دو شاخه مخصوص سهامی است که با مال مخمّس یا در حکم مخمّس خریداری شده است.');
+  if (!['trade_shares','investment_not_trade'].includes(m.purpose))
+    return review('قصد تجارت با خود سهام یا نگهداری سرمایه‌گذاری بدون قصد خرید و فروش باید مشخص شود.');
+  if (!money(m.purchase_value) || !money(m.current_value))
+    return review('ارزش خرید و ارزش فعلی سهام باید ثبت شود.');
+  const gain = Number(m.current_value) - Number(m.purchase_value);
+  if (m.purpose === 'trade_shares') {
+    if (m.sale_possible !== 'yes')
+      return review('برای سهامِ مال‌التجاره، امکان فروش و دریافت ثمن در سر سال باید احراز شود.');
+    if (gain <= 0) return excluded('افزایش قیمت مثبت نسبت به مبنای مخمّس‌شده وجود ندارد.');
+    if (m.inflation_only === 'yes')
+      return review('افزایش ناشی از تورم به مسئله 647 ارجاع دارد و نتیجه قطعی صادر نمی‌شود.');
+    return taxable(gain, 'طبق مسئله 680، افزایش قیمت سهام مخمّس که خود سهام با قصد تجارت نگهداری می‌شود، در صورت امکان فروش و دریافت ثمن، درآمد سال است.', { issue: 680, valuation: 'saleable_appreciation' });
+  }
+  if (m.sold_this_year !== 'yes')
+    return excluded('طبق مسئله 681، افزایش قیمت بازاری سهام غیرتجاری تا پیش از فروش خمس ندارد.');
+  if (!money(m.sale_price)) return review('مبلغ فروش سهام ثبت نشده است.');
+  const realized = Number(m.sale_price) - Number(m.purchase_value);
+  if (realized <= 0) return excluded('افزایش قیمت تحقق‌یافته در فروش وجود ندارد.');
+  if (m.sale_proceeds_spent_on_livelihood === 'yes')
+    return excluded('افزایش قیمت در همان سال فروش و پیش از سال خمسی در مؤونه مصرف شده است.');
+  if (m.sale_proceeds_spent_on_livelihood !== 'no')
+    return review('مصرف یا باقی‌ماندن درآمد فروش تا پایان سال مشخص نیست.');
+  return taxable(realized, 'طبق مسئله 681، افزایش قیمت سهام غیرتجاری پس از فروش درآمد سال فروش است و اگر تا پایان سال در مؤونه مصرف نشود خمس دارد.', { issue: 681, valuation: 'realized_gain' });
+}
+
+function sharesBoughtWithCurrentIncome682(m = {}) {
+  if (m.purchase_source !== 'current_income')
+    return review('این حکم درباره سهامی است که با درآمد بین سال خریداری شده است.');
+  if (m.capital_exception_applies === 'yes')
+    return review('استثنای سرمایه کسب باید طبق مسئله 640 به‌طور مستقل بررسی شود.');
+  if (!money(m.year_end_value)) return review('ارزش سهام در پایان سال خمسی ثبت نشده است.');
+  if (m.is_household_use === 'yes')
+    return review('سهام مؤونه محسوب نمی‌شود؛ علت انتخاب مؤونه باید بررسی و اصلاح شود.');
+  return taxable(Number(m.year_end_value), 'طبق مسئله 682، سهام خریداری‌شده با درآمد بین سال، جز در استثنای سرمایه کسب، در پایان سال به ارزش فعلی مشمول خمس است.', { issue: 682, valuation: 'year_end_value' });
+}
+
+function corporateShareProfit683(m = {}) {
+  if (m.profit_state === 'received_or_credited') {
+    if (!money(m.profit_amount)) return review('مبلغ سود دریافت‌شده یا واریزشده ثبت نشده است.');
+    if (m.profit_spent_on_livelihood === 'yes')
+      return excluded('سود دریافت‌شده یا واریزشده در مؤونه مصرف شده است.');
+    if (m.profit_spent_on_livelihood !== 'no')
+      return review('مصرف یا باقی‌ماندن سود تا پایان سال مشخص نیست.');
+    return taxable(Number(m.profit_amount), 'طبق بند 1 مسئله 683، سود دریافت یا واریزشده شرکت که مازاد بر مؤونه باشد خمس دارد.', { issue: 683, valuation: 'received_or_credited_profit' });
+  }
+  if (m.profit_state === 'earned_unavailable') {
+    if (!money(m.profit_current_value)) return review('ارزش فعلی سود قطعیِ حاصل‌شده ولی غیرقابل دریافت باید ثبت شود.');
+    if (m.pay_current_value_now === 'yes')
+      return review('طبق بند 2 مسئله 683، می‌توان خمس سود را به قیمت فعلی در سر سال نقداً پرداخت کرد؛ ثبت پرداخت و مجوز تصرف وکیل باید تکمیل شود.', { issue: 683, candidateBase: Number(m.profit_current_value), valuation: 'current_value_of_unavailable_profit' });
+    if (m.wait_for_receipt === 'yes')
+      return review('می‌توان تا دریافت سود صبر کرد و هنگام دریافت، خمس آن را فوراً از درآمد سال قبل پرداخت کرد؛ این طلب باید به‌عنوان بدهی خمسِ سال قبل پیگیری شود.', { issue: 683, deferredPriorYearKhums: true });
+    return review('روش پرداخت خمس سود قطعی ولی غیرقابل دریافت باید مشخص شود.');
+  }
+  if (m.profit_state === 'retained_by_company') {
+    if (m.retained_purpose === 'reinvestment_or_future_depreciation')
+      return review('طبق بند 3 مسئله 683، سود حاصل‌شده‌ای که به عنوان سود انباشته برای افزایش سهام، سرمایه‌گذاری مجدد یا هزینه استهلاک آینده کنار گذاشته می‌شود مؤونه نیست و خمس دارد؛ سهم سهامدار و ارزش آن باید مستند شود.');
+    return review('علت و وضعیت سود انباشته شرکت مشخص نیست.');
+  }
+  if (m.profit_state === 'advance_not_earned')
+    return excluded('طبق بند 4 مسئله 683، مبلغ علی‌الحساب پرداختی پیش از حصول سود فعلاً خمس ندارد.');
+  if (m.profit_state === 'advance_profit_uncertain' && m.investigation_easy !== 'yes')
+    return excluded('طبق بند 4 مسئله 683، اگر حصول سود مشکوک و تحقیق میسر نباشد، مبلغ علی‌الحساب فعلاً خمس ندارد.');
+  if (m.profit_state === 'advance_profit_uncertain' && m.investigation_easy === 'yes')
+    return review('تحقیق درباره حصول سود میسر است؛ ابتدا تحقق یا عدم تحقق سود را روشن کنید.');
+  return review('وضعیت سود دریافت‌شده، قطعی ولی غیرقابل دریافت، سود انباشته یا علی‌الحساب مشخص نیست.');
+}
+
 module.exports = {
   goodwill642, livestock643_644, tradeAppreciation645, nonTradeAppreciation646,
   inflationAppreciation647, indebtedTradeGoods648, preserveValueConversion649,
@@ -638,5 +722,7 @@ module.exports = {
   deadLandRights667, goldCurrencyTrader668, otherTraderBenchmark669, tradeGoodsFairValuation670,
   hiredWorkAcrossYears671, multiyearOrchardSale672, multiyearRentalContract673,
   deferredDepreciationAllowance674, prepaidTenantRent675,
-  bankAgencyInvestment676, bankAgencyProfit677, bankNonAgencyProfit678
+  bankAgencyInvestment676, bankAgencyProfit677, bankNonAgencyProfit678,
+  corporateShareholderAuthorization679, sharesBoughtWithTaxedFunds680_681,
+  sharesBoughtWithCurrentIncome682, corporateShareProfit683
 };
