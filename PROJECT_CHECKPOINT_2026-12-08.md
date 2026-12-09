@@ -180,7 +180,7 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
   - 649 conversion of taxed funds solely to preserve value: https://www.sistani.org/persian/book/26576/6360/
   - 650 same-year price rise and fall; 651 next-year decline: https://www.sistani.org/persian/book/26576/6361/
 - Added isolated rule functions to `engines/sistani-selected.js`: `inflationAppreciation647`, `indebtedTradeGoods648`, `preserveValueConversion649`, `priceRiseThenFallSameYear650`, and `delayedSalePriceFall651`.
-- Added 20 regression assertions while preserving the previous 642-646 tests. Inflation ambiguity and the obligatory precaution in issue 651 remain review-gated.
+- Added 22 regression assertions while preserving the previous 642-646 tests. Inflation ambiguity and the obligatory precaution in issue 651 remain review-gated; the possible prior-year taxable base is reported only as a review candidate.
 - Added the Persian source/rule audit `MARJA_RULES_SISTANI_647_651_FA.md` and updated `engines/VALIDATION_SCOPE.md`.
 - Changes are isolated rule-engine work only. The new rules are not yet wired to the production annual ledger/UI; no claim of complete Sistani coverage or final all-marja calculation is made.
 - Next: verify the automatically triggered Android/Windows CI for these exact commits; then continue official issue extraction after 651 and separately audit production ledger mappings before any activation.
