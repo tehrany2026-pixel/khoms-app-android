@@ -102,6 +102,7 @@ jobs:
           node .github/scripts/patch-v2.38.176.cjs
           node .github/scripts/patch-v2.38.177.cjs
           node .github/scripts/patch-v2.38.178.cjs
+          node .github/scripts/patch-v2.38.179.cjs
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs
       - name: Export patched source for independent engine implementation audit
         if: always()
@@ -136,6 +137,7 @@ jobs:
           node engines/tests/sistani-special-717-718.test.cjs
           node engines/tests/sistani-selected.test.cjs
           node engines/tests/javadi-amoli.test.cjs
+          node engines/tests/javadi-amoli-runtime.test.cjs
           node engines/tests/imam-khomeini.test.cjs
           count=0
           for test_file in .github/scripts/test-*.cjs; do
@@ -202,7 +204,7 @@ jobs:
       - name: Publish signed APK after signature check (emulator test is separate)
         uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.178-pre-emulator
+          name: khoms-android-release-v2.38.179-pre-emulator
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
@@ -238,13 +240,13 @@ jobs:
           tar --exclude='./.git' --exclude='./node_modules' --exclude='./android/.gradle' --exclude='./android/app/build' --exclude='./dist' --exclude='./audit-source' -czf audit-source/khoms-patched-source-v2.38.178.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-android-release-v2.38.178
+          name: khoms-android-release-v2.38.179
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-tested-source-v2.38.178
+          name: khoms-tested-source-v2.38.179
           path: audit-source/khoms-patched-source-v2.38.178.tar.gz
           if-no-files-found: error
           retention-days: 30
@@ -361,6 +363,7 @@ jobs:
           node .github/scripts/patch-v2.38.177.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
           node .github/scripts/patch-v2.38.178.cjs
+          node .github/scripts/patch-v2.38.179.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.178 source patch failed' }
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
@@ -375,6 +378,7 @@ jobs:
           node engines/tests/sistani-selected.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Sistani selected 642-646 engine tests failed' }
           node engines/tests/javadi-amoli.test.cjs
+          node engines/tests/javadi-amoli-runtime.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Javadi Amoli independent engine tests failed' }
           node engines/tests/imam-khomeini.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Imam Khomeini independent engine tests failed' }
@@ -403,7 +407,7 @@ jobs:
           if ($actual -ne $expectedSha) { throw 'Windows installer SHA-512 does not match latest.yml' }
       - uses: actions/upload-artifact@v4
         with:
-          name: khoms-windows-v2.38.178
+          name: khoms-windows-v2.38.179
           path: dist/*
           if-no-files-found: error
           retention-days: 30
