@@ -2,7 +2,7 @@
 
 // Isolated conservative rules for selected Sistani issues 642-645.
 // NOT connected to the production calculator. Cross-referenced rules return review.
-const review = reason => ({ status: 'review', reason });
+const review = (reason, details = {}) => ({ status: 'review', reason, ...details });
 const excluded = reason => ({ status: 'excluded', base: 0, reason });
 const taxable = (base, reason, extra = {}) => ({ status: 'taxable', base, reason, ...extra });
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -199,7 +199,7 @@ function delayedSalePriceFall651(m = {}) {
       return review('بهای خرید و ارزش مال در پایان هر یک از دو سال باید ثبت شود.');
     if (Number(m.prior_year_end_value) <= Number(m.purchase_price) || Number(m.next_year_value) >= Number(m.prior_year_end_value))
       return review('افزایش قیمت در پایان سال اول و کاهش قیمت در سال بعد با ارقام ثبت‌شده سازگار نیست.');
-    return taxable(Number(m.prior_year_end_value) - Number(m.purchase_price), 'طبق احتیاط واجب مسئله 651، افزایش قیمت مال‌التجاره در سر سال قبل که با امکان فروش و به امید افزایش بیشتر نگه داشته شده، با کاهش قیمت در سال بعد ساقط نمی‌شود.', { issue: 651, valuation: 'prior_year_end_appreciation', obligatoryPrecaution: true });
+    return review('طبق احتیاط واجب مسئله 651، افزایش قیمت مال‌التجاره در سر سال قبل که با امکان فروش و به امید افزایش بیشتر نگه داشته شده، با کاهش قیمت در سال بعد ساقط نمی‌شود؛ برای اجرای احتیاط یا رجوع به مجتهد جامع‌الشرایط دیگر با رعایت الأعلم فالأعلم، تأیید لازم است.', { issue: 651, candidateBase: Number(m.prior_year_end_value) - Number(m.purchase_price), valuation: 'prior_year_end_appreciation', obligatoryPrecaution: true });
   }
   if (m.purchase_source !== 'current_income' || m.household_use !== 'no' || m.khums_paid_for_prior_year !== 'no')
     return review('برای شاخه غیرتجاری، خرید از درآمد، مصرف‌نشدن در مؤونه و نپرداختن خمس سال قبل باید احراز شود.');
