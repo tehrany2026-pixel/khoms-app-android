@@ -67,6 +67,8 @@
       });
     }
     if(mode==='orchard_for_fruit_665'){
+      if(m.orchard_665_period==='later')return review('در سال‌های بعد از احداث باغ، فقط افزوده‌های همان سال و نماء سالانه با سابقه پرداخت خمس سال اول تطبیق می‌شود؛ این شاخه تا ثبت کامل افزوده‌ها نتیجه قطعی نمی‌دهد.');
+      if(m.orchard_665_period!=='first')return review('مشخص کنید این نخستین سال پس از احداث باغ است یا سال‌های بعد.');
       const source=m.orchard_665_source==='taxed'?'taxed_or_exempt':m.orchard_665_source==='debt_due'?'aged_unpaid':m.orchard_665_source==='current_income'?'current_income':'';
       const orchardValue=n(m.orchard_665_land_value)+n(m.orchard_665_plants_value)+n(m.orchard_665_other_assets_value);
       const base=e.orchardForProduce665({
@@ -89,7 +91,10 @@
       return base;
     }
     if(mode==='orchard_as_trade_asset_666'){
-      if(m.orchard_666_inflation==='yes')return review('افزایش قیمت باغ دارای بخش تورمی است؛ سهم تورم باید طبق مسئله 647 جدا شود و بدون آن نتیجه قطعی صادر نمی‌شود.');
+      if(m.orchard_666_remaining!=='yes')return review('باقی بودن باغ در پایان سال خمسی باید احراز شود.');
+      if(m.orchard_666_sale_possible!=='yes')return review('امکان معامله و دریافت قیمت باغ در پایان سال باید احراز شود.');
+      if(m.orchard_666_inflation!=='no')return review('سهم تورمی باید طبق مسئله 647 جدا شود؛ تا زمانی که غیرتورمی بودن افزایش قیمت احراز نشود، نتیجه قطعی صادر نمی‌شود.');
+      if(m.orchard_666_real_profit_confirmed!=='yes')return review('سود واقعی و غیرتورمی افزایش قیمت باید عرفاً احراز شود.');
       if(m.orchard_666_source==='current_income'&&m.orchard_665_initial_khums_paid!=='yes')return review('خمس اصل باغ خریداری‌شده با درآمد بین سال و مبنای آن باید احراز شود؛ بدون آن افزایش قیمت جداگانه محاسبه نمی‌شود.');
       return e.orchardHeldForSale666({
         purpose:'sell_orchard_itself',
