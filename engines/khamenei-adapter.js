@@ -6,6 +6,8 @@
 })(typeof window!=='undefined'?window:null,function(){
   function review(code,message,details){return {status:'review',code,message,details:details||[]};}
   function isoValid(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const [y,m,d]=v.split('-').map(Number),dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d;}
+  // Empty values must not be coerced to zero by Number().
+  function validAmount(value){if(value===null||value===undefined||(typeof value==='string'&&value.trim()===''))return false;const n=typeof value==='number'?value:Number(value);return Number.isFinite(n)&&n>=0;}
   function buildKhameneiPeriods(year,items,helpers){
     if(!year||!Array.isArray(items)||!helpers||typeof helpers.anniversary!=='function'||typeof helpers.parseDate!=='function'||!isoValid(helpers.todayISO))return review('adapter_context','اطلاعات سال، تاریخ امروز یا ابزار تقویم برای بررسی این پرونده کامل نیست.');
     if(year.khameneiSourceAuditConfirmed!==true)return review('source_audit_confirmation','پیش از محاسبه باید تأیید شود که همه درآمدها و هزینه‌های این دوره ثبت شده و هیچ بدهی، سرمایه، طلب یا مال ویژه خارج از دفترهای پشتیبانی‌شده در پرونده وجود ندارد.');
@@ -14,7 +16,7 @@
     const unsupported=items.filter(x=>!x||!['income','expense','business_expense'].includes(x.type));
     if(unsupported.length)return review('unsupported_items','این نسخه هنوز همه انواع دارایی، بدهی، مطالبات و اقلام ویژه را به قواعد مستقل این مرجع متصل نکرده است؛ محاسبه قطعی متوقف شد.',unsupported.map(x=>({id:x&&x.id,type:x&&x.type})));
     if(!incomes.length)return review('no_income','برای این دوره درآمدی ثبت نشده است.');
-    if(incomes.some(x=>!isoValid(x.incomeOwnedDateISO)||!Number.isFinite(Number(x.amount))||Number(x.amount)<0))return review('income_data','مبلغ یا تاریخ مالکیت یکی از درآمدها معتبر نیست.');
+    if(incomes.some(x=>!isoValid(x.incomeOwnedDateISO)||!validAmount(x.amount)))return review('income_data','مبلغ یا تاریخ مالکیت یکی از درآمدها معتبر نیست؛ مبلغ خالی را نمی‌توان صفر فرض کرد.');
     const patterns=[...new Set(incomes.map(x=>x.khameneiIncomePattern||''))];
     if(patterns.length!==1||!patterns[0])return review('income_pattern_missing','مبنای آغاز سال برای همه درآمدها باید مشخص و یکسان باشد؛ درآمدهای با مبنای متفاوت باید جداگانه بررسی شوند.');
     const pattern=patterns[0],calendar=year.calendar||'شمسی';
@@ -43,6 +45,7 @@
       if(!parsed||parsed.ok!==true||!isoValid(parsed.iso))return review('expense_date','تاریخ هزینه در تقویم انتخابی معتبر نیست.',[{id:item.id}]);
       if(item.linkedIncomeId&&!incomes.some(i=>i.id===item.linkedIncomeId))return review('expense_income_link','درآمد متصل به هزینه در این پرونده پیدا نشد.',[{id:item.id}]);
       if(parsed.iso<start||parsed.iso>=ann.iso||parsed.iso>helpers.todayISO)return review('expense_outside_period','تاریخ هزینه بیرون از دوره درآمدی مربوط است.',[{id:item.id,date:parsed.iso}]);
+      if(!validAmount(item.amount))return review('expense_amount','مبلغ هزینه خالی یا نامعتبر است؛ محاسبه متوقف شد.',[{id:item.id}]);
       eligibleExpenses.push({id:item.id,amount:Number(item.amount),eligible:true,periodValid:true});
     }
     const input={sourceAuditComplete:true,unsupportedItemCount:0,debts:[],capitalAssets:[],receivables:[],familyFunds:[],householdGoods:[],agriculturalProducts:[],specialItems:[],corporateEntities:[],incomes:incomes.map(x=>({amount:Number(x.amount),periodValid:true})),expenses:eligibleExpenses};
