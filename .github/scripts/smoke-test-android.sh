@@ -13,7 +13,7 @@ adb shell dumpsys package "$PACKAGE" | grep -F 'versionName=2.38.87'
 
 adb install -r "$CURRENT_APK"
 adb shell am start -W -n "$PACKAGE/.MainActivity"
-adb shell dumpsys package "$PACKAGE" | grep -F 'versionName=2.38.177'
+adb shell dumpsys package "$PACKAGE" | grep -F 'versionName=2.38.178'
 
 sleep 10
 APP_PID="$(adb shell pidof "$PACKAGE" | tr -d '\r' | tr -d ' ')"
