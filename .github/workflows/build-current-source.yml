@@ -359,6 +359,9 @@ jobs:
           node .github/scripts/patch-v2.38.176.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.176 source patch failed' }
           node .github/scripts/patch-v2.38.177.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
+          node .github/scripts/patch-v2.38.178.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'v2.38.178 source patch failed' }
           git checkout HEAD -- engines/sistani-selected.js engines/tests/sistani-selected.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'v2.38.177 source patch failed' }
           npm run verify
