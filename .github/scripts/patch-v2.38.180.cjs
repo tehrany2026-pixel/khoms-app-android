@@ -39,6 +39,7 @@ let v=read('scripts/validate-source.cjs')
   .replaceAll("pkg.version, '2.38.179'","pkg.version, '2.38.180'")
   .replaceAll('Khoms 2.38.179 source validation: PASS','Khoms 2.38.180 source validation: PASS')
   .replaceAll('نسخه ۲٫۳۸٫۱۷۹','نسخه ۲٫۳۸٫۱۸۰')
+    .replaceAll("version: '2026-12-08-sistani-fiscal-ledger-2.38.176'","version: '2026-12-09-sistani-fiscal-ledger-2.38.180'")
   .replaceAll('636-637, 642-644, 652-657','636-637, 642-644, 652-667, 671-675');
 const productionModes=['rental_house_construction_659','shroud_appreciation_660','taxed_asset_growth_661_662','commercial_timber_trees_663','mixed_maturity_crops_664','orchard_for_fruit_665','orchard_as_trade_asset_666','barren_land_tahjir_667','deferred_service_wages_671','multi_year_sale_rent_672_674','tenant_prepaid_rent_675'];
 const checks=productionModes.map(mode=>"assert(html.includes(\"if(goodwillMode==='"+mode+"')\"), 'Sistani production branch missing: "+mode+"');").join('\n');
