@@ -109,6 +109,13 @@ let pkg=read('package.json');pkg=once(pkg,'"version": "2.38.181"','"version": "2
 for(const rel of ['app/build.gradle','android/app/build.gradle']){let g=read(rel);g=once(g,"versionCode 224; versionName '2.38.181'","versionCode 225; versionName '2.38.182'",'Android version '+rel);write(rel,g);}
 let validator=read('scripts/validate-source.cjs');validator=validator.replace(/2\.38\.181/g,'2.38.182').replace(/versionCode 224/g,'versionCode 225').replace(/نسخه ۲٫۳۸٫۱۸۱/g,'نسخه ۲٫۳۸٫۱۸۲');
 
+const oldRentalAssertion="assert(html.includes(\"if(goodwillMode==='rental_house_construction_659')\"), 'Sistani production branch missing: rental_house_construction_659');";
+const newRentalAssertion="const sistaniAdapter = fs.readFileSync('app/src/main/assets/sistani-production-adapter.js', 'utf8');\nassert(sistaniAdapter.includes('rental_house_construction_659'), 'Sistani adapter route missing: rental_house_construction_659');";
+if(validator.includes(oldRentalAssertion))validator=once(validator,oldRentalAssertion,newRentalAssertion,'delegate issue 659 validation to adapter');
+const oldMultiAssertion="assert(html.includes(\"if(goodwillMode==='multi_year_sale_rent_672_674')\"), 'Sistani production branch missing: multi_year_sale_rent_672_674');";
+const newMultiAssertion="assert(sistaniAdapter.includes('multi_year_sale_rent_672_674'), 'Sistani adapter route missing: multi_year_sale_rent_672_674');";
+if(validator.includes(oldMultiAssertion))validator=once(validator,oldMultiAssertion,newMultiAssertion,'delegate issue 672 validation to adapter');
+
 const pkgVersionAssertion="assert.equal(pkg.version, '2.38.182');";
 const runtimeAssertions=pkgVersionAssertion+"\nconst sistaniBrowserAssets=['sistani-selected-engine.js','sistani-production-adapter.js','sistani-reconciliation.js'];\nfor(const asset of sistaniBrowserAssets){assert(fs.existsSync('app/src/main/assets/'+asset),'Missing Sistani browser asset: '+asset);assert(pkg.build.files.includes('app/src/main/assets/'+asset),'Sistani browser asset is not packaged: '+asset);}\nconst selectedScriptIndex=html.indexOf('src=\"sistani-selected-engine.js\"'),adapterScriptIndex=html.indexOf('src=\"sistani-production-adapter.js\"'),reconciliationScriptIndex=html.indexOf('src=\"sistani-reconciliation.js\"');assert(selectedScriptIndex>=0&&selectedScriptIndex<adapterScriptIndex&&adapterScriptIndex<reconciliationScriptIndex,'Sistani browser engines must load in dependency order');";
 validator=once(validator,pkgVersionAssertion,runtimeAssertions,'validate packaged Sistani browser runtime');
