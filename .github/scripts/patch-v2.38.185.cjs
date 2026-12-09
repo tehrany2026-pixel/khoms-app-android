@@ -1,0 +1,51 @@
+'use strict';
+const fs=require('node:fs');
+const R=p=>fs.readFileSync(p,'utf8'),W=(p,s)=>fs.writeFileSync(p,s,'utf8');
+function once(s,a,b,label){const n=s.split(a).length-1;if(n===0&&s.includes(b))return s;if(n<1)throw Error(label+': missing anchor');return s.replaceAll(a,b);}
+let h=R('app/src/main/assets/index.html');
+h=once(h,'سوابق ثبت‌شدهChanged','recordsChanged','repair renderResult identifier');
+if(h.includes('ثبت‌شدهChanged'))throw Error('invalid identifier fragment remains');
+W('app/src/main/assets/index.html',h);
+const p=JSON.parse(R('package.json'));
+if(p.version!=='2.38.184')throw Error('expected package version 2.38.184, got '+p.version);
+p.version='2.38.185';W('package.json',JSON.stringify(p,null,2)+'\n');
+for(const f of ['app/build.gradle','android/app/build.gradle']){
+ let s=R(f);
+ if(!s.includes("versionCode 227; versionName '2.38.184'"))throw Error('unexpected Android version in '+f);
+ s=s.replace("versionCode 227; versionName '2.38.184'","versionCode 228; versionName '2.38.185'");
+ W(f,s);
+}
+let v=R('scripts/validate-source.cjs').replaceAll('2.38.184','2.38.185').replaceAll('versionCode 227','versionCode 228');
+W('scripts/validate-source.cjs',v);
+const smoke='.github/scripts/smoke-test-android.sh';
+if(fs.existsSync(smoke))W(smoke,R(smoke).replaceAll('2.38.184','2.38.185'));
+W('.github/scripts/test-render-result-identifier-v2.38.185.cjs',[
+"'use strict';",
+"const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');",
+"const h=fs.readFileSync('app/src/main/assets/index.html','utf8');",
+"assert(!h.includes('ثبت‌شدهChanged'),'invalid Persian identifier containing whitespace remains');",
+"assert(h.includes('recordsChanged'),'renderResult change-tracking identifier is missing');",
+"const scripts=[...h.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());",
+"assert(scripts.length>0,'inline scripts not found');",
+"for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'inline-script-'+i+'.js'});",
+"console.log('v2.38.185 inline JavaScript syntax and render-result identifier regression: PASS');"
+].join('\n'));
+W('PROJECT_CHECKPOINT_2026-12-09_V2.38.185.md',[
+'# Checkpoint — 2026-12-09 — v2.38.185',
+'',
+'## Saved changes',
+'- Preserved the v2.38.183 year-start date-picker change: the existing year-calendar selector determines the calendar, and the date picker is used to choose the start date; edit mode also uses a picker.',
+'- Preserved the v2.38.184 Persian amount voice-input and user-facing status-label changes.',
+'- Fixed a JavaScript syntax regression introduced by replacing the internal word snapshot with Persian display text: the generated identifier سوابق ثبت‌شدهChanged contained whitespace. It is now the valid internal identifier recordsChanged.',
+'- Added a regression test that compiles every inline JavaScript block and checks that the invalid identifier is absent.',
+'- Bumped app metadata to 2.38.185 / versionCode 228.',
+'',
+'## Validation state',
+'- Patch is saved in source control and will be validated by the Android and Windows workflow.',
+'- Do not call this version released until the workflow passes, APK signing and emulator tests pass, and Windows outputs are produced.',
+'- The date control uses the device native date picker (Gregorian ISO value) and converts the displayed date using the selected Persian/Hijri/Gregorian calendar. A fully native non-Gregorian picker is not claimed.',
+'',
+'## Remaining product scope',
+'- This patch does not complete all fiqh branches or all requested marja engines. Keep unsupported branches in review status and do not claim a complete all-marja release.'
+].join('\n')+'\n');
+console.log('Applied v2.38.185: repair renderResult identifier, syntax regression test, version metadata and checkpoint.');
