@@ -30,4 +30,17 @@ r=buildKhameneiPeriods({khameneiSourceAuditConfirmed:true,calendar:'میلادی
 assert.equal(r.status,'review');assert.equal(r.code,'income_pattern_missing');
 r=buildKhameneiPeriods({khameneiSourceAuditConfirmed:true,calendar:'میلادی'},[income('i1','2024-02-30','periodic_income')],helpers);
 assert.equal(r.status,'review');assert.equal(r.code,'income_data');
-console.log('Khamenei production adapter: PASS (25 assertions)');
+// Empty/null/whitespace amounts must never be coerced to zero.
+for(const bad of ['', '   ', null, undefined, NaN, -1]){
+  r=buildKhameneiPeriods({khameneiSourceAuditConfirmed:true,calendar:'میلادی',startISO:'2024-01-01',fiscalProfile:'employed'},[{...income('bad-income','2024-02-01'),amount:bad}],helpers);
+  assert.equal(r.status,'review');assert.equal(r.code,'income_data');
+}
+for(const bad of ['', '   ', null, undefined, NaN, -1]){
+  r=buildKhameneiPeriods({khameneiSourceAuditConfirmed:true,calendar:'میلادی',startISO:'2024-01-01',fiscalProfile:'employed'},[income('i1','2024-02-01'),{...expense('bad-expense','2024-06-01'),amount:bad}],helpers);
+  assert.equal(r.status,'review');assert.equal(r.code,'expense_amount');
+}
+r=buildKhameneiPeriods({khameneiSourceAuditConfirmed:true,calendar:'میلادی',startISO:'2024-01-01',fiscalProfile:'employed'},[income('i1','2024-02-01'),{...expense('zero-expense','2024-06-01'),amount:0}],helpers);
+assert.equal(r.status,'ready');assert.equal(r.periods[0].input.expenses[0].amount,0);
+r=buildKhameneiPeriods({khameneiSourceAuditConfirmed:true,calendar:'میلادی'},[income('i1','2024-02-30','periodic_income')],helpers);
+assert.equal(r.status,'review');assert.equal(r.code,'income_data');
+console.log('Khamenei production adapter: PASS (missing-amount fail-closed guards)');
