@@ -229,3 +229,12 @@ Continue from this exact checkpoint and the exact source artifact 16130311443. A
 - Added Persian source audit `MARJA_RULES_SISTANI_676_678_FA.md`.
 - Bank investment principal points to business-capital issue 640; realized/advance profits and non-agency withdrawals have separate gates. Private-bank consent/ownership remains unresolved review.
 - New functions remain isolated, not connected to the production annual ledger. Next: verify CI, continue official rulings, and map each input to production records before activation.
+
+
+## Continuation checkpoint — 2026-12-09, Sistani issues 679-683
+
+- Official source audit continued at issues 679-683, Comprehensive Rulings vol. 2 (1403), official page 6382.
+- Added selected functions to `engines/sistani-selected.js` and 16 regression assertions to `engines/tests/sistani-selected.test.cjs`.
+- Added Persian source audit `MARJA_RULES_SISTANI_679_683_FA.md`.
+- Corporate authorization, share purpose, sale/realization, accumulated profit and per-shareholder reconciliation remain review-gated where required. These functions are still isolated and not connected to the production annual ledger.
+- Next: verify CI for these exact commits, continue official source extraction after 683, and map each rule to persisted production item fields before enabling.
