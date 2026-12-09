@@ -37,7 +37,7 @@ for(const f of ['app/build.gradle','android/app/build.gradle']){let s=R(f);s=onc
 
 let sv=R('.github/scripts/test-sistani-rule-version-v2.38.96.cjs');sv=sv.replace(/2026-12-09-sistani-fiscal-ledger-2\.38\.\d+/g,'2026-12-09-sistani-fiscal-ledger-2.38.181');W('.github/scripts/test-sistani-rule-version-v2.38.96.cjs',sv);
 let v=R('scripts/validate-source.cjs').replaceAll('2.38.185','2.38.186').replaceAll('نسخه ۲٫۳۸٫۱۸۵','نسخه ۲٫۳۸٫۱۸۶').replaceAll('versionCode 228','versionCode 229');W('scripts/validate-source.cjs',v);
-const smoke='.github/scripts/smoke-test-android.sh';if(fs.existsSync(smoke))W(smoke,R(smoke).replaceAll('2.38.185','2.38.186'));
+const smoke='.github/scripts/smoke-test-android.sh';if(fs.existsSync(smoke))W(smoke,R(smoke).replaceAll('2.38.178','2.38.186').replaceAll('2.38.185','2.38.186'));
 for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test-')&&x.endsWith('.cjs'))){const q='.github/scripts/'+name;let t=R(q);if(t.includes('2.38.185')||t.includes('نسخه ۲٫۳۸٫۱۸۵')||t.includes('2\\.38\\.185')||t.includes('versionCode 228'))W(q,t.replaceAll('2.38.185','2.38.186').replaceAll('نسخه ۲٫۳۸٫۱۸۵','نسخه ۲٫۳۸٫۱۸۶').replaceAll('2\\.38\\.185','2\\.38\\.186').replaceAll('versionCode 228','versionCode 229'));}
 for(const f of ['README.md','BUILD_STATUS.md','PROJECT_CHECKPOINT_FA.md'])if(fs.existsSync(f))W(f,R(f).replaceAll('2.38.185','2.38.186').replaceAll('versionCode 228','versionCode 229'));
 W('PROJECT_CHECKPOINT_2026-12-09_V2.38.186.md',[
