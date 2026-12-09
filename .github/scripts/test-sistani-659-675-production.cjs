@@ -48,4 +48,4 @@ vm.runInNewContext(html.slice(metaStart,metaEnd+1)+'\nthis.keys=Object.keys(ITEM
 ].forEach(k=>assert(metaCtx.keys.includes(k),'missing persisted input '+k));
 const profile=html.slice(html.indexOf('var RULES = {'),html.indexOf('\nfunction ruleFor'));
 assert(profile.includes("when: 'property_asset', active: true"),'Sistani property source registry must remain active');
-console.log('Sistani production HTML adapter 659-667 and 671-675: PASS (13 end-to-end decisions plus UI/persistence guards)');
+console.log('Sistani production HTML adapter 659-667 and 671-675: PASS (12 end-to-end decisions plus UI/persistence guards)');
