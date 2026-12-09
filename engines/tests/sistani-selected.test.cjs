@@ -156,3 +156,19 @@ assert.equal(e.prepaidTenantRent675({paid_full_rent_from_current_income:'yes',re
 assert.equal(e.prepaidTenantRent675({paid_full_rent_from_current_income:'yes',remaining_lease_benefit_value:500,prepayment_necessary_for_dignity:'no',remaining_lease_benefit_consumed:'no'}).base,500);
 assert.equal(e.prepaidTenantRent675({paid_full_rent_from_current_income:'yes',remaining_lease_benefit_value:500,prepayment_necessary_for_dignity:'no',remaining_lease_benefit_consumed:'yes'}).status,'excluded');
 console.log('Sistani selected issues 671-675: PASS (13 assertions)');
+
+
+// Issues 676-678: bank investment agency, realized/advance profit and non-agency withdrawal.
+assert.equal(e.bankAgencyInvestment676({funds_source:'current_income',sharia_agency_granted:'yes',bank_invests_under_islamic_contracts:'yes',reasonable_validity_probability:'yes',invested_amount:1000}).status,'review');
+assert.equal(e.bankAgencyInvestment676({funds_source:'current_income',sharia_agency_granted:'no',bank_invests_under_islamic_contracts:'yes',reasonable_validity_probability:'yes',invested_amount:1000}).status,'review');
+assert.equal(e.bankAgencyProfit677({sharia_agency_granted:'yes',profit_state:'realized_and_credited',profit_amount:200}).base,200);
+assert.equal(e.bankAgencyProfit677({sharia_agency_granted:'yes',profit_state:'advance_no_profit',profit_amount:200}).status,'excluded');
+assert.equal(e.bankAgencyProfit677({sharia_agency_granted:'yes',profit_state:'advance_profit_uncertain',investigation_easy:'no',profit_amount:200}).status,'excluded');
+assert.equal(e.bankAgencyProfit677({sharia_agency_granted:'yes',profit_state:'advance_profit_uncertain',investigation_easy:'yes',profit_amount:200}).status,'review');
+assert.equal(e.bankAgencyProfit677({sharia_agency_granted:'yes',profit_state:'unknown',profit_amount:200}).status,'review');
+assert.equal(e.bankNonAgencyProfit678({sharia_agency_granted:'no',withdrawn_from_account:'no'}).status,'excluded');
+assert.equal(e.bankNonAgencyProfit678({sharia_agency_granted:'no',withdrawn_from_account:'yes',bank_type:'private'}).status,'review');
+assert.equal(e.bankNonAgencyProfit678({sharia_agency_granted:'no',withdrawn_from_account:'yes',bank_type:'state',bank_country_islamic:'yes',half_donation_paid_to_devout_shia:'no'}).status,'review');
+assert.equal(e.bankNonAgencyProfit678({sharia_agency_granted:'no',withdrawn_from_account:'yes',bank_type:'state',bank_country_islamic:'yes',half_donation_paid_to_devout_shia:'yes',authorized_half_taken_into_ownership:'yes',authorized_half_amount:100,remaining_at_year_end:'yes'}).base,100);
+assert.equal(e.bankNonAgencyProfit678({sharia_agency_granted:'no',withdrawn_from_account:'yes',bank_type:'state',bank_country_islamic:'yes',half_donation_paid_to_devout_shia:'yes',authorized_half_taken_into_ownership:'yes',authorized_half_amount:100,remaining_at_year_end:'no'}).status,'excluded');
+console.log('Sistani selected issues 676-678: PASS (13 assertions)');
