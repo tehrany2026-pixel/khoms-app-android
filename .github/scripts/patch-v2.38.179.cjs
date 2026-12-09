@@ -31,7 +31,7 @@ let ktest='.github/scripts/test-khamenei-runtime-v177.cjs';write(ktest,read(ktes
 let launch='.github/scripts/test-launcher-icon-v2.38.37.cjs';write(launch,read(launch).replace('نسخه ۲٫۳۸٫۱۷۷','نسخه ۲٫۳۸٫۱۷۹'));
 let requested='.github/scripts/test-requested-marja-profiles-v2.38.78.cjs';let rs=read(requested);
 let requestedLines=rs.split(String.fromCharCode(10));
-const statusIndex=requestedLines.findIndex(line=>line.includes("profiles.filter(x=>x.id!=='sistani')"));
+const statusIndex=requestedLines.findIndex(line=>line.includes('profiles.filter('));
 if(statusIndex>=0)requestedLines.splice(statusIndex,1,
  "assert.equal(profiles.find(x=>x.id==='khamenei').status,'limited_verified');",
  "assert.equal(profiles.find(x=>x.id==='javadi').status,'limited_verified');",
