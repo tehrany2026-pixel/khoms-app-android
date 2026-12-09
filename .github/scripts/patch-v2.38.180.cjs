@@ -61,6 +61,9 @@ for(const name of fs.readdirSync('.github/scripts').filter(x=>x.startsWith('test
     .replaceAll("issue: '636-637, 642-644, 652-657', related_source: 'https://www.sistani.org/persian/book/26576/6355/'","issue: '636-637, 642-644, 652-667, 671-675', related_source: 'https://www.sistani.org/persian/book/26576/6355/'");
   write(p,s);
 }
+const versionTest='.github/scripts/test-sistani-rule-version-v2.38.96.cjs';
+let versionSource=read(versionTest).replace(/version: '[^']*sistani-fiscal-ledger-[^']*'/,"version: '2026-12-09-sistani-fiscal-ledger-2.38.180'");
+write(versionTest,versionSource);
 const goodwillTest='.github/scripts/test-sistani-goodwill-642-v2.38.127.cjs';
 let goodwillSource=read(goodwillTest)
   .replaceAll("issue: '636-637, 642, 652-657'","issue: '636-637, 642-644, 652-667, 671-675'")
