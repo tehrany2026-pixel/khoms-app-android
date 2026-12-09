@@ -556,11 +556,10 @@ function deferredDepreciationAllowance674(m = {}) {
   const depreciation = Number(m.current_year_depreciation);
   const spent = Number(m.amount_spent_on_livelihood);
   if (spent > allowance) return review('مبلغ مصرف‌شده از مانده ذخیره استهلاک بیشتر است.');
-  const released = allowance - spent;
-  if (released <= 0) return excluded('تمام مبلغ ذخیره‌شده در مؤونه مصرف شده است.');
-  if (released === depreciation)
-    return excluded('طبق مسئله 674، اگر مبلغ آزادشده برابر استهلاک همان سال باشد، خمس ندارد.');
-  return review('طبق مسئله 674، بخش مصرف‌نشده ذخیره افت قیمت پس از گذشت هر سال به نسبت کاهش قیمت همان سال درآمد آن سال می‌شود؛ تطبیق مانده و استهلاک واقعی لازم است.', { issue: 674, candidateIncome: released, currentYearDepreciation: depreciation });
+  const unappliedDepreciation = Math.max(0, depreciation - spent);
+  if (unappliedDepreciation <= 0)
+    return excluded('مقدار مربوط به استهلاک همان سال در مؤونه مصرف شده یا معادل استهلاک واقعی است؛ طبق مسئله 674 خمس ندارد.');
+  return review('طبق مسئله 674، فقط مبلغ مربوط به افت قیمت همان سال که در مؤونه همان سال مصرف نشده، درآمد آن سال محسوب می‌شود؛ تطبیق ذخیره و استهلاک واقعی لازم است.', { issue: 674, candidateIncome: unappliedDepreciation, currentYearDepreciation: depreciation, remainingAllowance: allowance - spent });
 }
 
 function prepaidTenantRent675(m = {}) {
