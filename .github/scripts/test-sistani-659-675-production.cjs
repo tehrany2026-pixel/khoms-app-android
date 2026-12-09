@@ -6,13 +6,15 @@ const vm=require('node:vm');
 const html=fs.readFileSync(path.join(process.cwd(),'app/src/main/assets/index.html'),'utf8');
 function extract(start,end){const a=html.indexOf(start);assert(a>=0,'missing '+start);const b=html.indexOf(end,a);assert(b>a,'missing end '+end);return html.slice(a,b);}
 const rulesSource=extract('var DECISION_RULES = {','\n};')+'\n};';
-const decisionSource=extract('function decisionFor(type, meta, amount)','\n// Independent marja profiles');
-const context={Object,Number,Math,String,Array,Set};
+const decisionSource=extract('function decisionFor(type, meta, amount, marja)','\n// Independent marja profiles');
+const context={Object,Number,Math,String,Array,Set,window:{}};
+vm.runInNewContext(fs.readFileSync('engines/sistani-selected.js','utf8'),context);
+vm.runInNewContext(fs.readFileSync('engines/sistani-production-adapter.js','utf8'),context);
 vm.runInNewContext(rulesSource+'\n'+decisionSource+'\nthis.decide=decisionFor;',context);
-const decide=meta=>context.decide('property_asset',meta,100);
+const decide=meta=>context.decide('property_asset',meta,100,'آیت‌الله سیستانی');
 let r;
 r=decide({property_mode:'rental_house_construction_659',house_659_not_annual_need:'yes',house_659_rental_intent:'yes',house_659_land_taxed:'yes',house_659_materials_taxed:'yes',house_659_other_current_costs:'no',house_659_income_expenses:20,house_659_total_cost:100,house_659_current_value:500});
-assert.equal(r.status,'taxable');assert.equal(r.base,100);
+assert.equal(r.status,'review');assert.equal(r.candidateBase,100);assert.equal(r.issue,659);
 assert.equal(decide({property_mode:'rental_house_construction_659',house_659_not_annual_need:'yes',house_659_rental_intent:'yes',house_659_land_taxed:'no'}).status,'review');
 r=decide({property_mode:'shroud_appreciation_660',shroud_660_taxed_source:'yes',shroud_660_not_for_sale:'yes',shroud_660_not_annual_need:'yes',shroud_660_sacred_writing_gain:'yes',shroud_660_materials_source:'current_income',shroud_660_value_increase:40});
 assert.equal(r.status,'taxable');assert.equal(r.base,40);
@@ -29,7 +31,7 @@ r=decide({property_mode:'orchard_for_fruit_665',orchard_665_purpose:'fruit',orch
 assert.equal(r.status,'taxable');assert.equal(r.base,270);
 assert.equal(decide({property_mode:'orchard_for_fruit_665',orchard_665_purpose:'sell_orchard',orchard_665_period:'first'}).status,'review');
 r=decide({property_mode:'orchard_as_trade_asset_666',orchard_666_source:'current_income',orchard_666_remaining:'yes',orchard_666_sale_possible:'yes',orchard_666_inflation:'no',orchard_666_real_profit_confirmed:'yes',orchard_666_purchase_cost:100,orchard_666_current_value:150,orchard_666_annual_growth_surplus:20,orchard_665_initial_khums_paid:'yes'});
-assert.equal(r.status,'taxable');assert.equal(r.base,170);
+assert.equal(r.status,'taxable');assert.equal(r.base,70);
 r=decide({property_mode:'barren_land_tahjir_667',land_667_acquired:'paid',land_667_payment_source:'current_income',land_667_paid_this_year:'yes',land_667_work_type:'none',land_667_annual_need_same_year:'no',land_667_payment_amount:100});
 assert.equal(r.status,'taxable');assert.equal(r.base,100);
 assert.equal(decide({property_mode:'barren_land_tahjir_667',land_667_acquired:'free',land_667_work_type:'none'}).status,'excluded');
@@ -45,7 +47,7 @@ assert.equal(r.status,'taxable');assert.equal(r.base,30);
 r=decide({property_mode:'tenant_prepaid_rent_675',tenant_675_prepaid:'yes',tenant_675_payment_source:'current_income',tenant_675_total_rent:1000,tenant_675_total_months:12,tenant_675_remaining_months:6,tenant_675_remaining_benefit_value:500,tenant_675_hardship_exception:'no'});
 assert.equal(r.status,'taxable');assert.equal(r.base,500);
 assert.equal(decide({property_mode:'tenant_prepaid_rent_675',tenant_675_prepaid:'yes',tenant_675_payment_source:'current_income',tenant_675_total_rent:1000,tenant_675_total_months:12,tenant_675_remaining_months:6,tenant_675_remaining_benefit_value:500,tenant_675_hardship_exception:'yes'}).status,'excluded');
-assert(!html.includes('sistani-production-adapter.js'),'experimental adapter must not be loaded in production');
+assert(html.includes('sistani-selected-engine.js')&&html.includes('sistani-production-adapter.js'),'audited selected-rule runtime must be loaded in production');assert(html.includes('window.KhomsSistaniSelectedRuntime.supports(m.property_mode)'),'production decision router must invoke supported Sistani rules');for(const file of ['sistani-selected-engine.js','sistani-production-adapter.js','sistani-reconciliation.js'])assert(fs.existsSync(path.join(process.cwd(),'app/src/main/assets',file)),'missing production script '+file);
 const metaStart=html.indexOf('var ITEM_META_INPUTS='),metaEnd=html.indexOf(';',metaStart),metaCtx={};
 vm.runInNewContext(html.slice(metaStart,metaEnd+1)+'\nthis.keys=Object.keys(ITEM_META_INPUTS);',metaCtx);
 [
