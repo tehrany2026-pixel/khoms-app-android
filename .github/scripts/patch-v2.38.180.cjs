@@ -10,7 +10,7 @@ function replaceOnce(p,oldText,newText){
 }
 const html='app/src/main/assets/index.html';
 let h=read(html);
-const decisionOld=/property_asset: \\{ title: '[^']*', issue: '642, 652-657'/;
+const decisionOld=/property_asset: \{ title: '[^']*', issue: '642, 652-657'/;
 const decisionNew="property_asset: { title: 'ملک، مغازه، سرقفلی، باغ و ساخت‌وساز؛ قواعد منتخب', issue: '642, 652-667, 671-675'";
 if(!h.includes(decisionNew)){
   if(!decisionOld.test(h))throw new Error('property_asset decision metadata anchor missing');
