@@ -112,4 +112,106 @@ function nonTradeAppreciation646(m = {}) {
   return taxable(gain / 5, 'در فرض هدیه غیرتجاری که خمس آن از مال دیگری پرداخت شده، یک‌پنجم افزایش قیمت حکم مال معاوضی دارد و پس از فروش و باقی‌ماندن تا پایان سال، درآمد مشمول خمس است.', { issue: 646, taxableFraction: 0.2 });
 }
 
-module.exports = { goodwill642, livestock643_644, tradeAppreciation645, nonTradeAppreciation646 };
+
+// Official source tranche: Sistani Comprehensive Rulings, vol. 2 (1403), issues 647-651.
+// Inflation ambiguity is fail-closed because issue 647 is an obligatory precaution.
+function inflationAppreciation647(m = {}) {
+  if (!money(m.total_gain) || !money(m.inflation_component))
+    return review('افزایش کل و سهم ناشی از تورم باید با سند قابل اتکا ثبت شود.');
+  const gain = Number(m.total_gain), inflation = Number(m.inflation_component);
+  if (inflation > gain) return review('سهم تورمی نمی‌تواند از کل افزایش قیمت بیشتر باشد.');
+  if (inflation === 0)
+    return gain > 0 ? taxable(gain, 'افزایش قیمت، سود عرفیِ غیرتورمی احراز شده است؛ مسئله 647 موضوعیت ندارد.', { issue: 647, inflationReviewAmount: 0 }) : excluded('افزایش قیمت مثبت وجود ندارد.');
+  return review('به موجب مسئله 647، خمسِ بخش ناشی از تورم در فرضی که سود عرفی بودن آن محرز نیست محل اشکال و مورد احتیاط واجب است؛ برای این بخش نتیجه قطعی صادر نمی‌شود.', {
+    issue: 647, totalGain: gain, inflationReviewAmount: inflation,
+    clearlyNonInflationaryGain: gain - inflation
+  });
+}
+
+function indebtedTradeGoods648(m = {}) {
+  if (m.trade_goods !== 'yes') return review('این قاعده مخصوص کالای خریداری‌شده برای تجارت است.');
+  if (!['credit','current_income'].includes(m.purchase_source))
+    return review('منبع خرید باید قرض/نسیه یا درآمد بین سال مشخص شود.');
+  if (m.sale_possible !== 'yes') return m.sale_possible === 'no'
+    ? excluded('امکان معامله و دریافت قیمت در سر سال احراز نشده است.')
+    : review('امکان معامله و دریافت قیمت در سر سال مشخص نیست.');
+  if (m.year_end_present !== 'yes') return review('موجود بودن کالا در سر سال خمسی احراز نشده است.');
+  if (!money(m.current_value) || !money(m.purchase_price))
+    return review('قیمت خرید و ارزش کالا در سر سال باید ثبت شود.');
+  const current = Number(m.current_value), cost = Number(m.purchase_price);
+  if (current <= cost) return excluded('افزایش قیمت مثبت وجود ندارد.');
+  if (m.purchase_source === 'current_income')
+    return taxable(current, 'طبق مسئله 648، کالای مال‌التجاره خریداری‌شده با درآمد بین سال به قیمت فعلی سر سال خمس دارد؛ حتی اگر افزایش قیمت ناشی از تورم باشد.', { issue: 648, valuation: 'current_value' });
+  if (!money(m.inflation_component))
+    return review('برای کالای خریداری‌شده با قرض/نسیه، سهم احتمالی افزایش ناشی از تورم باید بررسی شود.');
+  const inflation = Number(m.inflation_component);
+  if (inflation > current - cost) return review('سهم تورمی از کل افزایش قیمت بیشتر است.');
+  if (inflation > 0)
+    return review('افزایش ناشی از تورم به مسئله 647 ارجاع دارد و در این فرض احتیاط واجب مانع نتیجه قطعی است.', {
+      issue: 648, inflationReviewAmount: inflation, clearlyNonInflationaryGain: current - cost - inflation
+    });
+  return taxable(current - cost, 'طبق مسئله 648، افزایش قیمت کالای تجاری خریداری‌شده با قرض/نسیه و باقی‌مانده در سر سال، درآمد سال محسوب می‌شود؛ اصل بهای خریدِ پرداخت‌نشده خمس ندارد.', { issue: 648, valuation: 'appreciation_only', unpaidPurchasePriceExcluded: true });
+}
+
+function preserveValueConversion649(m = {}) {
+  if (m.purpose !== 'preserve_value') return review('قصد حفظ ارزش پول باید از قصد تجارت با عین کالا تفکیک شود.');
+  if (m.capital_status !== 'taxed_or_exempt') return review('مخمّس یا در حکم مخمّس بودن پول اولیه احراز نشده است.');
+  if (m.sold_this_year === 'no')
+    return excluded('طبق مسئله 649، تبدیل پول مخمّس برای حفظ ارزش، مال‌التجاره نیست و افزایش سالانه تا پیش از فروش خمس ندارد.');
+  if (m.sold_this_year !== 'yes') return review('فروش کالا در سال جاری مشخص نیست.');
+  if (m.year_end_remaining !== 'yes' && m.year_end_remaining !== 'no')
+    return review('باقی ماندن درآمد فروش تا پایان سال خمسی مشخص نیست.');
+  if (m.year_end_remaining === 'no') return excluded('افزایش قیمت فروش تا پایان سال در مؤونه مصرف شده است.');
+  if (!money(m.sale_price) || !money(m.purchase_price))
+    return review('قیمت خرید و مبلغ فروش باید ثبت شود.');
+  const gain = Number(m.sale_price) - Number(m.purchase_price);
+  if (gain <= 0) return excluded('افزایش قیمت مثبت نسبت به بهای خرید وجود ندارد.');
+  if (!money(m.inflation_component))
+    return review('سهم احتمالی افزایش ناشی از تورم باید طبق مسئله 647 بررسی شود.');
+  const inflation = Number(m.inflation_component);
+  if (inflation > gain) return review('سهم تورمی از کل افزایش قیمت بیشتر است.');
+  if (inflation > 0) return review('بخش ناشی از تورم به مسئله 647 و احتیاط واجب ارجاع دارد.', { issue: 649, inflationReviewAmount: inflation, clearlyNonInflationaryGain: gain - inflation });
+  return taxable(gain, 'طبق مسئله 649، پس از فروش کالای تهیه‌شده صرفاً برای حفظ ارزش پول، افزایش قیمت درآمد سال فروش است و در صورت باقی‌ماندن تا پایان سال خمس دارد.', { issue: 649, valuation: 'realized_gain' });
+}
+
+function priceRiseThenFallSameYear650(m = {}) {
+  if (m.sold_before_fall === 'yes')
+    return review('این حکم ناظر به مالی است که پیش از کاهش قیمت فروخته نشده باشد.');
+  if (m.sold_before_fall !== 'no') return review('فروخته نشدن مال پیش از کاهش قیمت احراز نشده است.');
+  if (m.rise_and_fall_same_year !== 'yes')
+    return review('باید احراز شود افزایش و کاهش قیمت هر دو در همان سال خمسی رخ داده‌اند.');
+  if (!money(m.peak_value) || !money(m.year_end_value))
+    return review('ارزش هنگام افزایش و ارزش پس از کاهش قیمت باید ثبت شود.');
+  if (Number(m.year_end_value) >= Number(m.peak_value))
+    return review('کاهش قیمت نسبت به ارزش قبلی احراز نشده است.');
+  return excluded('طبق مسئله 650، اگر مال فروخته نشود و افزایش و کاهش قیمت در همان سال خمسی رخ دهد، خمس افزایش موقت واجب نیست.', {
+    issue: 650, peakValue: Number(m.peak_value), yearEndValue: Number(m.year_end_value)
+  });
+}
+
+function delayedSalePriceFall651(m = {}) {
+  if (!['yes','no'].includes(m.trade_goods))
+    return review('تجاری یا غیرتجاری بودن مال مشخص نیست.');
+  if (m.trade_goods === 'yes') {
+    if (m.sale_possible !== 'yes' || m.held_for_higher_price !== 'yes' || m.next_year_price_fell !== 'yes')
+      return review('برای اجرای مسئله 651 باید امکان فروش در سر سال، نگهداری به امید افزایش بیشتر قیمت و کاهش قیمت در سال بعد همگی احراز شوند.');
+    if (!money(m.purchase_price) || !money(m.prior_year_end_value) || !money(m.next_year_value))
+      return review('بهای خرید و ارزش مال در پایان هر یک از دو سال باید ثبت شود.');
+    if (Number(m.prior_year_end_value) <= Number(m.purchase_price) || Number(m.next_year_value) >= Number(m.prior_year_end_value))
+      return review('افزایش قیمت در پایان سال اول و کاهش قیمت در سال بعد با ارقام ثبت‌شده سازگار نیست.');
+    return taxable(Number(m.prior_year_end_value) - Number(m.purchase_price), 'طبق احتیاط واجب مسئله 651، افزایش قیمت مال‌التجاره در سر سال قبل که با امکان فروش و به امید افزایش بیشتر نگه داشته شده، با کاهش قیمت در سال بعد ساقط نمی‌شود.', { issue: 651, valuation: 'prior_year_end_appreciation', obligatoryPrecaution: true });
+  }
+  if (m.purchase_source !== 'current_income' || m.household_use !== 'no' || m.khums_paid_for_prior_year !== 'no')
+    return review('برای شاخه غیرتجاری، خرید از درآمد، مصرف‌نشدن در مؤونه و نپرداختن خمس سال قبل باید احراز شود.');
+  if (m.next_year_price_fell !== 'yes' || !money(m.next_year_value) || !money(m.prior_year_end_value))
+    return review('کاهش قیمت در سال بعد و ارزش فعلی مال باید ثبت شود.');
+  if (Number(m.next_year_value) >= Number(m.prior_year_end_value))
+    return review('کاهش قیمت نسبت به پایان سال قبل احراز نشده است.');
+  return taxable(Number(m.next_year_value), 'طبق مسئله 651، در مال غیرتجاریِ ذخیره‌شده برای استفاده آینده، پس از کاهش قیمت در سال بعد، پرداخت خمس به قیمت فعلی کافی است و افزایش قیمت سال قبل جداگانه مطالبه نمی‌شود.', { issue: 651, valuation: 'current_value_after_decline' });
+}
+
+module.exports = {
+  goodwill642, livestock643_644, tradeAppreciation645, nonTradeAppreciation646,
+  inflationAppreciation647, indebtedTradeGoods648, preserveValueConversion649,
+  priceRiseThenFallSameYear650, delayedSalePriceFall651
+};
