@@ -159,3 +159,11 @@ The official Leader.ir book explicitly distinguishes circulating and fixed capit
 - Added 13 regression assertions. Bank principal routes to capital rule 640; non-agency private-bank ownership/consent remains review-gated.
 - Source audit: `MARJA_RULES_SISTANI_676_678_FA.md`.
 - **Not production-integrated:** these functions do not establish complete Sistani annual accounting.
+
+
+## Sistani issues 679-683 — isolated source-audited tranche (2026-12-09)
+
+- Added selected rules for shareholder/manager authorization (679), taxed-fund shares held for trade or investment (680-681), shares bought with current-year income (682), and corporate dividends/retained profits (683).
+- Added 16 regression assertions. Corporate allocation, manager authorization, unavailable profit and retained-profit accounting remain review-gated pending shareholder-level reconciliation.
+- Source audit: `MARJA_RULES_SISTANI_679_683_FA.md`.
+- **Not production-integrated:** no full Sistani coverage or end-to-end annual ledger claim.
