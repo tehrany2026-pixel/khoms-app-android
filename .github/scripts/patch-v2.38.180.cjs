@@ -38,7 +38,8 @@ let v=read('scripts/validate-source.cjs')
   .replaceAll("versionCode 222; versionName '2.38.179'","versionCode 223; versionName '2.38.180'")
   .replaceAll("pkg.version, '2.38.179'","pkg.version, '2.38.180'")
   .replaceAll('Khoms 2.38.179 source validation: PASS','Khoms 2.38.180 source validation: PASS')
-  .replaceAll('نسخه ۲٫۳۸٫۱۷۹','نسخه ۲٫۳۸٫۱۸۰');
+  .replaceAll('نسخه ۲٫۳۸٫۱۷۹','نسخه ۲٫۳۸٫۱۸۰')
+  .replaceAll('636-637, 642-644, 652-657','636-637, 642-644, 652-667, 671-675');
 if(!v.includes('sistani-production-adapter.js')){
   const anchor="assert(html.includes('goldFxReviewFieldsHtml')";
   const i=v.indexOf(anchor);
