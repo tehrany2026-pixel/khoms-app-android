@@ -576,6 +576,56 @@ function prepaidTenantRent675(m = {}) {
   return taxable(Number(m.remaining_lease_benefit_value), 'طبق مسئله 675، منفعت باقیمانده اجاره‌ای که از درآمد بین سال یکجا پرداخت شده، در سر سال خمس دارد؛ مگر استثنای حفظ شأن و حق خانواده احراز شود.', { issue: 675, valuation: 'remaining_lease_benefit' });
 }
 
+
+
+// Official source tranche: Sistani Comprehensive Rulings, vol. 2 (1403), issues 676-678.
+function bankAgencyInvestment676(m = {}) {
+  if (m.funds_source !== 'current_income')
+    return review('این حکم درباره سرمایه‌گذاری از درآمد بین سال است.');
+  if (m.sharia_agency_granted !== 'yes' || m.bank_invests_under_islamic_contracts !== 'yes' || m.reasonable_validity_probability !== 'yes')
+    return review('وکالت شرعی به بانک، سرمایه‌گذاری مشاع بر اساس عقود اسلامی و احتمال عقلایی صحت قراردادها باید احراز شود.');
+  if (!money(m.invested_amount)) return review('مبلغ سرمایه‌گذاری ثبت نشده است.');
+  return review('طبق مسئله 676، اصل سرمایه‌گذاری وکالتیِ معتبر از درآمد بین سال حکم سرمایه کسب را دارد و باید طبق قواعد سرمایه کسب (مسئله 640) و با ثبت تاریخ و مبنای سرمایه بررسی شود.', { issue: 676, candidateCapital: Number(m.invested_amount), linkedRule: 640 });
+}
+
+function bankAgencyProfit677(m = {}) {
+  if (m.sharia_agency_granted !== 'yes')
+    return review('برای سود حساب سرمایه‌گذاری وکالتی، وجود وکالت شرعی به بانک باید مشخص شود؛ در غیر این صورت مسئله 678 اجرا می‌شود.');
+  if (m.profit_state === 'realized_and_credited') {
+    if (!money(m.profit_amount)) return review('مبلغ سود قطعی و واریزشده ثبت نشده است.');
+    if (Number(m.profit_amount) === 0) return excluded('سود قطعی مثبت واریز نشده است.');
+    return taxable(Number(m.profit_amount), 'طبق مسئله 677، سود قطعی و واریزشده درآمد سال حصول آن است؛ اگر تا پایان سال در مؤونه مصرف نشود خمس دارد.', { issue: 677, valuation: 'profit_when_realized_and_credited' });
+  }
+  if (m.profit_state === 'advance_no_profit')
+    return excluded('طبق مسئله 677، مبلغ علی‌الحساب در فرضی که سود هنوز حاصل نشده، فعلاً خمس ندارد و حکم مال قرض را دارد.');
+  if (m.profit_state === 'advance_profit_uncertain' && m.investigation_easy !== 'yes')
+    return excluded('طبق مسئله 677، اگر حصول سود مشکوک و تحقیق آسان و میسر نباشد، مبلغ علی‌الحساب فعلاً خمس ندارد.');
+  if (m.profit_state === 'advance_profit_uncertain' && m.investigation_easy === 'yes')
+    return review('تحقیق درباره تحقق سود آسان است؛ ابتدا باید سود واقعی روشن شود.');
+  return review('وضعیت سود قطعی، علی‌الحساب یا مشکوک مشخص نیست.');
+}
+
+function bankNonAgencyProfit678(m = {}) {
+  if (m.sharia_agency_granted === 'yes')
+    return review('در فرض وجود وکالت شرعی، مسئله 677 اعمال می‌شود.');
+  if (m.withdrawn_from_account !== 'yes')
+    return excluded('طبق مسئله 678، سود بدون وکالت شرعی تا زمانی که از حساب برداشت نشده، فعلاً مشمول خمس نیست.');
+  if (m.bank_type === 'private')
+    return review('در بانک خصوصی، مالکیت و جواز تصرف در سود بدون وکالت وابسته به رضایت مالکان واقعی است؛ باید رضایت احراز شود.');
+  if (!['state','mixed_state_private'].includes(m.bank_type) || m.bank_country_islamic !== 'yes')
+    return review('نوع بانک و اسلامی بودن کشور برای حکم مجهول‌المالک باید مشخص شود.');
+  if (m.half_donation_paid_to_devout_shia !== 'yes')
+    return review('در فرض بانک دولتی یا مشترک در کشور اسلامی، پرداخت نصف به فقرای متدین شیعه و رعایت اجازه تصرف لازم است.');
+  if (m.authorized_half_taken_into_ownership !== 'yes')
+    return review('تملک و قبض نصف مجاز باید احراز شود.');
+  if (!money(m.authorized_half_amount)) return review('مبلغ نصف مجاز که قبض و تملک شده ثبت نشده است.');
+  if (m.remaining_at_year_end === 'no')
+    return excluded('نصف مجازِ قبض‌شده تا پایان سال باقی نمانده است.');
+  if (m.remaining_at_year_end !== 'yes')
+    return review('باقی ماندن نصف مجاز تا پایان سال مشخص نیست.');
+  return taxable(Number(m.authorized_half_amount), 'طبق مسئله 678، نصف مجازِ قبض و تملک‌شده درآمد بین سال است و اگر تا پایان سال باقی بماند و در مؤونه مصرف نشود خمس دارد.', { issue: 678, valuation: 'authorized_half_taken_into_ownership' });
+}
+
 module.exports = {
   goodwill642, livestock643_644, tradeAppreciation645, nonTradeAppreciation646,
   inflationAppreciation647, indebtedTradeGoods648, preserveValueConversion649,
@@ -587,5 +637,6 @@ module.exports = {
   timberTrees663, staggeredHarvest664, orchardForProduce665, orchardHeldForSale666,
   deadLandRights667, goldCurrencyTrader668, otherTraderBenchmark669, tradeGoodsFairValuation670,
   hiredWorkAcrossYears671, multiyearOrchardSale672, multiyearRentalContract673,
-  deferredDepreciationAllowance674, prepaidTenantRent675
+  deferredDepreciationAllowance674, prepaidTenantRent675,
+  bankAgencyInvestment676, bankAgencyProfit677, bankNonAgencyProfit678
 };
