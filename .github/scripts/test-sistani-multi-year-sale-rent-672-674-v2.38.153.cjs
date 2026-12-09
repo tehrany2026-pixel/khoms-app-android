@@ -6,8 +6,8 @@ const base={property_mode:'multi_year_sale_rent_672_674',multi_672_type:'orchard
 let x=c.decide('property_asset',base);assert.equal(x.status,'review');assert.equal(x.candidateBase,500);assert.equal(x.issue,672);
 x=c.decide('property_asset',{...base,multi_672_type:'rental_property'});assert.equal(x.status,'review');assert.equal(x.candidateBase,500);assert.equal(x.issue,673);
 x=c.decide('property_asset',{...base,multi_672_period:'later_year',multi_672_yearly_decrease_release:100,multi_672_actual_depreciation:80,multi_672_release_spent:10});assert.equal(x.status,'review');assert.equal(x.candidateIncome,70);assert.equal(x.issue,674);
-x=c.decide('property_asset',{...base,multi_672_period:'later_year',multi_672_yearly_decrease_release:100,multi_672_actual_depreciation:100,multi_672_release_spent:0});assert.equal(x.status,'excluded');
-x=c.decide('property_asset',{...base,multi_672_period:'later_year',multi_672_yearly_decrease_release:100,multi_672_actual_depreciation:80,multi_672_release_spent:20});assert.equal(x.status,'excluded');
+x=c.decide('property_asset',{...base,multi_672_period:'later_year',multi_672_yearly_decrease_release:100,multi_672_actual_depreciation:100,multi_672_release_spent:0});assert.equal(x.status,'review');assert.equal(x.candidateIncome,100);
+x=c.decide('property_asset',{...base,multi_672_period:'later_year',multi_672_yearly_decrease_release:100,multi_672_actual_depreciation:80,multi_672_release_spent:20});assert.equal(x.status,'review');assert.equal(x.candidateIncome,60);
 x=c.decide('property_asset',{...base,multi_672_property_taxed:'no'});assert.equal(x.status,'review');
 x=c.decide('property_asset',{...base,multi_672_total_value_decrease:700});assert.equal(x.status,'review');
 for(const k of ['multi_672_type','multi_672_property_taxed','multi_672_period','multi_672_contract_amount','multi_672_contract_year_spent','multi_672_total_value_decrease','multi_672_yearly_decrease_release','multi_672_actual_depreciation','multi_672_release_spent'])assert(h.includes("'"+k+"':'m_"+k+"'"),'persist '+k);
