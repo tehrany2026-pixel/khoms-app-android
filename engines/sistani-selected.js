@@ -325,11 +325,118 @@ function commercialPermitAppreciation658(m = {}) {
   return taxable(Number(m.appreciation_amount), 'طبق مسئله 658، افزایش قیمت مغازه ناشی از هزینه دریافت مجوز تجاری از درآمد بین سال خمس دارد.', { issue: 658 });
 }
 
+
+
+// Official source tranche: Sistani Comprehensive Rulings, vol. 2 (1403), issues 659-666.
+function rentalHomeConstruction659(m = {}) {
+  if (m.household_use !== 'no' || m.rental_intent !== 'yes')
+    return review('این حکم مخصوص منزلی است که مؤونه شخص نیست و برای اجاره ساخته شده است.');
+  if (m.land_and_materials_source !== 'taxed_or_exempt')
+    return review('مخمّس یا در حکم مخمّس بودن زمین و تمام مصالح ساختمانی احراز نشده است.');
+  if (!money(m.depreciation_cost_from_income) || !money(m.total_project_cost) ||
+      !money(m.current_property_value) || Number(m.total_project_cost) <= 0)
+    return review('هزینه‌های استهلاکی پرداخت‌شده از درآمد، کل هزینه پروژه و ارزش فعلی ملک باید ثبت شود.');
+  const share = Number(m.depreciation_cost_from_income) / Number(m.total_project_cost);
+  if (share > 1) return review('هزینه‌های ثبت‌شده از کل هزینه پروژه بیشتر است.');
+  const candidate = Number(m.current_property_value) * share;
+  return review('طبق مسئله 659، منزل به نسبت هزینه‌های استهلاکی ساخت که از درآمد بین سال پرداخت شده، متعلق خمس است؛ سهم زیر برآورد اولیه است و پیش از نتیجه قطعی باید مبنای ارزیابی و هزینه‌های قابل احتساب تأیید شود.', {
+    issue: 659, candidateBase: candidate, incomeFundedShare: share, valuation: 'proportional_current_value'
+  });
+}
+
+function shroudInscriptionAppreciation660(m = {}) {
+  if (m.shroud_source !== 'taxed_or_exempt' || m.held_for_sale !== 'no' || m.household_use !== 'no')
+    return review('مخمّس بودن کفن، نگهداری‌نشدن برای فروش و مؤونه نبودن آن باید احراز شود.');
+  if (!money(m.appreciation_amount)) return review('مقدار افزایش قیمت ناشی از نوشتن قرآن و ادعیه باید ثبت شود.');
+  const gain = Number(m.appreciation_amount);
+  if (gain === 0) return excluded('افزایش قیمت ناشی از نوشتن قرآن و ادعیه وجود ندارد.');
+  if (m.materials_source === 'taxed_or_exempt')
+    return excluded('طبق مسئله 660، اگر مواد مصرفی مخمّس یا در حکم مخمّس باشد، افزایش قیمت کفن خمس ندارد.');
+  if (m.materials_source === 'current_income')
+    return taxable(gain, 'طبق مسئله 660، افزایش قیمت کفن ناشی از مواد مصرفی خریداری‌شده با درآمد بین سال، در پایان سال خمس دارد.', { issue: 660 });
+  return review('منبع تهیه مواد مصرفی مانند گلاب و زعفران مشخص نیست.');
+}
+
+function taxedAssetYields661_662(m = {}) {
+  if (m.asset_status !== 'taxed_or_exempt' || m.asset_is_household_use !== 'no')
+    return review('مخمّس یا در حکم مخمّس بودن اصل مال و مؤونه نبودن آن احراز نشده است.');
+  if (!['separate','attached_substantial'].includes(m.growth_type))
+    return review('نوع نماء باید جداشونده/شبه‌جداشونده یا رشد متصلِ عرفاً زیادی مال باشد.');
+  if (!money(m.growth_value) || !money(m.yearly_expenses))
+    return review('ارزش نماء و هزینه‌های سالانه مرتبط باید ثبت شود.');
+  const net = Number(m.growth_value) - Number(m.yearly_expenses);
+  if (net <= 0) return excluded('نماء پس از کسر هزینه‌های سالانه مازاد مثبت ندارد.');
+  if (m.growth_sold === 'yes') {
+    if (m.proceeds_remaining_at_year_end !== 'yes' && m.proceeds_remaining_at_year_end !== 'no')
+      return review('باقی ماندن درآمد فروش نماء تا پایان سال مشخص نیست.');
+    if (m.proceeds_remaining_at_year_end === 'no')
+      return excluded('درآمد فروش نماء تا پایان سال در مؤونه مصرف شده است.');
+  } else if (m.growth_sold !== 'no') return review('وضعیت فروش نماء مشخص نیست.');
+  return taxable(net, 'طبق مسائل 661 و 662، نماء مال مخمّس یا در حکم مخمّس که مؤونه نیست، پس از کسر مؤونه سال در پایان سال خمس دارد.', { issue: m.issue === 662 ? 662 : 661, valuation: 'net_annual_growth' });
+}
+
+function timberTrees663(m = {}) {
+  if (m.purpose !== 'commercial_timber' || m.purchase_source !== 'current_income')
+    return review('این حکم مخصوص نهال خریداری‌شده با درآمد بین سال به قصد تجارت با چوب درخت است.');
+  if (!['first','later'].includes(m.year_stage) || !money(m.seedling_value) || !money(m.annual_growth_value))
+    return review('مرحله سال اول یا سال‌های بعد، ارزش نهال و ارزش رشد سالانه باید مشخص شود.');
+  if (m.year_stage === 'first')
+    return taxable(Number(m.seedling_value) + Number(m.annual_growth_value), 'طبق مسئله 663، در سال خمسی اول خمس اصل نهال و رشد همان سال واجب است.', { issue: 663, valuation: 'seedling_plus_first_year_growth' });
+  return taxable(Number(m.annual_growth_value), 'طبق مسئله 663، در سال‌های بعد خمس رشد همان سال درختان واجب است.', { issue: 663, valuation: 'annual_growth_only' });
+}
+
+function staggeredHarvest664(m = {}) {
+  if (!['ripe','unripe','mixed'].includes(m.harvest_state))
+    return review('وضعیت به ثمر رسیدن محصولات در سر سال مشخص نیست.');
+  if (!money(m.ripe_value) || !money(m.unripe_current_value) || !money(m.year_end_allowance))
+    return review('ارزش محصول رسیده، ارزش فعلی محصول نارس موجود در سر سال و مقدار مؤونه باید ثبت شود.');
+  const currentIncome = Number(m.ripe_value) + Number(m.unripe_current_value);
+  const surplus = currentIncome - Number(m.year_end_allowance);
+  if (surplus <= 0) return excluded('محصول رسیده و ارزش فعلی محصول نارس پس از کسر مؤونه مازاد مثبت ندارد.');
+  return taxable(surplus, 'طبق مسئله 664، محصول رسیده درآمد سال جاری است و محصول نارسِ موجود و دارای ارزش مالی نیز به ارزش فعلی سر سال از درآمد همین سال محسوب می‌شود؛ محصولی که بعداً به ثمر می‌رسد و در سر سال ارزش مالی ندارد، درآمد سال بعد است.', { issue: 664, valuation: 'ripe_plus_unripe_current_value_less_allowance' });
+}
+
+function orchardForProduce665(m = {}) {
+  if (m.purpose !== 'produce_not_orchard_sale')
+    return review('باید قصد تجارت با میوه و محصول، نه فروش خود باغ، احراز شود؛ قصد فروش باغ به مسئله 666 مربوط است.');
+  if (!['taxed_or_exempt','aged_unpaid','current_income'].includes(m.orchard_source))
+    return review('منبع تهیه یا احداث باغ مشخص نیست.');
+  if (m.orchard_source === 'taxed_or_exempt') {
+    if (m.orchard_appreciation_after_taxed_purchase === 'yes')
+      return excluded('طبق مسئله 665، افزایش قیمت باغی که با مال مخمّس یا در حکم مخمّس احداث شده، خمس ندارد مگر فروش به بیش از ارزش مخمّس‌شده.');
+  }
+  if (m.orchard_source === 'aged_unpaid') {
+    if (!money(m.purchase_price)) return review('قیمت خرید باغ و زمین ثبت نشده است.');
+    if (m.transaction_type !== 'debt_in_dhimma')
+      return review('کفایت پرداخت خمس قیمت خرید در این حکم، به فرض معامله کلی در ذمه و پرداخت پول وابسته است.');
+    return taxable(Number(m.purchase_price), 'طبق مسئله 665، در فرض خرید با مال سال‌گذشتۀ پرداخت‌نشده و معامله کلی در ذمه، پرداخت خمس قیمت خرید کافی است.', { issue: 665, valuation: 'purchase_price' });
+  }
+  if (!money(m.current_orchard_value) || !money(m.establishment_costs))
+    return review('ارزش فعلی زمین و باغ و هزینه‌های احداث باید ثبت شود.');
+  const base = Math.max(0, Number(m.current_orchard_value) - Number(m.establishment_costs));
+  return taxable(base, 'طبق مسئله 665، باغ احداث‌شده با درآمد بین سال در سر سال به قیمت فعلی پس از کسر مخارج، مشمول خمس است.', { issue: 665, valuation: 'current_value_less_costs' });
+}
+
+function orchardHeldForSale666(m = {}) {
+  if (m.purpose !== 'sell_orchard_itself')
+    return review('این حکم مخصوص باغی است که خود باغ برای فروش و تجارت نگهداری می‌شود.');
+  if (!money(m.original_taxable_base) || !money(m.current_value) || !money(m.annual_growth_value))
+    return review('مبنای خمس اصل باغ، ارزش فعلی و رشد سالانه باید ثبت شود.');
+  if (m.sale_possible !== 'yes')
+    return review('امکان معامله و دریافت قیمت در سر سال احراز نشده است.');
+  if (m.khums_paid_on_original !== 'yes')
+    return review('خمس اصل باغ و مبنای پرداخت آن احراز نشده است.');
+  const appreciation = Math.max(0, Number(m.current_value) - Number(m.original_taxable_base));
+  return taxable(appreciation + Number(m.annual_growth_value), 'طبق مسئله 666، باغی که خود آن مال‌التجاره است، علاوه بر احکام اصل و رشد، در صورت امکان معامله و دریافت قیمت، افزایش قیمت پایان هر سال نیز مشمول خمس است؛ تورم باید جداگانه طبق مسئله 647 بررسی شود.', { issue: 666, valuation: 'appreciation_plus_annual_growth' });
+}
+
 module.exports = {
   goodwill642, livestock643_644, tradeAppreciation645, nonTradeAppreciation646,
   inflationAppreciation647, indebtedTradeGoods648, preserveValueConversion649,
   priceRiseThenFallSameYear650, delayedSalePriceFall651,
   saleOfGiftedResidence652, taxedValueBasis653, constructionLandAppreciation654,
   exchangedBusinessPremises655, homeForApartmentsContractor656,
-  shopRenovationAppreciation657, commercialPermitAppreciation658
+  shopRenovationAppreciation657, commercialPermitAppreciation658,
+  rentalHomeConstruction659, shroudInscriptionAppreciation660, taxedAssetYields661_662,
+  timberTrees663, staggeredHarvest664, orchardForProduce665, orchardHeldForSale666
 };
