@@ -8,6 +8,15 @@ const newExport="const api = { annualSurplus, capitalAndWorkplace, mahrExcess, h
 if(!engine.includes(newExport)){if(!engine.includes(oldExport))throw new Error('Javadi engine export anchor missing');engine=engine.replace(oldExport,newExport);write('engines/javadi-amoli.js',engine);}
 fs.copyFileSync('engines/javadi-amoli.js','app/src/main/assets/javadi-amoli-engine.js');
 fs.copyFileSync('engines/javadi-amoli-runtime.js','app/src/main/assets/javadi-amoli-runtime.js');
+replaceOnce('engines/javadi-amoli.js','// This module is deliberately isolated and NOT production-enabled.','// This module remains isolated; only a guarded preliminary annual-surplus path is production-wired. Full marja coverage is NOT complete.');
+const javadiAudit='MARJA_AUDIT_JAVADI_AMOLI_FA.md';
+let ja=read(javadiAudit).replace('وضعیت: **آرشیو رسمی استفتائات خمس شناسایی و چندین پاسخ مستقیم استخراج شده است؛ موتور مستقل هنوز پیاده‌سازی و آزمون نشده است.**','وضعیت: **موتور مستقل مقدماتی محدود در نسخه ۲٫۳۸٫۱۷۹ پیاده‌سازی و آزمون شده است؛ پوشش کامل مرجع تأیید نشده و پرداخت نهایی مسدود است.**');
+const javadiMarker='## وضعیت پیاده‌سازی محدود در نسخه ۲٫۳۸٫۱۷۹';
+if(!ja.includes(javadiMarker))ja+='\n\n'+javadiMarker+'\n\n- مسیر تولید فقط مازاد درآمد شغلی و هزینه‌های مصرف‌شده واجد شرایط را به موتور مستقل متصل می‌کند.\n- بدهی، سرمایه، طلب، هدیه، ارث، مهریه، شهریه، پس‌انداز مسکن، جهیزیه، ودیعه و سایر فروع هنوز در مسیر تولید پشتیبانی نمی‌شوند و محاسبه را متوقف می‌کنند.\n- به دلیل کامل‌نبودن ممیزی مبدأ سال خمسی برای همه انواع حقوق و کسب، نتیجه فقط مقدماتی است؛ paymentBlocked=true و پرداخت نهایی مجاز نیست.\n';
+write(javadiAudit,ja);
+replaceOnce('MARJA_SOURCE_MATRIX_FA.md','| آیت‌الله جوادی آملی | [آرشیو رسمی استفتائات خمس](https://javadi.esra.ir/fa/-/categories/384791) | چند پاسخ مستقیم استخراج شده؛ موتور مستقل هنوز فعال نیست؛ جزئیات در MARJA_AUDIT_JAVADI_AMOLI_FA.md |','| آیت‌الله جوادی آملی | [آرشیو رسمی استفتائات خمس](https://javadi.esra.ir/fa/-/categories/384791) | موتور مقدماتی محدود درآمد/هزینه فعال؛ پرداخت نهایی مسدود تا تکمیل ممیزی مبدأ سال؛ سایر اقلام مسدود؛ جزئیات در MARJA_AUDIT_JAVADI_AMOLI_FA.md |');
+replaceOnce('MARJA_SOURCE_MATRIX_FA.md','خامنه‌ای، جوادی آملی، سید صادق شیرازی و امام خمینی: منابع رسمی و ممیزی اولیه ثبت شده، اما موتور مستقل هنوز کامل و فعال نیست.','خامنه‌ای و جوادی آملی: موتورهای مستقل محدود با دامنه و موانع صریح؛ محاسبه نهایی همه اقلام هنوز کامل نیست. سید صادق شیرازی و امام خمینی: موتور مستقل تولیدی فعال نیست.');
+
 const html='app/src/main/assets/index.html';
 replaceOnce(html,'<script src="khamenei-runtime.js"></script><script>','<script src="khamenei-runtime.js"></script><script src="javadi-amoli-engine.js"></script><script src="javadi-amoli-runtime.js"></script><script>');
 replaceOnce(html,"var active = true, selectedMarjaId=marjaProfileFor(y.marja).id, calculationActive = selectedMarjaId === 'sistani' || selectedMarjaId === 'khamenei';","var active = true, selectedMarjaId=marjaProfileFor(y.marja).id, calculationActive = selectedMarjaId === 'sistani' || selectedMarjaId === 'khamenei' || selectedMarjaId === 'javadi';");
