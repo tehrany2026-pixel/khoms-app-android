@@ -6,12 +6,12 @@ const vm=require('node:vm');
 const html=fs.readFileSync(path.join(process.cwd(),'app/src/main/assets/index.html'),'utf8');
 function extract(start,end){const a=html.indexOf(start);assert(a>=0,'missing '+start);const b=html.indexOf(end,a);assert(b>a,'missing end '+end);return html.slice(a,b);}
 const rulesSource=extract('var DECISION_RULES = {','\n};')+'\n};';
-const decisionSource=extract('function decisionFor(type, meta, amount, marja)','\n// Independent marja profiles');
+const decisionSource=extract('function decisionFor(type, meta, amount)','\n// Independent marja profiles');
 const context={Object,Number,Math,String,Array,Set,window:{}};
 vm.runInNewContext(fs.readFileSync('engines/sistani-selected.js','utf8'),context);
 vm.runInNewContext(fs.readFileSync('engines/sistani-production-adapter.js','utf8'),context);
 vm.runInNewContext(rulesSource+'\n'+decisionSource+'\nthis.decide=decisionFor;',context);
-const decide=meta=>context.decide('property_asset',meta,100,'آیت‌الله سیستانی');
+const decide=meta=>context.decide('property_asset',Object.assign({},meta,{__marja:'آیت‌الله سیستانی'}),100);
 let r;
 r=decide({property_mode:'rental_house_construction_659',house_659_not_annual_need:'yes',house_659_rental_intent:'yes',house_659_land_taxed:'yes',house_659_materials_taxed:'yes',house_659_other_current_costs:'no',house_659_income_expenses:20,house_659_total_cost:100,house_659_current_value:500});
 assert.equal(r.status,'review');assert.equal(r.candidateBase,100);assert.equal(r.issue,659);
