@@ -127,3 +127,11 @@ The official Leader.ir book explicitly distinguishes circulating and fixed capit
 - Added 23 regression assertions for positive, negative, boundary, and incomplete-input paths.
 - Official source extraction and boundaries are recorded in `MARJA_RULES_SISTANI_652_658_FA.md`.
 - **Not production-integrated:** these remain selected isolated rules. The production annual ledger and end-to-end reconciliation remain incomplete; no complete Sistani coverage is claimed.
+
+
+## Sistani issues 659-666 — isolated source-audited tranche (2026-12-09)
+
+- Added selected rules for rental-home construction costs (659), shroud inscription appreciation (660), yields on taxed assets (661-662), commercial timber trees (663), staggered harvest (664), orchards for produce (665), and orchards held for resale (666).
+- Added 25 regression assertions. Issue 659's proportional valuation and issue 665's realized sale gain remain review-gated pending full ledger/valuation reconciliation.
+- Source audit: `MARJA_RULES_SISTANI_659_666_FA.md`.
+- **Not production-integrated:** selected functions do not establish full Sistani coverage or end-to-end annual ledger calculation.
