@@ -7,6 +7,7 @@ const old="var p = db.people.find(function (x) { return x.id === state.personId;
 const fresh="var p = db.people.find(function (x) { return x.id === state.personId; }); if (!p) return alert('پرونده شخص پیدا نشد؛ به فهرست پرونده‌ها برگردید و دوباره انتخاب کنید.'); var y = (Array.isArray(p.years)?p.years:[]).find(function (x) { return x.id === state.yearId; }); if (!y) return alert('سال خمسی پیدا نشد؛ سال موردنظر را دوباره از پرونده انتخاب کنید.'); if (!Array.isArray(y.items)) y.items = []; var type = document.getElementById('it').value, amount = +document.getElementById('ia').value || 0;";
 h=once(h,old,fresh,'guard item registration for missing person/year and legacy item list');
 if(!h.includes('addItemBtn')||!h.includes('addItem()'))throw Error('item registration button is not present in the year screen');
+h=h.replaceAll('نسخه ۲٫۳۸٫۱۸۵','نسخه ۲٫۳۸٫۱۸۶');
 W('app/src/main/assets/index.html',h);
 let t=R('.github/scripts/test-rule-source-dialog-v2.38.76.cjs');
 const oldVersion="assert.ok(html.includes('نسخه ۲٫۳۸٫۷۶'),'in-app version mismatch');";
