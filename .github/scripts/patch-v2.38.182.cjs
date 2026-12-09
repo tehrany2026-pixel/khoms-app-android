@@ -61,7 +61,13 @@ for(const id of ['m_recon_authorized_person','m_recon_agreement_completed','m_re
 console.log('Sistani reconciliation 719-723: PASS; quarter rule remains review-only.');
 `;
 let html=read('app/src/main/assets/index.html');
-html=once(html,'<script src="sistani-production-adapter.js"></script><script>','<script src="sistani-production-adapter.js"></script><script src="sistani-reconciliation.js"></script><script>','load independent engine');
+const adapterScript='<script src="sistani-production-adapter.js"></script>';
+if(!html.includes('src="sistani-reconciliation.js"')){
+ const ai=html.indexOf(adapterScript);
+ if(ai<0)throw new Error('Sistani production adapter script tag missing');
+ const at=ai+adapterScript.length;
+ html=html.slice(0,at)+'<script src="sistani-reconciliation.js"></script>'+html.slice(at);
+}
 const a=html.indexOf("    reconciliation: { title: 'مصالحه یا دستگردان خمس و قاعده ربع'"),b=html.indexOf('    mixed_halal_haram:',a);
 if(a<0||b<0)throw new Error('reconciliation decision block missing');
 html=html.slice(0,a)+"    reconciliation: { title: 'مصالحه یا دستگردان خمس و قاعده ربع', issue: '719-723', source: 'https://www.sistani.org/persian/book/26576/6391/', decide: function (m) { var engine = typeof window !== 'undefined' ? window.KhomsSistaniReconciliation : null; if (!engine || typeof engine.decide !== 'function') return { status: 'review', reason: 'موتور مستقل مصالحه/دستگردان بارگذاری نشده است؛ محاسبه متوقف شد.' }; return engine.decide(m); } },\n"+html.slice(b);
