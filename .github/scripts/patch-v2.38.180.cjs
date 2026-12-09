@@ -42,7 +42,7 @@ let v=read('scripts/validate-source.cjs')
   .replaceAll('Khoms 2.38.179 source validation: PASS','Khoms 2.38.180 source validation: PASS')
   .replaceAll('نسخه ۲٫۳۸٫۱۷۹','نسخه ۲٫۳۸٫۱۸۰');
 if(!v.includes('sistani-production-adapter.js')){
-  const anchor="assert(html.includes('khamenei-runtime.js')";
+  const anchor="assert(html.includes('goldFxReviewFieldsHtml')";
   const i=v.indexOf(anchor);
   if(i>=0)v=v.slice(0,i)+"assert(html.includes('sistani-selected-engine.js'), 'Sistani selected rules asset must be loaded');\nassert(html.includes('sistani-production-adapter.js'), 'Sistani production adapter asset must be loaded');\nassert(html.includes('window.KhomsSistaniSelectedRuntime.decide(goodwillMode,m)'), 'Sistani property decisions must use the independent selected-rule adapter');\n"+v.slice(i);
 }
